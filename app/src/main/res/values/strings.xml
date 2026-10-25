@@ -37,7 +37,6 @@
     <string name="hand_error_no_winner">Choisis au moins un gagnant.</string>
     <string name="hand_error_gain_missing">Saisis le gain de chaque gagnant.</string>
 
-    <string name="error_generic">Action impossible.</string>
     <string name="error_gain_not_positive">Le gain de chaque gagnant doit être supérieur à 0.</string>
     <string name="error_payment_not_positive">Chaque part payée doit être supérieure à 0.</string>
     <string name="error_payment_exceeds_stack">Un joueur paie plus que son tapis.</string>
@@ -46,4 +45,34 @@
     <string name="error_unknown_player">Joueur inconnu.</string>
     <string name="error_not_enough_active_players">Il reste moins de deux joueurs actifs.</string>
     <string name="error_game_over">La partie est terminée.</string>
+    <string name="error_too_few_players">Il faut au moins 2 joueurs.</string>
+    <string name="error_too_many_players">Une partie compte 10 joueurs au maximum.</string>
+    <string name="error_name_blank">Un nom est vide.</string>
+    <string name="error_name_duplicate">Deux joueurs ont le même nom.</string>
+    <string name="error_name_too_long">Un nom dépasse 16 caractères.</string>
+    <string name="error_cannot_change_eliminated">Un joueur éliminé ne peut pas être modifié.</string>
+    <string name="error_nothing_to_undo">Il n\'y a rien à annuler.</string>
+    <string name="error_starting_stack_locked">Le tapis de départ ne peut plus être modifié.</string>
+    <string name="error_stack_not_positive">Le tapis de départ doit être supérieur à 0.</string>
+    <string name="error_hands_per_level_not_positive">Le nombre de mains par niveau doit être supérieur à 0.</string>
+    <string name="error_levels_empty">Il faut au moins un niveau de blinds.</string>
+    <string name="error_big_blind_not_positive">La grosse blind de départ doit être supérieure à 0.</string>
+
+    <string name="setup_title">Nouvelle partie</string>
+    <string name="setup_players_hint">Dans l\'ordre des places autour de la table. Le premier joueur est le premier dealer.</string>
+    <string name="setup_player_label">Joueur %1$d</string>
+    <string name="setup_add_player">Ajouter un joueur</string>
+    <string name="setup_remove_player">Supprimer %1$s</string>
+    <string name="setup_move_up">Monter %1$s</string>
+    <string name="setup_move_down">Descendre %1$s</string>
+    <string name="setup_remove_glyph" translatable="false">✕</string>
+    <string name="setup_move_up_glyph" translatable="false">↑</string>
+    <string name="setup_move_down_glyph" translatable="false">↓</string>
+    <string name="setup_start">Commencer</string>
+
+    <string name="settings_starting_stack">Tapis de départ</string>
+    <string name="settings_chip_tracking">Suivi des jetons</string>
+    <string name="settings_escalation">Montée des blinds</string>
+    <string name="settings_hands_per_level">Mains par niveau</string>
+    <string name="settings_start_big_blind">Grosse blind de départ</string>
 </resources>
