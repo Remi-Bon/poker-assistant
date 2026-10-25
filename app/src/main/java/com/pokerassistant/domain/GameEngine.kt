@@ -18,12 +18,45 @@ fun Game.activePlayers(): List<Player> = players.filter { it.status == PlayerSta
 val Game.winner: Player?
     get() = players.filter { it.status != PlayerStatus.ELIMINATED }.singleOrNull()
 
-/** Moves to the next hand. [result] is not applied yet. */
+/** Splits [total] among [payerIds]; the remainder goes 1 by 1 to the first payers, in list order. */
+fun splitEvenly(total: Long, payerIds: List<Long>): Map<Long, Long> {
+    if (payerIds.isEmpty()) return emptyMap()
+    val share = total / payerIds.size
+    val extra = (total % payerIds.size).toInt()
+    return payerIds.withIndex().associate { (i, id) -> id to share + if (i < extra) 1 else 0 }
+}
+
+/** All input errors of [result], in [GameError] order. */
+private fun Game.validate(result: HandResult): List<GameError> {
+    val activeIds = activePlayers().map { it.id }.toSet()
+    val errors = mutableSetOf<GameError>()
+    if (result.gains.isEmpty() || result.gains.values.any { it <= 0 }) errors += GameError.GAIN_NOT_POSITIVE
+    if (result.payments.values.any { it <= 0 }) errors += GameError.PAYMENT_NOT_POSITIVE
+    if ((result.gains.keys + result.payments.keys).any { it !in activeIds }) errors += GameError.UNKNOWN_PLAYER
+    if (players.any { (result.payments[it.id] ?: 0) > it.stack }) errors += GameError.PAYMENT_EXCEEDS_STACK
+    if (result.gains.values.sum() != result.payments.values.sum()) errors += GameError.UNBALANCED
+    if (result.gains.keys.any { it in result.payments }) errors += GameError.WINNER_ALSO_PAYS
+    return errors.sortedBy { it.ordinal }
+}
+
+/**
+ * Applies [result] (ignored when chip tracking is off or null), eliminates players at 0, then moves to the next hand,
+ * or ends the game (roles and hand number unchanged) when one non-eliminated player remains. Nothing changes on rejection.
+ */
 fun Game.finishHand(result: HandResult? = null): Outcome {
     if (winner != null) return Outcome.Rejected(listOf(GameError.GAME_OVER))
-    val newRoles = computeRoles(players, afterPlayerId = roles.dealerId)
+    val applied = result?.takeIf { settings.chipTrackingEnabled }
+    if (applied != null) validate(applied).let { if (it.isNotEmpty()) return Outcome.Rejected(it) }
+    val updated = players.map { p ->
+        val stack = p.stack + (applied?.gains?.get(p.id) ?: 0) - (applied?.payments?.get(p.id) ?: 0)
+        p.copy(stack = stack, status = if (stack == 0L) PlayerStatus.ELIMINATED else p.status)
+    }
+    val snapshot = history + copy(history = emptyList())
+    val after = copy(players = updated, history = snapshot)
+    if (after.winner != null) return Outcome.Ok(after)
+    val newRoles = computeRoles(updated, afterPlayerId = roles.dealerId)
         ?: return Outcome.Rejected(listOf(GameError.NOT_ENOUGH_ACTIVE_PLAYERS))
-    return Outcome.Ok(copy(handNumber = handNumber + 1, roles = newRoles, history = history + copy(history = emptyList())))
+    return Outcome.Ok(after.copy(handNumber = handNumber + 1, roles = newRoles))
 }
 
 /** Dealer = first active player after [afterPlayerId]'s seat (first active if null); null below 2 active players. */
