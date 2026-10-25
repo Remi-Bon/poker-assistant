@@ -11,13 +11,27 @@ class BlindScheduleTest {
     @Test
     fun generateStartingAt100ReturnsFiveLevels() {
         val l = BlindLevels.generate(100, 5)
-        assertEquals(listOf(100L, 150L, 230L, 340L, 510L), l.map { it.bigBlind })
-        assertEquals(listOf(50L, 75L, 115L, 170L, 255L), l.map { it.smallBlind })
+        assertEquals(listOf(100L, 150L, 250L, 350L, 500L), l.map { it.bigBlind })
+        assertEquals(listOf(50L, 75L, 125L, 175L, 250L), l.map { it.smallBlind })
     }
 
     @Test
-    fun generateStartingAt20RoundsBelow100ToWholeNumbers() {
-        assertEquals(listOf(20L, 30L, 45L, 68L, 100L), BlindLevels.generate(20, 5).map { it.bigBlind })
+    fun generateStartingAt20UsesChipFriendlySteps() {
+        assertEquals(listOf(20L, 30L, 50L, 70L, 100L, 150L), BlindLevels.generate(20, 6).map { it.bigBlind })
+    }
+
+    @Test
+    fun generateIsStrictlyIncreasingNeverBelow10AndKeepsOddStartExact() {
+        val l = BlindLevels.generate(3, 6).map { it.bigBlind }
+        assertEquals(3L, l.first())
+        assertEquals(l.sorted().distinct(), l)
+        assertEquals(true, l.drop(1).all { it >= 10 })
+    }
+
+    @Test
+    fun generateRoundsLargeValuesWithHalfStepsOfTheirMagnitude() {
+        val big = BlindLevels.generate(1000, 4).map { it.bigBlind }
+        assertEquals(listOf(1000L, 1500L, 2500L, 3500L), big)
     }
 
     @Test

@@ -5,17 +5,20 @@ import kotlin.math.log10
 import kotlin.math.pow
 
 object BlindLevels {
-    /** Big blind of rank i = start * growth^i, rounded to 2 significant digits (half up; whole number below 100). */
-    fun generate(startBigBlind: Long, count: Int, growth: Double = 1.5): List<BlindLevel> =
-        List(count) { i ->
-            val big = roundBlind(startBigBlind * growth.pow(i))
+    /**
+     * Big blind of rank i = start * growth^i, rounded (half up) to a step payable in chips: 10 below 100, else
+     * 5 * 10^(digits - 2). Level 0 is exactly [startBigBlind]; never below 10; strictly increasing.
+     */
+    fun generate(startBigBlind: Long, count: Int, growth: Double = 1.5): List<BlindLevel> {
+        var previous = 0L
+        return List(count) { i ->
+            val raw = startBigBlind * growth.pow(i)
+            val step = if (raw < 100) 10L else 5 * 10.0.pow(floor(log10(raw)).toInt() - 1).toLong()
+            var big = if (i == 0) startBigBlind else maxOf(floor(raw / step + 0.5).toLong() * step, 10L)
+            if (big <= previous) big = previous + step
+            previous = big
             BlindLevel(smallBlind = (big + 1) / 2, bigBlind = big)
         }
-
-    private fun roundBlind(v: Double): Long {
-        if (v < 100) return Math.round(v)
-        val step = 10.0.pow(floor(log10(v)) - 1)
-        return Math.round(v / step) * step.toLong()
     }
 }
 
