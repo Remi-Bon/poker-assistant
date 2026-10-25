@@ -54,6 +54,29 @@ class RosterTest {
     }
 
     @Test
+    fun eliminatedNameCanBeReusedButActiveOrAbsentNameCannot() {
+        val g = game("A", "B", "Léa")
+        val a = g.idOf("A")
+        assertEquals(
+            Outcome.Rejected(listOf(GameError.NAME_DUPLICATE)),
+            g.addPlayer("léa", a),
+        )
+        assertEquals(
+            Outcome.Rejected(listOf(GameError.NAME_DUPLICATE)),
+            g.withStatus("Léa", PlayerStatus.ABSENT).addPlayer(" Léa ", a),
+        )
+        val re = g.withStatus("Léa", PlayerStatus.ELIMINATED).addPlayer("Léa", a).ok()
+        assertEquals(listOf("A", "Léa", "B", "Léa"), re.names())
+    }
+
+    @Test
+    fun eleventhSeatRefusedEvenWhenSomeAreEliminated() {
+        val full = game("1", "2", "3", "4", "5", "6", "7", "8", "9", "10").withStatus("10", PlayerStatus.ELIMINATED)
+        assertEquals(Outcome.Rejected(listOf(GameError.TOO_MANY_PLAYERS)), full.addPlayer("11", full.idOf("1")))
+        assertEquals(Outcome.Rejected(listOf(GameError.TOO_MANY_PLAYERS)), full.addPlayer("10", full.idOf("1")))
+    }
+
+    @Test
     fun addPlayerRejectsUnknownAnchorAndNonPositiveStack() {
         val g = game("A", "B")
         assertEquals(Outcome.Rejected(listOf(GameError.UNKNOWN_PLAYER)), g.addPlayer("C", afterPlayerId = 99))

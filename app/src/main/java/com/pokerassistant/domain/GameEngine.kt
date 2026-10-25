@@ -41,10 +41,12 @@ private fun Game.validate(result: HandResult): List<GameError> {
 
 /**
  * Applies [result] (ignored when chip tracking is off or null), eliminates players at 0, then moves to the next hand,
- * or ends the game (roles and hand number unchanged) when one non-eliminated player remains. Nothing changes on rejection.
+ * or ends the game (roles and hand number unchanged) when one non-eliminated player remains. Roles are kept when fewer
+ * than 2 players are active afterwards. Rejected, with nothing changed, when fewer than 2 are active before the hand.
  */
 fun Game.finishHand(result: HandResult? = null): Outcome {
     if (winner != null) return Outcome.Rejected(listOf(GameError.GAME_OVER))
+    if (activePlayers().size < 2) return Outcome.Rejected(listOf(GameError.NOT_ENOUGH_ACTIVE_PLAYERS))
     val applied = result?.takeIf { settings.chipTrackingEnabled }
     if (applied != null) validate(applied).let { if (it.isNotEmpty()) return Outcome.Rejected(it) }
     val updated = players.map { p ->
@@ -54,8 +56,8 @@ fun Game.finishHand(result: HandResult? = null): Outcome {
     val snapshot = history + copy(history = emptyList())
     val after = copy(players = updated, history = snapshot)
     if (after.winner != null) return Outcome.Ok(after)
-    val newRoles = computeRoles(updated, afterPlayerId = roles.dealerId)
-        ?: return Outcome.Rejected(listOf(GameError.NOT_ENOUGH_ACTIVE_PLAYERS))
+    // Fewer than 2 active left (others absent): keep the roles, the screen blocks the next hand until someone returns.
+    val newRoles = computeRoles(updated, afterPlayerId = roles.dealerId) ?: roles
     return Outcome.Ok(after.copy(handNumber = handNumber + 1, roles = newRoles))
 }
 
@@ -75,7 +77,9 @@ internal fun computeRoles(players: List<Player>, afterPlayerId: Long?): Roles? {
 /** Roster edits between hands. Players are never removed (computeRoles needs the previous dealer); use ABSENT. Roles, hand number and history are untouched. */
 fun Game.addPlayer(name: String, afterPlayerId: Long, stack: Long = settings.startingStack): Outcome {
     val errors = listOfNotNull(GameError.UNKNOWN_PLAYER.takeIf { players.none { it.id == afterPlayerId } }) +
-        validateNames(players.map { it.name } + name) +
+        // Eliminated names may be reused, but all 10 seats count.
+        (validateNames(players.filter { it.status != PlayerStatus.ELIMINATED }.map { it.name } + name) +
+            listOfNotNull(GameError.TOO_MANY_PLAYERS.takeIf { players.size >= 10 })).distinct().sortedBy { it.ordinal } +
         listOfNotNull(GameError.STACK_NOT_POSITIVE.takeIf { stack <= 0 })
     if (errors.isNotEmpty()) return Outcome.Rejected(errors)
     val at = players.indexOfFirst { it.id == afterPlayerId } + 1

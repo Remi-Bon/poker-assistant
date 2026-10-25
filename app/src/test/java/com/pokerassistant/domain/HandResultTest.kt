@@ -146,14 +146,17 @@ class HandResultTest {
     }
 
     @Test
-    fun resultRejectedWhenRosterLeavesTooFewActivePlayersAndNothingIsApplied() {
-        val g = game("A", "B", "C")
-        val withAbsent = g.copy(players = g.players.map { if (it.name == "C") it.copy(status = PlayerStatus.ABSENT) else it })
-        // B would be eliminated; C is only absent -> 1 active but 2 non-eliminated
-        assertEquals(
-            Outcome.Rejected(listOf(GameError.NOT_ENOUGH_ACTIVE_PLAYERS)),
-            withAbsent.finish(mapOf("A" to 1000), mapOf("B" to 1000)),
-        )
+    fun bustingTheSecondToLastActivePlayerWhileAnotherIsAbsentIsRecordedAndRolesAreKept() {
+        val g0 = game("A", "B", "C")
+        val g = g0.copy(players = g0.players.map { if (it.name == "C") it.copy(status = PlayerStatus.ABSENT) else it })
+        val out = g.finish(mapOf("A" to 1000), mapOf("B" to 1000)).game()
+        assertEquals(listOf(2000L, 0L, 1000L), out.players.map { it.stack })
+        assertEquals(PlayerStatus.ELIMINATED, out.players.first { it.name == "B" }.status)
+        assertEquals(2, out.handNumber)
+        assertEquals(g.roles, out.roles)
+        assertEquals(1, out.history.size)
+        assertEquals(g.copy(history = emptyList()), out.history.last())
+        assertEquals(g, out.undo().game())
     }
 
     @Test
