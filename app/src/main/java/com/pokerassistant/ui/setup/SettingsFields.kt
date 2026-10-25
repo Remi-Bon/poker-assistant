@@ -54,11 +54,11 @@ class SettingsFormState private constructor(private val initial: Settings) {
 
     private fun initialBigBlind() = initial.levels.firstOrNull()?.bigBlind ?: DEFAULT_BIG_BLIND
 
-    /** String resources of the fields that cannot be used; hidden escalation fields are not checked. */
+    /** String resources of the fields that cannot be used; "hands per level" is not checked while escalation is off. */
     fun errors(showStartingStack: Boolean): List<Int> = listOfNotNull(
         R.string.error_stack_not_positive.takeIf { showStartingStack && positive(startingStack) == null },
         R.string.error_hands_per_level_not_positive.takeIf { escalation && positive(handsPerLevel) == null },
-        R.string.error_big_blind_not_positive.takeIf { escalation && positive(startBigBlind) == null },
+        R.string.error_big_blind_not_positive.takeIf { positive(startBigBlind) == null },
     )
 
     /** Meant for a form whose [errors] is empty; an unusable field falls back to its initial value. */
@@ -98,9 +98,9 @@ fun SettingsFields(state: SettingsFormState, showStartingStack: Boolean, modifie
             NumberField(R.string.settings_hands_per_level, state.handsPerLevel, "hands-per-level") {
                 state.handsPerLevel = digitsOnly(it)
             }
-            NumberField(R.string.settings_start_big_blind, state.startBigBlind, "start-big-blind") {
-                state.startBigBlind = digitsOnly(it)
-            }
+        }
+        NumberField(R.string.settings_start_big_blind, state.startBigBlind, "start-big-blind") {
+            state.startBigBlind = digitsOnly(it)
         }
     }
 }

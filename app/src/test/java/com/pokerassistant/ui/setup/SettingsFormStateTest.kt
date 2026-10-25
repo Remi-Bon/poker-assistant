@@ -1,8 +1,10 @@
 package com.pokerassistant.ui.setup
 
 import com.pokerassistant.domain.BlindLevel
+import com.pokerassistant.R
 import com.pokerassistant.domain.BlindLevels
 import com.pokerassistant.domain.Settings
+import com.pokerassistant.domain.levelAt
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -30,9 +32,19 @@ class SettingsFormStateTest {
     }
 
     @Test
-    fun escalationOffIgnoresUnusableHiddenFields() {
-        val form = SettingsFormState.from(custom).apply { escalation = false; handsPerLevel = ""; startBigBlind = "x" }
+    fun escalationOffIgnoresUnusableHandsPerLevelButChecksBigBlind() {
+        val form = SettingsFormState.from(custom).apply { escalation = false; handsPerLevel = "" }
         assertEquals(emptyList<Int>(), form.errors(showStartingStack = true))
         assertEquals(custom.copy(escalationEnabled = false), form.toSettings())
+        form.startBigBlind = "0"
+        assertEquals(listOf(R.string.error_big_blind_not_positive), form.errors(showStartingStack = true))
+    }
+
+    @Test
+    fun escalationOffWithBigBlind50PlaysFixed25And50() {
+        val s = SettingsFormState.from(Settings()).apply { escalation = false; startBigBlind = "50" }.toSettings()
+        assertEquals(50L, s.levels.first().bigBlind)
+        assertEquals(BlindLevel(25, 50), s.levelAt(1))
+        assertEquals(BlindLevel(25, 50), s.levelAt(10_000))
     }
 }

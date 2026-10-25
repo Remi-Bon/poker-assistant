@@ -11,9 +11,11 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import com.pokerassistant.domain.BlindLevel
 import com.pokerassistant.domain.BlindLevels
 import com.pokerassistant.domain.GameError
 import com.pokerassistant.domain.Settings
+import com.pokerassistant.domain.levelAt
 import com.pokerassistant.ui.theme.PokerTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -109,17 +111,40 @@ class SetupScreenTest {
     }
 
     @Test
-    fun escalationFieldsHiddenWhenEscalationOff() {
+    fun handsPerLevelHiddenWhenEscalationOffButBigBlindStays() {
         show()
         rule.onNodeWithText("Mains par niveau").performScrollTo().assertExists()
         rule.onNodeWithText("Grosse blind de départ").assertExists()
         rule.onNodeWithText("Montée des blinds").performScrollTo().performClick()
         rule.onNodeWithText("Mains par niveau").assertDoesNotExist()
-        rule.onNodeWithText("Grosse blind de départ").assertDoesNotExist()
+        rule.onNodeWithText("Grosse blind de départ").assertExists()
         fill()
         start()
         assertEquals(false, settings!!.escalationEnabled)
         assertEquals(Settings().levels, settings!!.levels)
+    }
+
+    @Test
+    fun fixedBlindGameStartsAtTheEnteredBigBlind() {
+        show()
+        fill()
+        rule.onNodeWithText("Montée des blinds").performScrollTo().performClick()
+        rule.onNodeWithTag("start-big-blind").performScrollTo().performTextReplacement("50")
+        start()
+        assertEquals(50L, settings!!.levels.first().bigBlind)
+        assertEquals(BlindLevel(25, 50), settings!!.levelAt(1))
+        assertEquals(BlindLevel(25, 50), settings!!.levelAt(10_000))
+    }
+
+    @Test
+    fun nonPositiveBigBlindWithEscalationOffShowsErrorAndDoesNotStart() {
+        show()
+        fill()
+        rule.onNodeWithText("Montée des blinds").performScrollTo().performClick()
+        rule.onNodeWithTag("start-big-blind").performScrollTo().performTextReplacement("0")
+        start()
+        rule.onNodeWithText("La grosse blind de départ doit être supérieure à 0.").assertExists()
+        assertEquals(0, calls)
     }
 
     @Test
