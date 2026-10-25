@@ -17,6 +17,7 @@ import com.pokerassistant.domain.Game
 import com.pokerassistant.domain.Player
 import com.pokerassistant.domain.Roles
 import com.pokerassistant.domain.Settings
+import com.pokerassistant.ui.components.formatStack
 import com.pokerassistant.ui.theme.PokerTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -80,13 +81,13 @@ class GameScreenTest {
     fun stacksHiddenWhenTrackingDisabled() {
         show(sampleGame(settings = Settings(chipTrackingEnabled = false, handsPerLevel = 4, levels = sampleLevels)))
         rule.onNodeWithText("Léa", useUnmergedTree = true).assertExists()
-        rule.onNodeWithText("1 850", useUnmergedTree = true).assertDoesNotExist()
+        rule.onNodeWithText(formatStack(1850), useUnmergedTree = true).assertDoesNotExist()
     }
 
     @Test
     fun stacksShownWhenTrackingEnabled() {
         show(sampleGame())
-        rule.onNodeWithText("1 850", useUnmergedTree = true).assertExists()
+        rule.onNodeWithText(formatStack(1850), useUnmergedTree = true).assertExists()
     }
 
     @Test
