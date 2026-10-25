@@ -1,0 +1,53 @@
+<h2>Vue « table » : version soignée</h2>
+<p class="subtitle">Fond sombre et sobre, une seule touche de dégradé (le tapis de la table). Tout le reste est uni. Dis-moi si c'est assez beau et lisible pour partir là-dessus.</p>
+
+<style>
+  .ph{width:330px;height:730px;margin:0 auto;border-radius:48px;background:#0a0b0f;border:9px solid #1b1d24;box-shadow:0 30px 60px rgba(0,0,0,.45);position:relative;overflow:hidden;font-family:-apple-system,'SF Pro Display','Inter',system-ui,sans-serif;color:#f5f5f7}
+  .ph .notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:92px;height:26px;border-radius:14px;background:#000}
+  .ph .top{padding:52px 0 0;text-align:center}
+  .ph .eyebrow{font-size:11px;letter-spacing:.14em;color:#8e8e93;font-weight:600}
+  .ph .blinds{font-size:44px;font-weight:700;letter-spacing:-.02em;margin:2px 0 8px;font-variant-numeric:tabular-nums}
+  .ph .blinds span{color:#5b5f6b;font-weight:500;margin:0 4px}
+  .ph .pill{display:inline-block;font-size:12px;color:#c7c7cc;background:#17181e;border:1px solid #23252d;border-radius:20px;padding:6px 13px}
+  .ph .pill b{color:#fff;font-weight:600}
+  .ph .tbl{position:relative;width:300px;height:370px;margin:34px auto 0}
+  .ph .felt{position:absolute;left:44px;right:44px;top:50px;bottom:50px;border-radius:50%;background:linear-gradient(160deg,#1f8f6c 0%,#0f4a43 55%,#0a2f33 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 -20px 40px rgba(0,0,0,.25),0 18px 40px rgba(15,74,67,.35)}
+  .ph .felt i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:46px;color:rgba(255,255,255,.1)}
+  .ph .seat{position:absolute;transform:translate(-50%,-50%);width:76px;text-align:center}
+  .ph .av{position:relative;width:46px;height:46px;border-radius:50%;margin:0 auto 4px;background:#1d2029;border:1px solid #2b2e38;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600}
+  .ph .nm{font-size:13px;font-weight:600}
+  .ph .st{font-size:11px;color:#8e8e93;font-variant-numeric:tabular-nums}
+  .ph .bd{position:absolute;right:-9px;bottom:-5px;min-width:22px;height:22px;border-radius:11px;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 6px;border:2px solid #0a0b0f;color:#0a0b0f}
+  .ph .d{background:#f5f5f7}
+  .ph .sb{background:#5ac8fa}
+  .ph .bb{background:#ff9f0a}
+  .ph .role .av{border-color:#3a3e4b}
+  .ph .cta{position:absolute;left:20px;right:20px;bottom:30px;height:54px;border-radius:27px;background:#f5f5f7;color:#0a0b0f;font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center}
+  .ph .legend{position:absolute;left:0;right:0;bottom:88px;display:flex;justify-content:center;gap:14px;font-size:11px;color:#8e8e93}
+  .ph .legend b{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+</style>
+
+<div class="ph">
+  <div class="notch"></div>
+  <div class="top">
+    <div class="eyebrow">MAIN 7 · NIVEAU 2</div>
+    <div class="blinds">50<span>/</span>100</div>
+    <div class="pill">Prochain niveau dans <b>3 mains</b> · 100 / 200</div>
+  </div>
+
+  <div class="tbl">
+    <div class="felt"><i>♠</i></div>
+
+    <div class="seat role" style="left:150px;top:28px"><div class="av">L<div class="bd d">D</div></div><div class="nm">Léa</div><div class="st">1 850</div></div>
+    <div class="seat role" style="left:258px;top:112px"><div class="av">T<div class="bd sb">PB</div></div><div class="nm">Tom</div><div class="st">1 400</div></div>
+    <div class="seat role" style="left:258px;top:262px"><div class="av">S<div class="bd bb">GB</div></div><div class="nm">Sam</div><div class="st">2 100</div></div>
+    <div class="seat" style="left:150px;top:344px"><div class="av">I</div><div class="nm">Inès</div><div class="st">900</div></div>
+    <div class="seat" style="left:42px;top:262px"><div class="av">M</div><div class="nm">Max</div><div class="st">1 750</div></div>
+    <div class="seat" style="left:42px;top:112px"><div class="av">Z</div><div class="nm">Zoé</div><div class="st">1 000</div></div>
+  </div>
+
+  <div class="legend"><span><b style="background:#f5f5f7"></b>Dealer</span><span><b style="background:#5ac8fa"></b>Petite blind</span><span><b style="background:#ff9f0a"></b>Grosse blind</span></div>
+  <div class="cta">Main suivante</div>
+</div>
+
+<p class="subtitle" style="margin-top:16px;text-align:center">Les tapis (1 850…) et la ligne « Prochain niveau » disparaissent si tu désactives ces options.</p>

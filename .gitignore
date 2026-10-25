@@ -1,0 +1,8 @@
+.tools/
+local.properties
+.gradle/
+build/
+.superpowers/
+.claude/
+.idea/
+*.iml
