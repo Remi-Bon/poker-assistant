@@ -68,7 +68,7 @@ class SettingsFormState private constructor(private val initial: Settings) {
             startingStack = positive(startingStack) ?: initial.startingStack,
             chipTrackingEnabled = chipTracking,
             escalationEnabled = escalation,
-            handsPerLevel = positive(handsPerLevel)?.toInt() ?: initial.handsPerLevel,
+            handsPerLevel = positive(handsPerLevel)?.coerceAtMost(Int.MAX_VALUE.toLong())?.toInt() ?: initial.handsPerLevel,
             levels = when (bigBlind) {
                 null, initialBigBlind() -> initial.levels.ifEmpty { BlindLevels.generate(DEFAULT_BIG_BLIND, LEVEL_COUNT) }
                 else -> BlindLevels.generate(bigBlind, LEVEL_COUNT)

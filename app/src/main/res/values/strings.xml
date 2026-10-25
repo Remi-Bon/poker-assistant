@@ -75,4 +75,22 @@
     <string name="settings_escalation">Montée des blinds</string>
     <string name="settings_hands_per_level">Mains par niveau</string>
     <string name="settings_start_big_blind">Grosse blind de départ</string>
+    <string name="manage_back">Retour</string>
+    <string name="players_title">Joueurs</string>
+    <string name="players_banner">Les changements comptent à partir de la main suivante.</string>
+    <string name="players_status_absent">absent</string>
+    <string name="players_status_eliminated">éliminé</string>
+    <string name="players_stack_status">%1$s · %2$s</string>
+    <string name="players_set_absent">Absent</string>
+    <string name="players_set_present">Présent</string>
+    <string name="players_set_absent_description">Marquer %1$s absent</string>
+    <string name="players_set_present_description">Marquer %1$s présent</string>
+    <string name="players_add_title">Nouveau joueur</string>
+    <string name="players_add_name">Nom</string>
+    <string name="players_add_stack">Tapis</string>
+    <string name="players_add_after">S\'asseoir après</string>
+    <string name="players_add_button">Ajouter</string>
+
+    <string name="settings_screen_starting_stack">Tapis de départ : %1$s</string>
+    <string name="settings_save">Enregistrer</string>
 </resources>

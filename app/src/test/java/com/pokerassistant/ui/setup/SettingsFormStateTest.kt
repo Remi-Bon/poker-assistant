@@ -24,6 +24,12 @@ class SettingsFormStateTest {
     }
 
     @Test
+    fun hugeHandsPerLevelIsClampedInsteadOfOverflowing() {
+        val form = SettingsFormState.from(custom).apply { handsPerLevel = "4294967297" }
+        assertEquals(Int.MAX_VALUE, form.toSettings().handsPerLevel)
+    }
+
+    @Test
     fun escalationOffIgnoresUnusableHiddenFields() {
         val form = SettingsFormState.from(custom).apply { escalation = false; handsPerLevel = ""; startBigBlind = "x" }
         assertEquals(emptyList<Int>(), form.errors(showStartingStack = true))

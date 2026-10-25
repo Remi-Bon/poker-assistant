@@ -129,7 +129,7 @@ fun SetupScreen(onStart: (names: List<String>, settings: Settings) -> List<GameE
 
 /** 48dp glyph button; its accessibility label is [description] formatted with the row's player [label]. */
 @Composable
-private fun RowButton(
+internal fun RowButton(
     @StringRes description: Int, @StringRes glyph: Int, label: String, enabled: Boolean, onClick: () -> Unit,
 ) {
     val text = stringResource(description, label)
