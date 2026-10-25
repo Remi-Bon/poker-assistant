@@ -98,6 +98,8 @@
     <string name="game_hint_two_players">Il faut au moins 2 joueurs présents</string>
     <string name="game_over_eyebrow">Vainqueur</string>
     <string name="game_over_undo">Annuler la dernière main</string>
+    <string name="undo_confirm_title">Annuler la dernière main ?</string>
+    <string name="undo_confirm_note">Les joueurs et réglages modifiés depuis cette main seront aussi annulés.</string>
     <string name="new_game">Nouvelle partie</string>
     <string name="new_game_confirm_title">Remplacer la partie en cours ?</string>
     <string name="new_game_confirm">Remplacer</string>

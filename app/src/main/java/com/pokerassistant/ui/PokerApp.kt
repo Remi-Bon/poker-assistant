@@ -1,5 +1,6 @@
 package com.pokerassistant.ui
 
+import android.view.HapticFeedbackConstants
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
@@ -21,8 +22,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -54,14 +54,19 @@ sealed interface Screen {
     data object Rules : Screen
 }
 
-/** The whole app: one screen at a time, chosen by a plain state (no navigation library). */
+/**
+ * The whole app: one screen at a time, chosen by a plain state (no navigation library).
+ * [onHaptic] is called once per finished hand; by default a light tick on the view.
+ */
 @Composable
-fun PokerApp(viewModel: GameViewModel) {
+fun PokerApp(viewModel: GameViewModel, onHaptic: (() -> Unit)? = null) {
     val game by viewModel.game.collectAsState()
     var screen by remember { mutableStateOf<Screen>(if (viewModel.game.value != null) Screen.Game else Screen.Setup) }
     var error by remember { mutableStateOf<Int?>(null) } // message of the last rejected direct hand, cleared by the next action
     var confirmNewGame by remember { mutableStateOf(false) }
-    val haptic = LocalHapticFeedback.current
+    var confirmUndo by remember { mutableStateOf(false) }
+    val view = LocalView.current
+    val tick: () -> Unit = onHaptic ?: { view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP); Unit }
 
     fun go(to: Screen) {
         error = null
@@ -69,8 +74,9 @@ fun PokerApp(viewModel: GameViewModel) {
     }
 
     fun finishWithoutResult() {
-        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-        error = viewModel.finishHand(null).firstOrNull()?.let(GameError::toMessageRes)
+        val errors = viewModel.finishHand(null)
+        if (errors.isEmpty()) tick()
+        error = errors.firstOrNull()?.let(GameError::toMessageRes)
         screen = Screen.Game
     }
 
@@ -89,7 +95,7 @@ fun PokerApp(viewModel: GameViewModel) {
                 onValidate = { result ->
                     viewModel.finishHand(result).also {
                         if (it.isEmpty()) {
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            tick()
                             go(Screen.Game)
                         }
                     }
@@ -111,7 +117,7 @@ fun PokerApp(viewModel: GameViewModel) {
                 NewGameAction { confirmNewGame = true }
             }
             shown == Screen.Rules -> RulesScreen(onBack = { go(Screen.Game) })
-            winner != null -> GameOverScreen(winner, onUndo = { viewModel.undo() }, onNewGame = { confirmNewGame = true })
+            winner != null -> GameOverScreen(winner, onUndo = { confirmUndo = true }, onNewGame = { confirmNewGame = true })
             else -> {
                 val canAdvance = current.activePlayers().size >= 2 && winner == null
                 val banner = error ?: if (canAdvance) null else R.string.game_hint_two_players
@@ -122,22 +128,36 @@ fun PokerApp(viewModel: GameViewModel) {
                             current,
                             canAdvance = canAdvance,
                             onNextHand = {
-                                if (current.settings.chipTrackingEnabled) {
-                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    go(Screen.HandResult)
-                                } else {
-                                    finishWithoutResult()
-                                }
+                                if (current.settings.chipTrackingEnabled) go(Screen.HandResult) else finishWithoutResult()
                             },
                             onOpenRules = { go(Screen.Rules) },
                             onOpenPlayers = { go(Screen.Players) },
                             onOpenSettings = { go(Screen.Settings) },
-                            onUndo = if (current.history.isEmpty()) null else ({ error = null; viewModel.undo() }),
+                            onUndo = if (current.history.isEmpty()) null else ({ confirmUndo = true }),
                         )
                     }
                 }
             }
         }
+    }
+
+    if (confirmUndo) {
+        AlertDialog(
+            onDismissRequest = { confirmUndo = false },
+            title = { Text(stringResource(R.string.undo_confirm_title)) },
+            text = { Text(stringResource(R.string.undo_confirm_note)) },
+            confirmButton = {
+                TextButton({
+                    confirmUndo = false
+                    error = null
+                    viewModel.undo()
+                }) { Text(stringResource(R.string.game_over_undo)) }
+            },
+            dismissButton = { TextButton({ confirmUndo = false }) { Text(stringResource(R.string.new_game_dismiss)) } },
+            containerColor = SurfaceColor,
+            titleContentColor = TextPrimary,
+            textContentColor = TextSecondary,
+        )
     }
 
     if (confirmNewGame) {

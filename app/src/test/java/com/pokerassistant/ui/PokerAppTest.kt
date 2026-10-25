@@ -2,7 +2,9 @@ package com.pokerassistant.ui
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -14,6 +16,7 @@ import com.pokerassistant.data.GameStore
 import com.pokerassistant.domain.HandResult
 import com.pokerassistant.domain.PlayerStatus
 import com.pokerassistant.domain.Settings
+import com.pokerassistant.domain.winner
 import com.pokerassistant.ui.theme.PokerTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -40,7 +43,9 @@ class PokerAppTest {
     private fun started(names: List<String> = listOf("Léa", "Tom", "Sam"), settings: Settings = Settings()) =
         viewModel().also { assertTrue(it.startNewGame(names, settings).isEmpty()) }
 
-    private fun show(vm: GameViewModel) = rule.setContent { PokerTheme { PokerApp(vm) } }
+    private var ticks = 0
+
+    private fun show(vm: GameViewModel) = rule.setContent { PokerTheme { PokerApp(vm, onHaptic = { ticks++ }) } }
 
     private fun pressBack() = rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
 
@@ -89,6 +94,7 @@ class PokerAppTest {
         rule.onNodeWithText("MAIN 2 · NIVEAU 1").assertExists()
         rule.onNodeWithText("Qui a gagné ?").assertDoesNotExist()
         assertEquals(2, vm.game.value!!.handNumber)
+        assertEquals(1, ticks)
     }
 
     @Test
@@ -98,14 +104,50 @@ class PokerAppTest {
         rule.onNodeWithText("Main suivante").performClick()
         rule.onNodeWithText("Qui a gagné ?").assertExists()
         assertEquals(1, vm.game.value!!.handNumber)
+        assertEquals(0, ticks)
 
         rule.onNodeWithText("Annuler").performClick()
         rule.onNodeWithText("MAIN 1 · NIVEAU 1").assertExists()
+        assertEquals(0, ticks)
 
         rule.onNodeWithText("Main suivante").performClick()
         rule.onNodeWithText("Passer").performClick()
         rule.onNodeWithText("MAIN 2 · NIVEAU 1").assertExists()
         assertEquals(2, vm.game.value!!.handNumber)
+        assertEquals(1, ticks)
+    }
+
+    @Test
+    fun noTickWhenNoHandIsFinished() {
+        val vm = started(settings = Settings(chipTrackingEnabled = false))
+        show(vm)
+        rule.runOnIdle {
+            vm.setPlayerStatus(2, PlayerStatus.ABSENT)
+            vm.setPlayerStatus(3, PlayerStatus.ABSENT)
+        }
+        rule.onNodeWithText("Main suivante").assertIsNotEnabled()
+        assertEquals(0, ticks)
+    }
+
+    @Test
+    fun undoAsksConfirmationAndOnlyConfirmUndoes() {
+        val vm = started()
+        show(vm)
+        rule.runOnIdle { assertTrue(vm.finishHand(null).isEmpty()) }
+        rule.onNodeWithText("MAIN 2 · NIVEAU 1").assertExists()
+
+        rule.onNodeWithText("Annuler").performClick()
+        rule.onNodeWithText("Annuler la dernière main ?").assertExists()
+        assertEquals(2, vm.game.value!!.handNumber)
+
+        rule.onNodeWithText("Garder").performClick()
+        rule.onNodeWithText("Annuler la dernière main ?").assertDoesNotExist()
+        assertEquals(2, vm.game.value!!.handNumber)
+
+        rule.onNodeWithText("Annuler").performClick()
+        rule.onNodeWithText("Annuler la dernière main").performClick()
+        rule.onNodeWithText("MAIN 1 · NIVEAU 1").assertExists()
+        assertEquals(1, vm.game.value!!.handNumber)
     }
 
     @Test
@@ -118,6 +160,9 @@ class PokerAppTest {
         rule.onNodeWithText("Main suivante").assertDoesNotExist()
 
         rule.onNodeWithText("Annuler la dernière main").performClick()
+        rule.onNodeWithText("Annuler la dernière main ?").assertExists()
+        assertNotNull(vm.game.value!!.winner)
+        rule.onNode(hasText("Annuler la dernière main") and hasAnyAncestor(isDialog())).performClick()
         assertOnGameScreen()
         rule.onNodeWithText("MAIN 1 · NIVEAU 1").assertExists()
     }
