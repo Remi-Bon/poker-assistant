@@ -1,0 +1,42 @@
+package com.pokerassistant.domain
+
+import kotlinx.serialization.Serializable
+
+@Serializable
+enum class PlayerStatus { ACTIVE, ABSENT, ELIMINATED }
+
+@Serializable
+data class Player(val id: Long, val name: String, val stack: Long, val status: PlayerStatus = PlayerStatus.ACTIVE)
+
+@Serializable
+data class BlindLevel(val smallBlind: Long, val bigBlind: Long)
+
+@Serializable
+data class Settings(
+    val startingStack: Long = 1000,
+    val chipTrackingEnabled: Boolean = true,
+    val escalationEnabled: Boolean = true,
+    val handsPerLevel: Int = 8,
+    val levels: List<BlindLevel> = BlindLevels.generate(20, 12),
+)
+
+@Serializable
+data class Roles(val dealerId: Long, val smallBlindId: Long, val bigBlindId: Long)
+
+/** [players] is the seat order, clockwise. Snapshots in [history] have an empty history themselves. */
+@Serializable
+data class Game(
+    val players: List<Player>,
+    val settings: Settings,
+    val handNumber: Int,
+    val roles: Roles,
+    val nextPlayerId: Long,
+    val history: List<Game> = emptyList(),
+)
+
+enum class GameError {
+    TOO_FEW_PLAYERS, TOO_MANY_PLAYERS, NAME_BLANK, NAME_DUPLICATE, NAME_TOO_LONG, UNKNOWN_PLAYER,
+    CANNOT_CHANGE_ELIMINATED, GAIN_NOT_POSITIVE, PAYMENT_NOT_POSITIVE, PAYMENT_EXCEEDS_STACK, UNBALANCED,
+    WINNER_ALSO_PAYS, NOT_ENOUGH_ACTIVE_PLAYERS, GAME_OVER, NOTHING_TO_UNDO, STARTING_STACK_LOCKED,
+    STACK_NOT_POSITIVE, HANDS_PER_LEVEL_NOT_POSITIVE, LEVELS_EMPTY,
+}
