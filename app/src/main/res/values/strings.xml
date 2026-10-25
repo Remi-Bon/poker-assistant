@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Poker Assistant</string>
+    <string name="role_dealer_letter">D</string>
+    <string name="role_small_blind_letter">PB</string>
+    <string name="role_big_blind_letter">GB</string>
+    <string name="role_dealer_description">Dealer</string>
+    <string name="role_small_blind_description">Petite blind</string>
+    <string name="role_big_blind_description">Grosse blind</string>
 </resources>
