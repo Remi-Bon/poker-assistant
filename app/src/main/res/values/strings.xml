@@ -7,4 +7,19 @@
     <string name="role_dealer_description">Dealer</string>
     <string name="role_small_blind_description">Petite blind</string>
     <string name="role_big_blind_description">Grosse blind</string>
+
+    <string name="game_header">MAIN %1$d · NIVEAU %2$d</string>
+    <string name="game_blinds">%1$s / %2$s</string>
+    <!-- %1$s is the hand count (shown in bold), %2$s the next blinds. -->
+    <string name="game_next_level">Prochain niveau dans %1$s · %2$s</string>
+    <plurals name="game_hands">
+        <item quantity="one">%d main</item>
+        <item quantity="other">%d mains</item>
+    </plurals>
+    <string name="game_next_hand">Main suivante</string>
+    <string name="game_action_rules">Règles</string>
+    <string name="game_action_players">Joueurs</string>
+    <string name="game_action_settings">Réglages</string>
+    <string name="game_action_undo">Annuler</string>
+    <string name="game_table_suit" translatable="false">♠</string>
 </resources>

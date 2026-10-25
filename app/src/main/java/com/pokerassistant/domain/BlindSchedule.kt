@@ -19,7 +19,8 @@ object BlindLevels {
     }
 }
 
-private fun Settings.levelIndexAt(handNumber: Int): Int =
+/** Zero-based position in [Settings.levels] of the level played at [handNumber]; correct even if two levels are equal. */
+fun Settings.levelIndexAt(handNumber: Int): Int =
     if (escalationEnabled) minOf((handNumber - 1) / handsPerLevel, levels.lastIndex) else 0
 
 /** Requires [validate] to pass first (non-empty levels, positive handsPerLevel). */

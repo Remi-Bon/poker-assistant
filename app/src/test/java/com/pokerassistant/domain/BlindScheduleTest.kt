@@ -53,6 +53,16 @@ class BlindScheduleTest {
     }
 
     @Test
+    fun levelIndexAtCountsPositionEvenWithRepeatedLevels() {
+        val same = BlindLevel(50, 100)
+        val s = Settings(handsPerLevel = 2, levels = listOf(same, same, BlindLevel(100, 200)))
+        assertEquals(0, s.levelIndexAt(2))
+        assertEquals(1, s.levelIndexAt(3))
+        assertEquals(2, s.levelIndexAt(10_000))
+        assertEquals(0, s.copy(escalationEnabled = false).levelIndexAt(10_000))
+    }
+
+    @Test
     fun handsUntilNextLevelNullAtLastLevel() {
         assertNull(settings.handsUntilNextLevel(10_000))
     }
