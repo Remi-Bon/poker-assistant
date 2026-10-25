@@ -17,6 +17,7 @@ import com.pokerassistant.domain.undo
 import com.pokerassistant.domain.withSettings
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import java.io.IOException
 
 /** Holds the current game. Every action returns the domain errors (empty = success); on success the new state is saved at once. */
 class GameViewModel(private val store: GameStore) : ViewModel() {
@@ -53,7 +54,11 @@ class GameViewModel(private val store: GameStore) : ViewModel() {
     private fun apply(outcome: Outcome): List<GameError> = when (outcome) {
         is Outcome.Ok -> {
             _game.value = outcome.game
-            store.save(outcome.game)
+            try {
+                store.save(outcome.game)
+            } catch (_: IOException) {
+                // shortcut: a failed save is silent, the game goes on in memory and the next successful action saves again
+            }
             emptyList()
         }
         is Outcome.Rejected -> outcome.errors

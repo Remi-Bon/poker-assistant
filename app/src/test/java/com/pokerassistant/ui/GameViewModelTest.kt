@@ -122,4 +122,13 @@ class GameViewModelTest {
         assertEquals(initial, vm.game.value)
         assertEquals(initial, GameStore(file).load())
     }
+
+    @Test
+    fun failedSaveStillUpdatesState() {
+        val notADir = tmp.newFile("plain")
+        val vm = GameViewModel(GameStore(File(notADir, "game.json"))) // parent is a file: every save throws
+        assertTrue(vm.startNewGame(listOf("Ann", "Bob"), Settings()).isEmpty())
+        assertTrue(vm.finishHand(null).isEmpty())
+        assertEquals(2, vm.game.value!!.handNumber)
+    }
 }

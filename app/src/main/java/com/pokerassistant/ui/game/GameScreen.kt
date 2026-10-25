@@ -26,9 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -179,7 +177,9 @@ private fun Table(game: Game, modifier: Modifier) {
             }
             val positions = seatPositions(game.players.size)
             game.players.forEachIndexed { i, player ->
-                val x = (width / 2 + width * SEAT_RADIUS_X * positions[i].x).coerceIn(SeatHalfWidth, width - SeatHalfWidth)
+                // Not coerceIn: on a very short screen the range would be empty and throw.
+                val x = (width / 2 + width * SEAT_RADIUS_X * positions[i].x)
+                    .coerceAtMost(width - SeatHalfWidth).coerceAtLeast(SeatHalfWidth)
                 val y = height / 2 + height * SEAT_RADIUS_Y * positions[i].y
                 PlayerSeat(player, game.roles.of(player.id), game.settings.chipTrackingEnabled, Modifier.centredAt(x, y))
             }
@@ -221,12 +221,8 @@ private fun Legend() {
 
 @Composable
 private fun NextHandButton(canAdvance: Boolean, onNextHand: () -> Unit) {
-    val haptic = LocalHapticFeedback.current
     Button(
-        onClick = {
-            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-            onNextHand()
-        },
+        onClick = onNextHand,
         enabled = canAdvance,
         modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 30.dp).height(54.dp),
         shape = CircleShape,

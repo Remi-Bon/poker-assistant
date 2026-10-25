@@ -1,13 +1,26 @@
 package com.pokerassistant
 
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.material3.Text
+import androidx.activity.viewModels
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.pokerassistant.data.GameStore
+import com.pokerassistant.ui.GameViewModel
+import com.pokerassistant.ui.PokerApp
+import com.pokerassistant.ui.theme.PokerTheme
+import java.io.File
 
 class MainActivity : ComponentActivity() {
+    private val viewModel: GameViewModel by viewModels {
+        viewModelFactory { initializer { GameViewModel(GameStore(File(filesDir, "game.json"))) } }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { Text("") }
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) // the phone lies on the table for the whole game
+        setContent { PokerTheme { PokerApp(viewModel) } }
     }
 }
