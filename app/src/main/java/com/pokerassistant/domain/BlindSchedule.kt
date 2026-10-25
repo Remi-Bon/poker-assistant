@@ -22,11 +22,12 @@ object BlindLevels {
 private fun Settings.levelIndexAt(handNumber: Int): Int =
     if (escalationEnabled) minOf((handNumber - 1) / handsPerLevel, levels.lastIndex) else 0
 
+/** Requires [validate] to pass first (non-empty levels, positive handsPerLevel). */
 fun Settings.levelAt(handNumber: Int): BlindLevel = levels[levelIndexAt(handNumber)]
 
 fun Settings.nextLevelAt(handNumber: Int): BlindLevel? =
     if (escalationEnabled) levels.getOrNull(levelIndexAt(handNumber) + 1) else null
 
-/** Null when escalation is off or already on the last level. */
+/** Null when escalation is off or already on the last level. Requires [validate] to pass first. */
 fun Settings.handsUntilNextLevel(handNumber: Int): Int? =
     if (nextLevelAt(handNumber) == null) null else handsPerLevel - (handNumber - 1) % handsPerLevel

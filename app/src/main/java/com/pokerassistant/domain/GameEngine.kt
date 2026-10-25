@@ -99,3 +99,16 @@ fun Game.movePlayer(playerId: Long, toIndex: Int): Outcome {
     val moved = rest.toMutableList().apply { add(toIndex.coerceIn(0, rest.size), player) }
     return Outcome.Ok(copy(players = moved))
 }
+
+/** Restores the game as it was before the last [finishHand]; roster and settings edits made since then are reverted too. */
+fun Game.undo(): Outcome {
+    val last = history.lastOrNull() ?: return Outcome.Rejected(listOf(GameError.NOTHING_TO_UNDO))
+    return Outcome.Ok(last.copy(history = history.dropLast(1)))
+}
+
+/** Replaces the settings only; rejects invalid settings, then a changed starting stack. History, roles and players are untouched. */
+fun Game.withSettings(settings: Settings): Outcome {
+    val errors = settings.validate() +
+        listOfNotNull(GameError.STARTING_STACK_LOCKED.takeIf { settings.startingStack != this.settings.startingStack })
+    return if (errors.isEmpty()) Outcome.Ok(copy(settings = settings)) else Outcome.Rejected(errors)
+}
