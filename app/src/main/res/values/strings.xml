@@ -22,4 +22,28 @@
     <string name="game_action_settings">Réglages</string>
     <string name="game_action_undo">Annuler</string>
     <string name="game_table_suit" translatable="false">♠</string>
+
+    <string name="hand_winners_title">Qui a gagné ?</string>
+    <string name="hand_payers_title">Qui a payé ?</string>
+    <string name="hand_gain_label">Gain de %1$s</string>
+    <string name="hand_share_label">Part de %1$s</string>
+    <string name="hand_total">Total gagné : %1$s</string>
+    <string name="hand_remaining">À répartir : %1$s</string>
+    <string name="hand_next">Suivant</string>
+    <string name="hand_back">Retour</string>
+    <string name="hand_validate">Valider</string>
+    <string name="hand_skip">Passer</string>
+    <string name="hand_cancel">Annuler</string>
+    <string name="hand_error_no_winner">Choisis au moins un gagnant.</string>
+    <string name="hand_error_gain_missing">Saisis le gain de chaque gagnant.</string>
+
+    <string name="error_generic">Action impossible.</string>
+    <string name="error_gain_not_positive">Le gain de chaque gagnant doit être supérieur à 0.</string>
+    <string name="error_payment_not_positive">Chaque part payée doit être supérieure à 0.</string>
+    <string name="error_payment_exceeds_stack">Un joueur paie plus que son tapis.</string>
+    <string name="error_unbalanced">Les gains et les paiements ne sont pas égaux.</string>
+    <string name="error_winner_also_pays">Un gagnant ne peut pas aussi payer.</string>
+    <string name="error_unknown_player">Joueur inconnu.</string>
+    <string name="error_not_enough_active_players">Il reste moins de deux joueurs actifs.</string>
+    <string name="error_game_over">La partie est terminée.</string>
 </resources>
