@@ -76,6 +76,7 @@
     <string name="settings_hands_per_level">Mains par niveau</string>
     <string name="settings_start_big_blind">Grosse blind de départ</string>
     <string name="manage_back">Retour</string>
+    <string name="rules_title">Règles</string>
     <string name="players_title">Joueurs</string>
     <string name="players_banner">Les changements comptent à partir de la main suivante.</string>
     <string name="players_status_absent">absent</string>
