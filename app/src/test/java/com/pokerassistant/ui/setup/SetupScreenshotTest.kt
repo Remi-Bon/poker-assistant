@@ -49,6 +49,13 @@ class SetupScreenshotTest {
     }
 
     @Test
+    fun fixedBlindMode() {
+        show()
+        rule.onNodeWithText("Fixe").performScrollTo().performClick()
+        rule.onRoot().captureRoboImage("build/outputs/roborazzi/setup_fixed_mode.png")
+    }
+
+    @Test
     fun withError() {
         show()
         rule.onNodeWithTag("starting-stack").performTextReplacement("")

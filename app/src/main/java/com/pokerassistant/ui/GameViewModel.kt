@@ -12,6 +12,7 @@ import com.pokerassistant.domain.addPlayer
 import com.pokerassistant.domain.finishHand
 import com.pokerassistant.domain.movePlayer
 import com.pokerassistant.domain.newGame
+import com.pokerassistant.domain.scaledToChips
 import com.pokerassistant.domain.setPlayerStatus
 import com.pokerassistant.domain.undo
 import com.pokerassistant.domain.withSettings
@@ -25,7 +26,7 @@ class GameViewModel(private val store: GameStore) : ViewModel() {
     val game: StateFlow<Game?> = _game
 
     /** Replaces any existing game. */
-    fun startNewGame(names: List<String>, settings: Settings): List<GameError> = apply(newGame(names, settings))
+    fun startNewGame(names: List<String>, settings: Settings): List<GameError> = apply(newGame(names, settings.scaledToChips(names.size)))
 
     fun finishHand(result: HandResult?): List<GameError> = update { it.finishHand(result) }
 

@@ -22,16 +22,43 @@ object BlindLevels {
     }
 }
 
-/** Zero-based position in [Settings.levels] of the level played at [handNumber]; correct even if two levels are equal. */
+/** Zero-based level rank played at [handNumber]; may exceed [Settings.levels]' last index (see [levelAt]). */
 fun Settings.levelIndexAt(handNumber: Int): Int =
-    if (escalationEnabled) minOf((handNumber - 1) / handsPerLevel, levels.lastIndex) else 0
+    if (escalationEnabled) (handNumber - 1) / handsPerLevel else 0
 
-/** Requires [validate] to pass first (non-empty levels, positive handsPerLevel). */
-fun Settings.levelAt(handNumber: Int): BlindLevel = levels[levelIndexAt(handNumber)]
+/**
+ * Past the end of [Settings.levels] the blinds keep growing by the same 1.5x per level, so a game cannot stall on a
+ * plateau. Requires [validate] to pass first (non-empty levels, positive handsPerLevel).
+ */
+fun Settings.levelAt(handNumber: Int): BlindLevel {
+    val i = levelIndexAt(handNumber)
+    if (fixedIncrement > 0) {
+        val big = levels.first().bigBlind + i * fixedIncrement
+        return BlindLevel(smallBlind = (big + 1) / 2, bigBlind = big)
+    }
+    return levels.getOrNull(i) ?: BlindLevels.generate(levels.last().bigBlind, i - levels.lastIndex + 1, growth).last()
+}
 
+/** The big blind of the last level targets this fraction of all chips in play (a heads-up endgame of ~10 big blinds). */
+private const val FINAL_BLIND_SHARE = 10.0
+
+/**
+ * Regenerates [Settings.levels] (same count and first big blind) so the last one reaches 1/[FINAL_BLIND_SHARE] of the
+ * chips in play, i.e. a game lasts about levels.size * handsPerLevel hands whatever the stack or player count.
+ * Growth is kept in 1.2..2.0 per level. No-op without levels.
+ */
+fun Settings.scaledToChips(playerCount: Int): Settings {
+    if (levels.isEmpty() || fixedIncrement > 0) return this
+    val start = levels.first().bigBlind
+    val ratio = playerCount * startingStack / FINAL_BLIND_SHARE / start
+    val g = ratio.pow(1.0 / maxOf(levels.size - 1, 1)).coerceIn(1.2, 2.0)
+    return copy(growth = g, levels = BlindLevels.generate(start, levels.size, g))
+}
+
+/** Null only when escalation is off. */
 fun Settings.nextLevelAt(handNumber: Int): BlindLevel? =
-    if (escalationEnabled) levels.getOrNull(levelIndexAt(handNumber) + 1) else null
+    if (escalationEnabled) levelAt(handNumber + handsPerLevel) else null
 
-/** Null when escalation is off or already on the last level. Requires [validate] to pass first. */
+/** Null when escalation is off. Requires [validate] to pass first. */
 fun Settings.handsUntilNextLevel(handNumber: Int): Int? =
-    if (nextLevelAt(handNumber) == null) null else handsPerLevel - (handNumber - 1) % handsPerLevel
+    if (escalationEnabled) handsPerLevel - (handNumber - 1) % handsPerLevel else null

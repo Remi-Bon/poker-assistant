@@ -33,7 +33,7 @@ class SettingsFormStateTest {
 
     @Test
     fun escalationOffIgnoresUnusableHandsPerLevelButChecksBigBlind() {
-        val form = SettingsFormState.from(custom).apply { escalation = false; handsPerLevel = "" }
+        val form = SettingsFormState.from(custom).apply { mode = BlindMode.OFF; handsPerLevel = "" }
         assertEquals(emptyList<Int>(), form.errors(showStartingStack = true))
         assertEquals(custom.copy(escalationEnabled = false), form.toSettings())
         form.startBigBlind = "0"
@@ -42,7 +42,7 @@ class SettingsFormStateTest {
 
     @Test
     fun escalationOffWithBigBlind50PlaysFixed25And50() {
-        val s = SettingsFormState.from(Settings()).apply { escalation = false; startBigBlind = "50" }.toSettings()
+        val s = SettingsFormState.from(Settings()).apply { mode = BlindMode.OFF; startBigBlind = "50" }.toSettings()
         assertEquals(50L, s.levels.first().bigBlind)
         assertEquals(BlindLevel(25, 50), s.levelAt(1))
         assertEquals(BlindLevel(25, 50), s.levelAt(10_000))

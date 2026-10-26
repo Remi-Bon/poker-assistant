@@ -18,6 +18,10 @@ data class Settings(
     val escalationEnabled: Boolean = true,
     val handsPerLevel: Int = 8,
     val levels: List<BlindLevel> = BlindLevels.generate(20, 12),
+    /** Big-blind multiplier per level, used by [levels] and to extend them past their end; see [scaledToChips]. */
+    val growth: Double = 1.5,
+    /** Chips added to the big blind at every level; 0 = automatic ([growth] based, see [scaledToChips]). */
+    val fixedIncrement: Long = 0,
 )
 
 @Serializable

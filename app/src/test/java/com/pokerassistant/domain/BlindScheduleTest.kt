@@ -41,9 +41,37 @@ class BlindScheduleTest {
     }
 
     @Test
-    fun levelStaysOnLastLevel() {
-        assertEquals(levels.last(), settings.levelAt(10_000))
-        assertNull(settings.nextLevelAt(10_000))
+    fun levelKeepsGrowingPastLastLevel() {
+        assertEquals(levels.last(), settings.levelAt(40))
+        assertEquals(BlindLevel(375, 750), settings.levelAt(41))
+        assertEquals(BlindLevel(500, 1000), settings.levelAt(49))
+        assertEquals(BlindLevel(500, 1000), settings.nextLevelAt(41))
+        assertEquals(1, settings.handsUntilNextLevel(48))
+    }
+
+    @Test
+    fun scaledToChipsReachesTenthOfAllChipsAtLastLevel() {
+        val s = Settings(startingStack = 1000).scaledToChips(10) // 10000 chips -> last big blind ~1000
+        assertEquals(20L, s.levels.first().bigBlind)
+        assertEquals(12, s.levels.size)
+        assertEquals(1000.0, s.levels.last().bigBlind.toDouble(), 100.0)
+    }
+
+    @Test
+    fun scaledToChipsGrowsFasterWithMoreChipsAndKeepsGrowthForExtension() {
+        val few = Settings(startingStack = 1000).scaledToChips(2)
+        val many = Settings(startingStack = 1000).scaledToChips(10)
+        assertEquals(true, many.growth > few.growth)
+        assertEquals(true, many.levelAt(12 * 8 + 1).bigBlind > many.levels.last().bigBlind)
+    }
+
+    @Test
+    fun fixedIncrementAddsSameAmountEveryLevelAndIgnoresChipScaling() {
+        val s = Settings(handsPerLevel = 8, levels = BlindLevels.generate(100, 5), fixedIncrement = 500)
+        assertEquals(BlindLevel(50, 100), s.levelAt(8))
+        assertEquals(BlindLevel(300, 600), s.levelAt(9))
+        assertEquals(BlindLevel(2300, 4600), s.levelAt(80))
+        assertEquals(s, s.scaledToChips(10))
     }
 
     @Test
@@ -72,12 +100,7 @@ class BlindScheduleTest {
         val s = Settings(handsPerLevel = 2, levels = listOf(same, same, BlindLevel(100, 200)))
         assertEquals(0, s.levelIndexAt(2))
         assertEquals(1, s.levelIndexAt(3))
-        assertEquals(2, s.levelIndexAt(10_000))
+        assertEquals(2, s.levelIndexAt(5))
         assertEquals(0, s.copy(escalationEnabled = false).levelIndexAt(10_000))
-    }
-
-    @Test
-    fun handsUntilNextLevelNullAtLastLevel() {
-        assertNull(settings.handsUntilNextLevel(10_000))
     }
 }

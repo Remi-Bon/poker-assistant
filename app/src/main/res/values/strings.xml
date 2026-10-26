@@ -54,6 +54,7 @@
     <string name="error_starting_stack_locked">The starting stack can no longer be changed.</string>
     <string name="error_stack_not_positive">The starting stack must be greater than 0.</string>
     <string name="error_hands_per_level_not_positive">Hands per level must be greater than 0.</string>
+    <string name="error_increment_not_positive">The big blind increase must be greater than 0.</string>
     <string name="error_levels_empty">At least one blind level is needed.</string>
     <string name="error_big_blind_not_positive">The starting big blind must be greater than 0.</string>
 
@@ -78,6 +79,10 @@
     <string name="settings_chip_tracking">Chip tracking</string>
     <string name="settings_escalation">Blind escalation</string>
     <string name="settings_hands_per_level">Hands per level</string>
+    <string name="settings_fixed_increment">Increase per level</string>
+    <string name="blind_mode_auto">Auto</string>
+    <string name="blind_mode_fixed">Fixed</string>
+    <string name="blind_mode_off">None</string>
     <string name="settings_start_big_blind">Starting big blind</string>
     <string name="manage_back">Back</string>
     <string name="rules_title">Rules</string>

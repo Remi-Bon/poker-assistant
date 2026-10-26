@@ -53,6 +53,7 @@
     <string name="error_starting_stack_locked">Le tapis de départ ne peut plus être modifié.</string>
     <string name="error_stack_not_positive">Le tapis de départ doit être supérieur à 0.</string>
     <string name="error_hands_per_level_not_positive">Le nombre de mains par niveau doit être supérieur à 0.</string>
+    <string name="error_increment_not_positive">La hausse de la grosse blind doit être supérieure à 0.</string>
     <string name="error_levels_empty">Il faut au moins un niveau de blinds.</string>
     <string name="error_big_blind_not_positive">La grosse blind de départ doit être supérieure à 0.</string>
 
@@ -74,6 +75,10 @@
     <string name="settings_chip_tracking">Suivi des jetons</string>
     <string name="settings_escalation">Montée des blinds</string>
     <string name="settings_hands_per_level">Mains par niveau</string>
+    <string name="settings_fixed_increment">Hausse par niveau</string>
+    <string name="blind_mode_auto">Auto</string>
+    <string name="blind_mode_fixed">Fixe</string>
+    <string name="blind_mode_off">Aucune</string>
     <string name="settings_start_big_blind">Grosse blind de départ</string>
     <string name="manage_back">Retour</string>
     <string name="rules_title">Règles</string>

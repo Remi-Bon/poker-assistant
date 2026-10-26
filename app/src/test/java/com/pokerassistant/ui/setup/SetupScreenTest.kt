@@ -1,6 +1,7 @@
 package com.pokerassistant.ui.setup
 
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -153,7 +154,7 @@ class SetupScreenTest {
         show()
         rule.onNodeWithText("Mains par niveau").performScrollTo().assertExists()
         rule.onNodeWithText("Grosse blind de départ").assertExists()
-        rule.onNodeWithText("Montée des blinds").performScrollTo().performClick()
+        rule.onNodeWithText("Aucune").performScrollTo().performClick()
         rule.onNodeWithText("Mains par niveau").assertDoesNotExist()
         rule.onNodeWithText("Grosse blind de départ").assertExists()
         fill()
@@ -163,10 +164,48 @@ class SetupScreenTest {
     }
 
     @Test
+    fun modeSelectorShowsOnlyTheFieldsOfTheChosenMode() {
+        show()
+        rule.onNodeWithTag("blind-mode-auto").performScrollTo().assertIsSelected()
+        rule.onNodeWithTag("hands-per-level").assertExists()
+        rule.onNodeWithTag("fixed-increment").assertDoesNotExist()
+        rule.onNodeWithText("Fixe").performClick()
+        rule.onNodeWithTag("blind-mode-fixed").assertIsSelected()
+        rule.onNodeWithTag("hands-per-level").assertExists()
+        rule.onNodeWithTag("fixed-increment").performScrollTo().assertExists()
+        rule.onNodeWithText("Aucune").performClick()
+        rule.onNodeWithTag("hands-per-level").assertDoesNotExist()
+        rule.onNodeWithTag("fixed-increment").assertDoesNotExist()
+    }
+
+    @Test
+    fun fixedModePassesTheIncreaseAndFrequency() {
+        show()
+        fill()
+        rule.onNodeWithText("Fixe").performScrollTo().performClick()
+        rule.onNodeWithTag("fixed-increment").performScrollTo().performTextReplacement("500")
+        rule.onNodeWithTag("hands-per-level").performScrollTo().performTextReplacement("4")
+        start()
+        assertEquals(Settings(handsPerLevel = 4, fixedIncrement = 500), settings)
+        assertEquals(BlindLevel(260, 520), settings!!.levelAt(5))
+    }
+
+    @Test
+    fun fixedModeWithoutIncreaseShowsErrorAndDoesNotStart() {
+        show()
+        fill()
+        rule.onNodeWithText("Fixe").performScrollTo().performClick()
+        rule.onNodeWithTag("fixed-increment").performScrollTo().performTextReplacement("0")
+        start()
+        rule.onNodeWithText("La hausse de la grosse blind doit être supérieure à 0.").assertExists()
+        assertEquals(0, calls)
+    }
+
+    @Test
     fun fixedBlindGameStartsAtTheEnteredBigBlind() {
         show()
         fill()
-        rule.onNodeWithText("Montée des blinds").performScrollTo().performClick()
+        rule.onNodeWithText("Aucune").performScrollTo().performClick()
         rule.onNodeWithTag("start-big-blind").performScrollTo().performTextReplacement("50")
         start()
         assertEquals(50L, settings!!.levels.first().bigBlind)
@@ -178,7 +217,7 @@ class SetupScreenTest {
     fun nonPositiveBigBlindWithEscalationOffShowsErrorAndDoesNotStart() {
         show()
         fill()
-        rule.onNodeWithText("Montée des blinds").performScrollTo().performClick()
+        rule.onNodeWithText("Aucune").performScrollTo().performClick()
         rule.onNodeWithTag("start-big-blind").performScrollTo().performTextReplacement("0")
         start()
         rule.onNodeWithText("La grosse blind de départ doit être supérieure à 0.").assertExists()

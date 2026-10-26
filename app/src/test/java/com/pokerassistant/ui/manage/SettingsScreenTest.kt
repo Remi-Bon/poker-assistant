@@ -63,12 +63,21 @@ class SettingsScreenTest {
     @Test
     fun bigBlindStaysEditableWhenEscalationIsOff() {
         show()
-        rule.onNodeWithText("Montée des blinds").performScrollTo().performClick()
+        rule.onNodeWithText("Aucune").performScrollTo().performClick()
         rule.onNodeWithText("Mains par niveau").assertDoesNotExist()
         rule.onNodeWithTag("start-big-blind").performScrollTo().performTextReplacement("0")
         save()
         rule.onNodeWithText("La grosse blind de départ doit être supérieure à 0.").assertExists()
         assertEquals(emptyList<Settings>(), changes)
+    }
+
+    @Test
+    fun savingFixedModeKeepsGameSettingsAndSetsTheIncrease() {
+        show()
+        rule.onNodeWithText("Fixe").performScrollTo().performClick()
+        rule.onNodeWithTag("fixed-increment").performScrollTo().performTextReplacement("250")
+        save()
+        assertEquals(listOf(settings.copy(fixedIncrement = 250)), changes)
     }
 
     @Test

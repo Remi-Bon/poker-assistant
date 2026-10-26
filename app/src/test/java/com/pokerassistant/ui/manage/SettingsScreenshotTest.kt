@@ -40,6 +40,20 @@ class SettingsScreenshotTest {
     }
 
     @Test
+    fun fixedMode() {
+        show()
+        rule.onNodeWithText("Fixe").performClick()
+        rule.onRoot().captureRoboImage("build/outputs/roborazzi/settings_fixed.png")
+    }
+
+    @Test
+    fun noEscalation() {
+        show()
+        rule.onNodeWithText("Aucune").performClick()
+        rule.onRoot().captureRoboImage("build/outputs/roborazzi/settings_off.png")
+    }
+
+    @Test
     fun withError() {
         show()
         rule.onNodeWithTag("start-big-blind").performTextReplacement("")

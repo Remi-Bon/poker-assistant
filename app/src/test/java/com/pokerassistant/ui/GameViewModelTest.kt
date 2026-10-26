@@ -1,6 +1,7 @@
 package com.pokerassistant.ui
 
 import com.pokerassistant.data.GameStore
+import com.pokerassistant.domain.BlindLevels
 import com.pokerassistant.domain.GameError
 import com.pokerassistant.domain.HandResult
 import com.pokerassistant.domain.PlayerStatus
@@ -50,6 +51,24 @@ class GameViewModelTest {
         val vm = started()
         assertEquals(3, vm.game.value!!.players.size)
         assertEquals(vm.game.value, GameStore(file).load())
+    }
+
+    @Test
+    fun startNewGameScalesAutoBlindsToTheChipsInPlay() {
+        val few = viewModel().also { it.startNewGame(listOf("A", "B"), Settings()) }.game.value!!.settings
+        val many = viewModel().also { it.startNewGame(List(10) { i -> "P$i" }, Settings()) }.game.value!!.settings
+        assertEquals(20L, few.levels.first().bigBlind)
+        assertEquals(20L, many.levels.first().bigBlind)
+        assertTrue(many.levels.last().bigBlind > few.levels.last().bigBlind)
+        assertTrue(many.growth > few.growth)
+    }
+
+    @Test
+    fun startNewGameLeavesFixedIncreaseBlindsUntouched() {
+        val fixed = Settings(fixedIncrement = 500)
+        val vm = viewModel().also { it.startNewGame(listOf("A", "B", "C"), fixed) }
+        assertEquals(fixed, vm.game.value!!.settings)
+        assertEquals(BlindLevels.generate(20, 12), vm.game.value!!.settings.levels)
     }
 
     @Test
