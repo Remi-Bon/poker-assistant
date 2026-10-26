@@ -2,7 +2,7 @@ package com.pokerassistant.ui.theme
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
-import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
@@ -27,13 +27,25 @@ val FeltLight = Color(0xFF1F8F6C)
 val FeltMid = Color(0xFF0F4A43)
 val FeltDark = Color(0xFF0A2F33)
 
-private val Colors = darkColorScheme(
-    background = Background,
-    surface = SurfaceColor,
-    onBackground = TextPrimary,
-    onSurface = TextPrimary,
-    primary = TextPrimary,
-    onPrimary = Background,
+// Pastel look: dark ink text on translucent white glass over the level gradient.
+val Ink = Color(0xFF1F2F4D)
+val InkSoft = Color(0xFF263556)
+val OnInk = Color(0xFFFFFFFF)
+val GlassFill = Color.White.copy(alpha = 0.42f)
+val GlassFillStrong = Color.White.copy(alpha = 0.70f)
+val GlassBorder = Color.White.copy(alpha = 0.70f)
+val DealerDot = Color(0xFFFFFFFF)
+val SmallBlindDot = Color(0xFF8EC5FF)
+val BigBlindDot = Color(0xFFFFC58F)
+val ErrorInk = Color(0xFFB3261E)
+
+private val Colors = lightColorScheme(
+    primary = Ink,
+    onPrimary = OnInk,
+    background = Color.Transparent,
+    onBackground = Ink,
+    surface = Color(0xFFF7F9FD),
+    onSurface = Ink,
 )
 
 // Material's bodyLarge forces a 24sp line height and 0.5sp tracking on every Text; the mockup uses the

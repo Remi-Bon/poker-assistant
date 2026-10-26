@@ -3,7 +3,6 @@ package com.pokerassistant.ui
 import android.view.HapticFeedbackConstants
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,7 +20,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -31,7 +32,9 @@ import androidx.compose.ui.unit.sp
 import com.pokerassistant.R
 import com.pokerassistant.domain.GameError
 import com.pokerassistant.domain.activePlayers
+import com.pokerassistant.domain.levelIndexAt
 import com.pokerassistant.domain.winner
+import com.pokerassistant.ui.components.GlassCard
 import com.pokerassistant.ui.game.GameOverScreen
 import com.pokerassistant.ui.game.GameScreen
 import com.pokerassistant.ui.hand.HandResultScreen
@@ -39,11 +42,9 @@ import com.pokerassistant.ui.manage.PlayersScreen
 import com.pokerassistant.ui.manage.SettingsScreen
 import com.pokerassistant.ui.rules.RulesScreen
 import com.pokerassistant.ui.setup.SetupScreen
-import com.pokerassistant.ui.theme.Background
-import com.pokerassistant.ui.theme.SurfaceColor
-import com.pokerassistant.ui.theme.TextMuted
-import com.pokerassistant.ui.theme.TextPrimary
-import com.pokerassistant.ui.theme.TextSecondary
+import com.pokerassistant.ui.theme.GradientBackground
+import com.pokerassistant.ui.theme.Ink
+import com.pokerassistant.ui.theme.InkSoft
 
 sealed interface Screen {
     data object Setup : Screen
@@ -85,56 +86,59 @@ fun PokerApp(viewModel: GameViewModel, onHaptic: (() -> Unit)? = null) {
     val winner = current?.winner
     BackHandler(enabled = shown != Screen.Game && shown != Screen.Setup) { go(Screen.Game) }
 
-    Box(Modifier.fillMaxSize().background(Background).safeDrawingPadding()) {
-        when {
-            current == null || shown == Screen.Setup -> SetupScreen { names, settings ->
-                viewModel.startNewGame(names, settings).also { if (it.isEmpty()) go(Screen.Game) }
-            }
-            shown == Screen.HandResult -> HandResultScreen(
-                current.players,
-                onValidate = { result ->
-                    viewModel.finishHand(result).also {
-                        if (it.isEmpty()) {
-                            tick()
-                            go(Screen.Game)
-                        }
-                    }
-                },
-                onSkip = ::finishWithoutResult,
-                onCancel = { go(Screen.Game) },
-            )
-            shown == Screen.Players -> PlayersScreen(
-                current, viewModel::addPlayer, viewModel::setPlayerStatus, viewModel::movePlayer, onBack = { go(Screen.Game) },
-            )
-            shown == Screen.Settings -> Column {
-                Box(Modifier.weight(1f)) {
-                    SettingsScreen(
-                        current.settings,
-                        onChange = { settings -> viewModel.updateSettings(settings).also { if (it.isEmpty()) go(Screen.Game) } },
-                        onBack = { go(Screen.Game) },
-                    )
+    val levelIndex = current?.let { it.settings.levelIndexAt(it.handNumber) } ?: 0
+    GradientBackground(levelIndex) {
+        Box(Modifier.fillMaxSize().safeDrawingPadding()) {
+            when {
+                current == null || shown == Screen.Setup -> SetupScreen { names, settings ->
+                    viewModel.startNewGame(names, settings).also { if (it.isEmpty()) go(Screen.Game) }
                 }
-                NewGameAction { confirmNewGame = true }
-            }
-            shown == Screen.Rules -> RulesScreen(onBack = { go(Screen.Game) })
-            winner != null -> GameOverScreen(winner, onUndo = { confirmUndo = true }, onNewGame = { confirmNewGame = true })
-            else -> {
-                val canAdvance = current.activePlayers().size >= 2 && winner == null
-                val banner = error ?: if (canAdvance) null else R.string.game_hint_two_players
-                Column {
-                    if (banner != null) Banner(banner)
+                shown == Screen.HandResult -> HandResultScreen(
+                    current.players,
+                    onValidate = { result ->
+                        viewModel.finishHand(result).also {
+                            if (it.isEmpty()) {
+                                tick()
+                                go(Screen.Game)
+                            }
+                        }
+                    },
+                    onSkip = ::finishWithoutResult,
+                    onCancel = { go(Screen.Game) },
+                )
+                shown == Screen.Players -> PlayersScreen(
+                    current, viewModel::addPlayer, viewModel::setPlayerStatus, viewModel::movePlayer, onBack = { go(Screen.Game) },
+                )
+                shown == Screen.Settings -> Column {
                     Box(Modifier.weight(1f)) {
-                        GameScreen(
-                            current,
-                            canAdvance = canAdvance,
-                            onNextHand = {
-                                if (current.settings.chipTrackingEnabled) go(Screen.HandResult) else finishWithoutResult()
-                            },
-                            onOpenRules = { go(Screen.Rules) },
-                            onOpenPlayers = { go(Screen.Players) },
-                            onOpenSettings = { go(Screen.Settings) },
-                            onUndo = if (current.history.isEmpty()) null else ({ confirmUndo = true }),
+                        SettingsScreen(
+                            current.settings,
+                            onChange = { settings -> viewModel.updateSettings(settings).also { if (it.isEmpty()) go(Screen.Game) } },
+                            onBack = { go(Screen.Game) },
                         )
+                    }
+                    NewGameAction { confirmNewGame = true }
+                }
+                shown == Screen.Rules -> RulesScreen(onBack = { go(Screen.Game) })
+                winner != null -> GameOverScreen(winner, onUndo = { confirmUndo = true }, onNewGame = { confirmNewGame = true })
+                else -> {
+                    val canAdvance = current.activePlayers().size >= 2 && winner == null
+                    val banner = error ?: if (canAdvance) null else R.string.game_hint_two_players
+                    Column {
+                        if (banner != null) Banner(banner)
+                        Box(Modifier.weight(1f)) {
+                            GameScreen(
+                                current,
+                                canAdvance = canAdvance,
+                                onNextHand = {
+                                    if (current.settings.chipTrackingEnabled) go(Screen.HandResult) else finishWithoutResult()
+                                },
+                                onOpenRules = { go(Screen.Rules) },
+                                onOpenPlayers = { go(Screen.Players) },
+                                onOpenSettings = { go(Screen.Settings) },
+                                onUndo = if (current.history.isEmpty()) null else ({ confirmUndo = true }),
+                            )
+                        }
                     }
                 }
             }
@@ -151,12 +155,12 @@ fun PokerApp(viewModel: GameViewModel, onHaptic: (() -> Unit)? = null) {
                     confirmUndo = false
                     error = null
                     viewModel.undo()
-                }) { Text(stringResource(R.string.game_over_undo)) }
+                }, colors = InkButton) { Text(stringResource(R.string.game_over_undo)) }
             },
-            dismissButton = { TextButton({ confirmUndo = false }) { Text(stringResource(R.string.new_game_dismiss)) } },
-            containerColor = SurfaceColor,
-            titleContentColor = TextPrimary,
-            textContentColor = TextSecondary,
+            dismissButton = { TextButton({ confirmUndo = false }, colors = InkButton) { Text(stringResource(R.string.new_game_dismiss)) } },
+            containerColor = DialogContainer,
+            titleContentColor = Ink,
+            textContentColor = InkSoft,
         )
     }
 
@@ -169,29 +173,36 @@ fun PokerApp(viewModel: GameViewModel, onHaptic: (() -> Unit)? = null) {
                     confirmNewGame = false
                     viewModel.abandonGame()
                     go(Screen.Setup)
-                }) { Text(stringResource(R.string.new_game_confirm)) }
+                }, colors = InkButton) { Text(stringResource(R.string.new_game_confirm)) }
             },
-            dismissButton = { TextButton({ confirmNewGame = false }) { Text(stringResource(R.string.new_game_dismiss)) } },
-            containerColor = SurfaceColor,
-            titleContentColor = TextPrimary,
+            dismissButton = { TextButton({ confirmNewGame = false }, colors = InkButton) { Text(stringResource(R.string.new_game_dismiss)) } },
+            containerColor = DialogContainer,
+            titleContentColor = Ink,
         )
     }
 }
 
 @Composable
 private fun Banner(@StringRes message: Int) {
-    Text(
-        stringResource(message),
-        Modifier.fillMaxWidth().background(SurfaceColor).padding(horizontal = 20.dp, vertical = 10.dp),
-        color = TextSecondary, fontSize = 13.sp, textAlign = TextAlign.Center,
-    )
+    Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
+        GlassCard {
+            Text(
+                stringResource(message),
+                Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                color = InkSoft, fontSize = 13.sp, textAlign = TextAlign.Center,
+            )
+        }
+    }
 }
+
+private val DialogContainer = Color(0xFFF7F9FD)
+private val InkButton @Composable get() = ButtonDefaults.textButtonColors(contentColor = Ink)
 
 @Composable
 private fun NewGameAction(onClick: () -> Unit) {
     TextButton(
         onClick,
         Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 12.dp).heightIn(min = 48.dp),
-        colors = ButtonDefaults.textButtonColors(contentColor = TextMuted),
+        colors = ButtonDefaults.textButtonColors(contentColor = InkSoft),
     ) { Text(stringResource(R.string.new_game), fontSize = 15.sp, fontWeight = FontWeight.Medium) }
 }
