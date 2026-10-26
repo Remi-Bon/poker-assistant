@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -31,7 +31,7 @@ fun HandsTab() {
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.Top,
                     ) {
-                        Text("${i + 1}", Modifier.width(14.dp), color = Ink, fontSize = 11.sp)
+                        Text("${i + 1}", Modifier.widthIn(min = 14.dp), color = Ink, fontSize = 11.sp)
                         Text(hand.name, color = Ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                         Text(hand.definition, Modifier.weight(1f), color = InkSoft, fontSize = 10.5.sp, textAlign = TextAlign.End)
                     }

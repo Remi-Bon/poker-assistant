@@ -1,6 +1,13 @@
 package com.pokerassistant.ui.rules
 
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -108,9 +115,101 @@ class RulesTest {
     fun tabsSwitchContent() {
         rule.setContent { PokerTheme { RulesScreen(onBack = {}) } }
         rule.onNodeWithText("Quinte flush royale").assertExists()
+        rule.onNodeWithText("Mains").assertIsSelected()
+        rule.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.SelectableGroup)).assertExists()
         rule.onNodeWithText("Déroulé").performClick()
+        rule.onNodeWithText("Déroulé").assertIsSelected()
+        rule.onNodeWithText("Mains").assertIsNotSelected()
         rule.onNodeWithTag("tab-deroule").assertExists()
         rule.onAllNodesWithText("Quinte flush royale").assertCountEquals(0)
+    }
+
+    private fun lines(cards: List<RuleCard>) = cards.flatMap { it.lines }
+
+    @Test
+    fun flowHasSixOrderedSteps() {
+        assertEquals(
+            listOf("Blinds et cartes", "Pré-flop", "Flop", "Turn", "River", "Abattage"),
+            flowSteps.map { it.title },
+        )
+        assertEquals(listOf(0, 0, 3, 4, 5, 5), flowSteps.map { it.board })
+        assertEquals(listOf(true, true, false, false, false, false), flowSteps.map { it.holeCards })
+    }
+
+    @Test
+    fun everyRuleLineIsNonBlankAndEveryCardHasATitle() {
+        assertTrue(flowSteps.isNotEmpty() && relanceCards.isNotEmpty() && hardCaseCards.isNotEmpty())
+        flowSteps.forEach { assertTrue(it.title, it.title.isNotBlank() && it.lines.isNotEmpty() && it.lines.all(String::isNotBlank)) }
+        (relanceCards + hardCaseCards).forEach {
+            assertTrue(it.title, it.title.isNotBlank() && it.lines.isNotEmpty() && it.lines.all(String::isNotBlank))
+        }
+    }
+
+    @Test
+    fun originalRulesWordingIsKept() {
+        val flow = listOf(
+            "Blinds : la petite blind puis la grosse blind sont posées avant la distribution.",
+            "Chaque joueur reçoit 2 cartes privées.",
+            "Premier tour d'enchères (pré-flop) : le joueur à gauche de la grosse blind parle en premier.",
+            "À 2 joueurs, le donneur (petite blind) parle en premier avant le flop.",
+            "Flop : 3 cartes communes. Le premier joueur actif à gauche du donneur parle en premier.",
+            "Turn : 4e carte commune, puis un tour d'enchères.",
+            "River : 5e carte commune, puis le dernier tour d'enchères.",
+            "Abattage : chacun fait sa meilleure main de 5 cartes parmi ses 7 (2 privées + 5 communes).",
+            "Au dernier tour d'enchères, le dernier joueur qui a misé ou relancé montre ses cartes en premier ; si personne n'a misé, c'est le premier joueur à gauche du donneur.",
+        )
+        val relances = listOf(
+            "Suivre : égaler la plus haute mise du tour.",
+            "La mise minimale d'ouverture est égale à la grosse blind.",
+            "La relance minimale est au moins égale à la mise ou relance précédente du même tour.",
+            "Ex. : mise de 100, relance d'au moins 100 de plus, soit 200 au total.",
+            "All-in : miser tout le reste de son tapis.",
+            "Un joueur all-in ne peut gagner, de chaque adversaire, que le montant qu'il a lui-même misé.",
+        )
+        val hard = listOf(
+            "Égalité : à mains équivalentes, le pot est partagé à parts égales.",
+            "S'il reste un jeton impair, il va au premier gagnant à gauche du donneur.",
+            "Kicker : à rang égal, la plus haute carte restante départage.",
+            "Ex. : paire de Rois avec As bat paire de Rois avec Dame.",
+            "Le board peut jouer : si les 5 cartes communes sont la meilleure main, le pot est partagé.",
+            "Les couleurs n'ont pas de rang : cœur, carreau, trèfle et pique se valent.",
+            "Pots annexes : un joueur all-in ne joue que pour les pots auxquels sa mise lui donne accès.",
+            "Les mises en plus forment un pot annexe, pour ceux qui les ont payées.",
+            "Ex. : A all-in 100, B et C misent 300. Pot principal 300 (A, B, C), pot annexe 400 (B, C).",
+            "Chaque pot revient à la meilleure main parmi ses joueurs.",
+        )
+        assertEquals(flow, flowSteps.flatMap { it.lines })
+        assertEquals(relances, lines(relanceCards))
+        assertEquals(hard, lines(hardCaseCards))
+    }
+
+    private fun cardsIn(step: Int, description: String) = rule.onAllNodes(hasContentDescription(description) and hasAnyAncestor(hasTestTag("flow-step-$step")))
+
+    @Test
+    fun flowTabShowsStepsAndBoardCards() {
+        rule.setContent { PokerTheme { RulesScreen(onBack = {}) } }
+        rule.onNodeWithText("Déroulé").performClick()
+        rule.onNodeWithText("Flop").performScrollTo().assertExists()
+        // Example hand K♠ 7♥ 2♦ Q♣ 9♠: each step shows the board dealt so far, face up.
+        listOf("Roi de pique", "7 de cœur", "2 de carreau").forEach { cardsIn(2, it).assertCountEquals(1) }
+        cardsIn(2, "Dame de trèfle").assertCountEquals(0)
+        listOf("Roi de pique", "7 de cœur", "2 de carreau", "Dame de trèfle").forEach { cardsIn(3, it).assertCountEquals(1) }
+        cardsIn(3, "9 de pique").assertCountEquals(0)
+        listOf("Roi de pique", "7 de cœur", "2 de carreau", "Dame de trèfle", "9 de pique").forEach { cardsIn(4, it).assertCountEquals(1) }
+        cardsIn(0, "Carte face cachée").assertCountEquals(2)
+        cardsIn(1, "Carte face cachée").assertCountEquals(2)
+        cardsIn(2, "Carte face cachée").assertCountEquals(0)
+    }
+
+    @Test
+    fun relancesAndHardCasesTabsShowTheirCards() {
+        rule.setContent { PokerTheme { RulesScreen(onBack = {}) } }
+        rule.onNodeWithText("Relances").performClick()
+        rule.onNodeWithTag("tab-relances").assertExists()
+        rule.onNodeWithText("All-in").performScrollTo().assertExists()
+        rule.onNodeWithText("Cas durs").performClick()
+        rule.onNodeWithTag("tab-cas-durs").assertExists()
+        rule.onNodeWithText("Pots annexes").performScrollTo().assertExists()
     }
 
     @Test
