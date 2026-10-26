@@ -2,6 +2,7 @@ package com.pokerassistant.ui.manage
 
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -72,10 +73,26 @@ class PlayersScreenTest {
     }
 
     @Test
+    fun playerRowsHideTheAvatarInitialFromAccessibility() {
+        show()
+        // One accessibility node per player (name, stack): the decorative initial is not read next to the name.
+        rule.onNode(hasText("Léa") and hasText("1\u00A0500")).assertExists()
+        listOf("L", "T", "S", "B").forEach { rule.onNodeWithText(it).assertDoesNotExist() }
+    }
+
+    @Test
+    fun absentPlayerKeepsItsToggleAndIsDimmed() {
+        show()
+        rule.onNodeWithContentDescription("Marquer Sam présent").performScrollTo().assertIsEnabled().performClick()
+        assertEquals(listOf(3L to PlayerStatus.ACTIVE), statusCalls)
+        rule.onNodeWithText("800 · absent").assertExists()
+    }
+
+    @Test
     fun toggleAbsentCallsOnSetStatus() {
         show()
-        rule.onNodeWithContentDescription("Marquer Léa absent").performClick()
-        rule.onNodeWithContentDescription("Marquer Sam présent").performClick()
+        rule.onNodeWithContentDescription("Marquer Léa absent").performScrollTo().performClick()
+        rule.onNodeWithContentDescription("Marquer Sam présent").performScrollTo().performClick()
         assertEquals(listOf(1L to PlayerStatus.ABSENT, 3L to PlayerStatus.ACTIVE), statusCalls)
     }
 

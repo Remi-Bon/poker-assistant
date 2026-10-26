@@ -1,6 +1,8 @@
 package com.pokerassistant.ui.hand
 
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -119,6 +121,21 @@ class HandResultScreenTest {
         rule.onNodeWithText("Choisis au moins un gagnant.").assertExists()
         rule.onNodeWithText("Qui a payé ?").assertDoesNotExist()
         assertNull(validated)
+    }
+
+    @Test
+    fun selectedWinnerRowIsStillACheckedCheckbox() {
+        show()
+        rule.onNodeWithText("Léa").assertIsOff()
+        tap("Léa")
+        rule.onNodeWithText("Léa").assertIsOn()
+        rule.onNodeWithText("Tom").assertIsOff()
+    }
+
+    @Test
+    fun playerRowsHideTheAvatarInitialFromAccessibility() {
+        show()
+        listOf("L", "T", "S").forEach { rule.onNodeWithText(it).assertDoesNotExist() }
     }
 
     @Test

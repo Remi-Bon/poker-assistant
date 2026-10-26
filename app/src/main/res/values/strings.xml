@@ -1,12 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Poker Assistant</string>
-    <string name="role_dealer_letter">D</string>
-    <string name="role_small_blind_letter">PB</string>
-    <string name="role_big_blind_letter">GB</string>
-    <string name="role_dealer_description">Dealer</string>
-    <string name="role_small_blind_description">Petite blind</string>
-    <string name="role_big_blind_description">Grosse blind</string>
+    <string name="role_dealer_caption">DEALER</string>
+    <string name="role_small_blind_caption">PETITE BLIND</string>
+    <string name="role_big_blind_caption">GROSSE BLIND</string>
+    <string name="role_dealer_small_blind_caption">DEALER · PETITE BLIND</string>
 
     <string name="game_header">MAIN %1$d · NIVEAU %2$d</string>
     <string name="game_blinds">%1$s / %2$s</string>
@@ -21,7 +19,8 @@
     <string name="game_action_players">Joueurs</string>
     <string name="game_action_settings">Réglages</string>
     <string name="game_action_undo">Annuler</string>
-    <string name="game_table_suit" translatable="false">♠</string>
+    <string name="game_blinds_label">PETITE · GROSSE BLIND</string>
+    <string name="game_order_title">ORDRE AUTOUR DE LA TABLE</string>
 
     <string name="hand_winners_title">Qui a gagné ?</string>
     <string name="hand_payers_title">Qui a payé ?</string>
@@ -96,7 +95,7 @@
     <string name="settings_save">Enregistrer</string>
 
     <string name="game_hint_two_players">Il faut au moins 2 joueurs présents</string>
-    <string name="game_over_eyebrow">Vainqueur</string>
+    <string name="game_over_eyebrow">VAINQUEUR</string>
     <string name="game_over_undo">Annuler la dernière main</string>
     <string name="undo_confirm_title">Annuler la dernière main ?</string>
     <string name="undo_confirm_note">Les joueurs et réglages modifiés depuis cette main seront aussi annulés.</string>

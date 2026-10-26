@@ -7,10 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -29,17 +26,15 @@ import androidx.compose.ui.unit.sp
 import com.pokerassistant.R
 import com.pokerassistant.domain.BlindLevels
 import com.pokerassistant.domain.Settings
-import com.pokerassistant.ui.theme.Avatar
-import com.pokerassistant.ui.theme.Background
-import com.pokerassistant.ui.theme.SurfaceBorder
-import com.pokerassistant.ui.theme.TextMuted
-import com.pokerassistant.ui.theme.TextPrimary
+import com.pokerassistant.ui.components.GlassTextField
+import com.pokerassistant.ui.components.digitsOnly
+import com.pokerassistant.ui.theme.GlassFill
+import com.pokerassistant.ui.theme.Ink
+import com.pokerassistant.ui.theme.InkSoft
+import com.pokerassistant.ui.theme.OnInk
 
-private const val MAX_DIGITS = 12
 private const val DEFAULT_BIG_BLIND = 20L
 private const val LEVEL_COUNT = 12
-
-internal fun digitsOnly(text: String) = text.filter { it in '0'..'9' }.take(MAX_DIGITS)
 
 /**
  * Editable text/boolean state behind [SettingsFields]. [from] fills it from existing settings; [toSettings] gives
@@ -107,23 +102,12 @@ fun SettingsFields(state: SettingsFormState, showStartingStack: Boolean, modifie
 
 @Composable
 private fun NumberField(@StringRes label: Int, value: String, tag: String, onChange: (String) -> Unit) {
-    OutlinedTextField(
-        value, onChange,
-        modifier = Modifier.fillMaxWidth().testTag(tag),
-        label = { Text(stringResource(label)) },
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        shape = RoundedCornerShape(14.dp),
-        colors = fieldColors(),
+    GlassTextField(
+        value, onChange, stringResource(label),
+        Modifier.fillMaxWidth().testTag(tag),
+        KeyboardOptions(keyboardType = KeyboardType.Number),
     )
 }
-
-@Composable
-internal fun fieldColors() = OutlinedTextFieldDefaults.colors(
-    focusedTextColor = TextPrimary, unfocusedTextColor = TextPrimary, cursorColor = TextPrimary,
-    focusedBorderColor = TextPrimary, unfocusedBorderColor = SurfaceBorder,
-    focusedLabelColor = TextMuted, unfocusedLabelColor = TextMuted,
-)
 
 /** The whole row is the switch: one accessibility node with the label and the checked state. */
 @Composable
@@ -133,12 +117,12 @@ private fun SwitchRow(@StringRes label: Int, checked: Boolean, onChange: (Boolea
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text(stringResource(label), color = TextPrimary, fontSize = 16.sp)
+        Text(stringResource(label), color = Ink, fontSize = 16.sp)
         Switch(
             checked, onCheckedChange = null,
             colors = SwitchDefaults.colors(
-                checkedThumbColor = Background, checkedTrackColor = TextPrimary,
-                uncheckedThumbColor = TextMuted, uncheckedTrackColor = Avatar, uncheckedBorderColor = SurfaceBorder,
+                checkedThumbColor = OnInk, checkedTrackColor = Ink, checkedBorderColor = Ink,
+                uncheckedThumbColor = InkSoft, uncheckedTrackColor = GlassFill, uncheckedBorderColor = InkSoft,
             ),
         )
     }

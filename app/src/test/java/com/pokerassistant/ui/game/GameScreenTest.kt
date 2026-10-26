@@ -1,30 +1,45 @@
 package com.pokerassistant.ui.game
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.sp
 import com.pokerassistant.domain.BlindLevel
 import com.pokerassistant.domain.Game
 import com.pokerassistant.domain.Player
+import com.pokerassistant.domain.PlayerStatus
 import com.pokerassistant.domain.Roles
 import com.pokerassistant.domain.Settings
 import com.pokerassistant.ui.components.formatStack
 import com.pokerassistant.ui.theme.PokerTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /** Level 2 is 50/100, level 3 is 100/200; with 4 hands per level, hand 7 is on level 2. */
 internal val sampleLevels = listOf(BlindLevel(25, 50), BlindLevel(50, 100), BlindLevel(100, 200), BlindLevel(200, 400))
@@ -56,6 +71,12 @@ class GameScreenTest {
         }
     }
 
+    private fun SemanticsNodeInteraction.textLayout(): TextLayoutResult {
+        val layouts = mutableListOf<TextLayoutResult>()
+        fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action!!.invoke(layouts)
+        return layouts.single()
+    }
+
     @Test
     fun showsHandLevelAndBlinds() {
         show(sampleGame())
@@ -80,7 +101,7 @@ class GameScreenTest {
     @Test
     fun stacksHiddenWhenTrackingDisabled() {
         show(sampleGame(settings = Settings(chipTrackingEnabled = false, handsPerLevel = 4, levels = sampleLevels)))
-        rule.onNodeWithText("Léa", useUnmergedTree = true).assertExists()
+        rule.onAllNodesWithText("Léa", useUnmergedTree = true).onFirst().assertExists()
         rule.onNodeWithText(formatStack(1850), useUnmergedTree = true).assertDoesNotExist()
     }
 
@@ -133,29 +154,129 @@ class GameScreenTest {
     }
 
     @Test
-    fun tenPlayersAllRendered() {
-        val names = listOf("Léa", "Tom", "Sam", "Inès", "Max", "Zoé", "Hugo", "Emma", "Noah", "Jade")
-        show(sampleGame(names = names))
-        names.forEach { rule.onNodeWithText(it, useUnmergedTree = true).assertExists() }
+    fun roleCardsNameTheRightPlayers() {
+        show(sampleGame())
+        rule.onNode(hasText("Léa") and hasText("DEALER")).assertExists()
+        rule.onNode(hasText("Tom") and hasText("PETITE BLIND") and hasText("50")).assertExists()
+        rule.onNode(hasText("Sam") and hasText("GROSSE BLIND") and hasText("100")).assertExists()
     }
 
     @Test
-    fun eachRoleBadgeAppearsOnItsPlayer() {
-        show(sampleGame())
-        listOf("Dealer" to "Léa", "Petite blind" to "Tom", "Grosse blind" to "Sam").forEach { (role, name) ->
-            rule.onAllNodesWithContentDescription(role).assertCountEquals(1)
-            rule.onNode(hasText(name) and hasContentDescription(role)).assertExists()
+    fun headsUpHasOneDealerAndSmallBlindCard() {
+        show(sampleGame(names = listOf("Léa", "Tom")))
+        rule.onNode(hasText("Léa") and hasText("DEALER · PETITE BLIND")).assertExists()
+        rule.onNode(hasText("Tom") and hasText("GROSSE BLIND")).assertExists()
+        rule.onAllNodesWithText("PETITE BLIND").assertCountEquals(0)
+        rule.onAllNodesWithText("DEALER").assertCountEquals(0)
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE) // legacy graphics measures text at ~0 width, so nothing would overflow
+    fun tenPlayersAreAllInTheOrderStrip() {
+        val names = listOf("Léa", "Tom", "Sam", "Inès", "Max", "Zoé", "Marie-Antoinette", "Emma", "Noah", "Jade")
+        assertEquals(16, names[6].length)
+        val game = sampleGame(names = names)
+        show(game.copy(players = game.players.map { if (it.name == "Noah") it.copy(status = PlayerStatus.ABSENT) else it }))
+        names.forEach {
+            rule.onNode(hasText(it) and hasAnyAncestor(hasTestTag("order-strip")), useUnmergedTree = true).assertExists()
+        }
+        val long = rule.onNode(hasText("Marie-Antoinette") and hasAnyAncestor(hasTestTag("order-strip")), useUnmergedTree = true)
+        assertEquals(1, long.textLayout().lineCount)
+        assertTrue(long.textLayout().isLineEllipsized(0))
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Config(qualifiers = "w360dp-h780dp")
+    fun sevenDigitStacksAreNeverEllipsizedInTheOrderStrip() = assertStacksNotEllipsized(1.3f)
+
+    // The test font is narrower than Roboto: the largest scale makes the check able to fail.
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Config(qualifiers = "w360dp-h780dp")
+    fun sevenDigitStacksAreNeverEllipsizedInTheOrderStripWithLargestFont() = assertStacksNotEllipsized(2f)
+
+    private fun assertStacksNotEllipsized(fontScale: Float) {
+        val game = sampleGame(stacks = listOf(1234567, 2345678, 3456789, 4567890, 5678901, 6789012))
+        rule.setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = fontScale)) {
+                PokerTheme {
+                    GameScreen(
+                        game.copy(settings = game.settings.copy(chipTrackingEnabled = true)),
+                        canAdvance = true, onNextHand = {}, onOpenRules = {}, onOpenPlayers = {}, onOpenSettings = {}, onUndo = {},
+                    )
+                }
+            }
+        }
+        listOf(1234567L, 6789012L).forEach {
+            val stack = rule.onNode(hasText(formatStack(it)) and hasAnyAncestor(hasTestTag("order-strip")), useUnmergedTree = true)
+            assertFalse("stack $it ellipsized at font scale $fontScale", stack.textLayout().isLineEllipsized(0))
         }
     }
 
     @Test
-    fun headsUpDealerCarriesDealerAndSmallBlind() {
-        show(sampleGame(names = listOf("Léa", "Tom")))
-        rule.onAllNodesWithContentDescription("Dealer").assertCountEquals(1)
-        rule.onAllNodesWithContentDescription("Petite blind").assertCountEquals(1)
-        rule.onAllNodesWithContentDescription("Grosse blind").assertCountEquals(1)
-        rule.onNode(hasText("Léa") and hasContentDescription("Dealer") and hasContentDescription("Petite blind"))
-            .assertExists()
-        rule.onNode(hasText("Tom") and hasContentDescription("Grosse blind")).assertExists()
+    fun bigBlindFontSizeShrinksWithLength() {
+        assertEquals(44.sp, bigBlindFontSize("50 / 100"))
+        assertEquals(36.sp, bigBlindFontSize("500 / 1\u00A0000"))
+        assertEquals(30.sp, bigBlindFontSize("1\u00A0000 / 2\u00A0000"))
+        assertEquals(26.sp, bigBlindFontSize("100\u00A0000 / 200\u00A0000"))
+    }
+
+    /** softWrap is off, so one line is a given: what matters is that no digit is clipped at the column edge. */
+    private fun assertHugeBlindsFit(fontScale: Float) {
+        rule.setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = fontScale)) {
+                PokerTheme {
+                    GameScreen(
+                        sampleGame(settings = Settings(handsPerLevel = 4, levels = listOf(BlindLevel(100000, 200000))), handNumber = 1),
+                        canAdvance = true, onNextHand = {}, onOpenRules = {}, onOpenPlayers = {}, onOpenSettings = {}, onUndo = {},
+                    )
+                }
+            }
+        }
+        val layout = rule.onNodeWithText("100\u00A0000 / 200\u00A0000", useUnmergedTree = true).textLayout()
+        assertEquals(1, layout.lineCount)
+        // Not didOverflowWidth: with softWrap off the paragraph is laid out at the column's max width, so that flag is
+        // true even for text that fits. The real check: the text's natural one-line width fits the box it was given.
+        val natural = layout.multiParagraph.intrinsics.maxIntrinsicWidth
+        assertFalse("blinds clipped at font scale $fontScale: $natural > ${layout.size.width}", natural > layout.size.width + 0.5f)
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Config(qualifiers = "w360dp-h780dp")
+    fun hugeBlindsFitTheirColumn() = assertHugeBlindsFit(1f)
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Config(qualifiers = "w360dp-h780dp")
+    fun hugeBlindsFitTheirColumnWithLargeFont() = assertHugeBlindsFit(1.3f)
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Config(qualifiers = "w360dp-h780dp")
+    fun hugeBlindsFitTheirColumnWithLargestFont() = assertHugeBlindsFit(2f)
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Config(qualifiers = "w320dp-h640dp")
+    fun hugeBlindsFitANarrowScreenWithLargeFont() = assertHugeBlindsFit(1.3f)
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp")
+    fun smallScreenAndLargeFontKeepTheMainButtonReachable() {
+        rule.setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 1.3f)) {
+                PokerTheme {
+                    GameScreen(sampleGame(), canAdvance = true, onNextHand = {}, onOpenRules = {}, onOpenPlayers = {}, onOpenSettings = {}, onUndo = {})
+                }
+            }
+        }
+        rule.onNodeWithText("Main suivante").assertIsDisplayed()
+        rule.onNodeWithText("ORDRE AUTOUR DE LA TABLE").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText("Main suivante").assertIsDisplayed()
     }
 }

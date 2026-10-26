@@ -3,7 +3,6 @@ package com.pokerassistant.ui
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasAnyAncestor
-import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -82,7 +81,7 @@ class PokerAppTest {
         rule.onNodeWithText("Commencer").performClick()
         assertOnGameScreen()
         rule.onNodeWithText("MAIN 1 · NIVEAU 1").assertExists()
-        rule.onNode(hasText("Léa") and hasContentDescription("Dealer")).assertExists()
+        rule.onNode(hasText("Léa") and hasText("DEALER · PETITE BLIND")).assertExists()
         assertEquals(listOf("Léa", "Tom"), vm.game.value!!.players.map { it.name })
     }
 
@@ -155,7 +154,7 @@ class PokerAppTest {
         val vm = started(names = listOf("Léa", "Tom"))
         show(vm)
         rule.runOnIdle { assertTrue(vm.finishHand(HandResult(mapOf(1L to 1000L), mapOf(2L to 1000L))).isEmpty()) }
-        rule.onNodeWithText("Vainqueur").assertExists()
+        rule.onNodeWithText("VAINQUEUR").assertExists()
         rule.onNodeWithText("Léa").assertExists()
         rule.onNodeWithText("Main suivante").assertDoesNotExist()
 
