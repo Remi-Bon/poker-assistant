@@ -62,6 +62,16 @@ class SetupScreenTest {
     }
 
     @Test
+    fun blankNamesBecomePlayerNumbers() {
+        show()
+        name(0, "Léa")
+        addPlayer()
+        name(2, "   ")
+        start()
+        assertEquals(listOf("Léa", "Joueur 2", "Joueur 3"), names)
+    }
+
+    @Test
     fun startButtonCallsOnStartWithTrimmedNamesInOrder() {
         show()
         fill("  Léa ", "Tom  ")

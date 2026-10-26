@@ -187,13 +187,13 @@ class GameScreenTest {
 
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
-    @Config(qualifiers = "w360dp-h780dp")
+    @Config(qualifiers = "fr-w360dp-h780dp")
     fun sevenDigitStacksAreNeverEllipsizedInTheOrderStrip() = assertStacksNotEllipsized(1.3f)
 
     // The test font is narrower than Roboto: the largest scale makes the check able to fail.
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
-    @Config(qualifiers = "w360dp-h780dp")
+    @Config(qualifiers = "fr-w360dp-h780dp")
     fun sevenDigitStacksAreNeverEllipsizedInTheOrderStripWithLargestFont() = assertStacksNotEllipsized(2f)
 
     private fun assertStacksNotEllipsized(fontScale: Float) {
@@ -246,26 +246,26 @@ class GameScreenTest {
 
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
-    @Config(qualifiers = "w360dp-h780dp")
+    @Config(qualifiers = "fr-w360dp-h780dp")
     fun hugeBlindsFitTheirColumn() = assertHugeBlindsFit(1f)
 
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
-    @Config(qualifiers = "w360dp-h780dp")
+    @Config(qualifiers = "fr-w360dp-h780dp")
     fun hugeBlindsFitTheirColumnWithLargeFont() = assertHugeBlindsFit(1.3f)
 
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
-    @Config(qualifiers = "w360dp-h780dp")
+    @Config(qualifiers = "fr-w360dp-h780dp")
     fun hugeBlindsFitTheirColumnWithLargestFont() = assertHugeBlindsFit(2f)
 
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
-    @Config(qualifiers = "w320dp-h640dp")
+    @Config(qualifiers = "fr-w320dp-h640dp")
     fun hugeBlindsFitANarrowScreenWithLargeFont() = assertHugeBlindsFit(1.3f)
 
     @Test
-    @Config(qualifiers = "w360dp-h640dp")
+    @Config(qualifiers = "fr-w360dp-h640dp")
     fun smallScreenAndLargeFontKeepTheMainButtonReachable() {
         rule.setContent {
             val density = LocalDensity.current

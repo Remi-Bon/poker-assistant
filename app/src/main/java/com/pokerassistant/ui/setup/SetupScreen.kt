@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -58,9 +59,12 @@ fun SetupScreen(onOpenRules: () -> Unit, onStart: (names: List<String>, settings
     val form = remember { SettingsFormState.from() }
     var errors by remember { mutableStateOf(emptyList<Int>()) }
 
+    val res = LocalContext.current.resources
     fun start() {
         val local = form.errors(showStartingStack = true)
-        errors = local.ifEmpty { onStart(names.map { it.trim() }, form.toSettings()).map { it.toMessageRes() }.distinct() }
+        // A blank name becomes "Player <seat>".
+        val seated = names.mapIndexed { i, n -> n.trim().ifEmpty { res.getString(R.string.setup_player_label, i + 1) } }
+        errors = local.ifEmpty { onStart(seated, form.toSettings()).map { it.toMessageRes() }.distinct() }
     }
 
     fun move(from: Int, to: Int) {

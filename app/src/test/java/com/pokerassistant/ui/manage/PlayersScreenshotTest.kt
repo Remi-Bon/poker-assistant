@@ -17,7 +17,7 @@ import org.robolectric.annotation.GraphicsMode
 /** Visual check of the players screen. Images are written only by `./gradlew :app:recordRoborazziDebug`. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [34], qualifiers = "w360dp-h780dp-xxhdpi")
+@Config(sdk = [34], qualifiers = "fr-w360dp-h780dp-xxhdpi")
 class PlayersScreenshotTest {
     @get:Rule val rule = createComposeRule()
 
@@ -26,7 +26,7 @@ class PlayersScreenshotTest {
 
     // Tall screen: shows the "new player" form that scrolls out of the regular capture.
     @Test
-    @Config(sdk = [34], qualifiers = "w360dp-h1300dp-xxhdpi")
+    @Config(sdk = [34], qualifiers = "fr-w360dp-h1300dp-xxhdpi")
     fun tallWithForm() = capture("players_tall")
 
     private fun capture(file: String) {

@@ -20,7 +20,7 @@ import org.robolectric.annotation.GraphicsMode
 /** Visual check against the mockup. Images are written only by `./gradlew :app:recordRoborazziDebug`. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [34], qualifiers = "w360dp-h780dp-xxhdpi")
+@Config(sdk = [34], qualifiers = "fr-w360dp-h780dp-xxhdpi")
 class GameScreenScreenshotTest {
     @get:Rule val rule = createComposeRule()
 

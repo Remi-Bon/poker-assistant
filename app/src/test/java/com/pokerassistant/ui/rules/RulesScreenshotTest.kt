@@ -25,7 +25,7 @@ import org.robolectric.annotation.GraphicsMode
 /** Visual check against the mockup. Images are written only by `./gradlew :app:recordRoborazziDebug`. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [34], qualifiers = "w360dp-h780dp-xxhdpi")
+@Config(sdk = [34], qualifiers = "fr-w360dp-h780dp-xxhdpi")
 class RulesScreenshotTest {
     @get:Rule val rule = createComposeRule()
 
@@ -48,25 +48,25 @@ class RulesScreenshotTest {
 
     /** Tall viewport so all ten hands (including the long straight definition) show at once. */
     @Test
-    @Config(sdk = [34], qualifiers = "w360dp-h2300dp-xxhdpi")
+    @Config(sdk = [34], qualifiers = "fr-w360dp-h2300dp-xxhdpi")
     fun handsTabAllTen() = capture("rules_hands_all")
 
     /** Tall viewports so each tab shows whole. */
     @Test
-    @Config(sdk = [34], qualifiers = "w360dp-h1500dp-xxhdpi")
+    @Config(sdk = [34], qualifiers = "fr-w360dp-h1500dp-xxhdpi")
     fun flowTab() = capture("rules_deroule", "Déroulé")
 
     @Test
-    @Config(sdk = [34], qualifiers = "w360dp-h780dp-xxhdpi")
+    @Config(sdk = [34], qualifiers = "fr-w360dp-h780dp-xxhdpi")
     fun relancesTab() = capture("rules_relances", "Relances")
 
     @Test
-    @Config(sdk = [34], qualifiers = "w360dp-h1100dp-xxhdpi")
+    @Config(sdk = [34], qualifiers = "fr-w360dp-h1100dp-xxhdpi")
     fun hardCasesTab() = capture("rules_cas_durs", "Cas durs")
 
     /** "10" must stay on one line (real font metrics need native graphics, hence this class). */
     @Test
-    @Config(sdk = [34], qualifiers = "w360dp-h2300dp-xxhdpi")
+    @Config(sdk = [34], qualifiers = "fr-w360dp-h2300dp-xxhdpi")
     fun rankNumberStaysOnOneLineAtLargeFontScale() {
         capture("rules_hands_x13", fontScale = 1.3f)
         val node = rule.onNodeWithText("10").performScrollTo().fetchSemanticsNode()

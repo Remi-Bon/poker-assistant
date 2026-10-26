@@ -13,6 +13,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
@@ -48,11 +49,23 @@ class DrawnComponentsTest {
 
     @Test
     fun cardDescriptionsAreFrench() {
-        assertEquals("As de pique", CardFace("A", Suit.SPADES).description())
-        assertEquals("10 de cœur", CardFace("10", Suit.HEARTS).description())
-        assertEquals("Dame de carreau", CardFace("Q", Suit.DIAMONDS).description())
-        assertEquals("Valet de trèfle", CardFace("J", Suit.CLUBS).description())
-        assertEquals("Roi de pique", CardFace("K", Suit.SPADES).description())
+        val res = RuntimeEnvironment.getApplication().resources
+        assertEquals("As de pique", CardFace("A", Suit.SPADES).description(res))
+        assertEquals("10 de cœur", CardFace("10", Suit.HEARTS).description(res))
+        assertEquals("Dame de carreau", CardFace("Q", Suit.DIAMONDS).description(res))
+        assertEquals("Valet de trèfle", CardFace("J", Suit.CLUBS).description(res))
+        assertEquals("Roi de pique", CardFace("K", Suit.SPADES).description(res))
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "en")
+    fun cardDescriptionsAreEnglishInEnglish() {
+        val res = RuntimeEnvironment.getApplication().resources
+        assertEquals("Ace of spades", CardFace("A", Suit.SPADES).description(res))
+        assertEquals("10 of hearts", CardFace("10", Suit.HEARTS).description(res))
+        assertEquals("Queen of diamonds", CardFace("Q", Suit.DIAMONDS).description(res))
+        assertEquals("Jack of clubs", CardFace("J", Suit.CLUBS).description(res))
+        assertEquals("King of spades", CardFace("K", Suit.SPADES).description(res))
     }
 
     @Test

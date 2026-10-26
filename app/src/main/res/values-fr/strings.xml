@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="role_dealer_caption">DEALER</string>
+    <string name="role_small_blind_caption">PETITE BLIND</string>
+    <string name="role_big_blind_caption">GROSSE BLIND</string>
+    <string name="role_dealer_small_blind_caption">DEALER · PETITE BLIND</string>
+
+    <string name="game_header">MAIN %1$d · NIVEAU %2$d</string>
+    <string name="game_blinds">%1$s / %2$s</string>
+    <!-- %1$s is the hand count (shown in bold), %2$s the next blinds. -->
+    <string name="game_next_level">Prochain niveau dans %1$s · %2$s</string>
+    <plurals name="game_hands">
+        <item quantity="one">%d main</item>
+        <item quantity="other">%d mains</item>
+    </plurals>
+    <string name="game_next_hand">Main suivante</string>
+    <string name="game_action_rules">Règles</string>
+    <string name="game_action_players">Joueurs</string>
+    <string name="game_action_settings">Réglages</string>
+    <string name="game_action_undo">Annuler</string>
+    <string name="game_blinds_label">PETITE · GROSSE BLIND</string>
+    <string name="game_order_title">ORDRE AUTOUR DE LA TABLE</string>
+
+    <string name="hand_winners_title">Qui a gagné ?</string>
+    <string name="hand_payers_title">Qui a payé ?</string>
+    <string name="hand_gain_label">Gain de %1$s</string>
+    <string name="hand_share_label">Part de %1$s</string>
+    <string name="hand_total">Total gagné : %1$s</string>
+    <string name="hand_remaining">À répartir : %1$s</string>
+    <string name="hand_next">Suivant</string>
+    <string name="hand_back">Retour</string>
+    <string name="hand_validate">Valider</string>
+    <string name="hand_skip">Passer</string>
+    <string name="hand_cancel">Annuler</string>
+    <string name="hand_error_no_winner">Choisis au moins un gagnant.</string>
+    <string name="hand_error_gain_missing">Saisis le gain de chaque gagnant.</string>
+
+    <string name="error_gain_not_positive">Le gain de chaque gagnant doit être supérieur à 0.</string>
+    <string name="error_payment_not_positive">Chaque part payée doit être supérieure à 0.</string>
+    <string name="error_payment_exceeds_stack">Un joueur paie plus que son tapis.</string>
+    <string name="error_unbalanced">Les gains et les paiements ne sont pas égaux.</string>
+    <string name="error_winner_also_pays">Un gagnant ne peut pas aussi payer.</string>
+    <string name="error_unknown_player">Joueur inconnu.</string>
+    <string name="error_not_enough_active_players">Il reste moins de deux joueurs actifs.</string>
+    <string name="error_game_over">La partie est terminée.</string>
+    <string name="error_too_few_players">Il faut au moins 2 joueurs.</string>
+    <string name="error_too_many_players">Une partie compte 10 joueurs au maximum.</string>
+    <string name="error_name_blank">Un nom est vide.</string>
+    <string name="error_name_duplicate">Deux joueurs ont le même nom.</string>
+    <string name="error_name_too_long">Un nom dépasse 16 caractères.</string>
+    <string name="error_cannot_change_eliminated">Un joueur éliminé ne peut pas être modifié.</string>
+    <string name="error_nothing_to_undo">Il n\'y a rien à annuler.</string>
+    <string name="error_starting_stack_locked">Le tapis de départ ne peut plus être modifié.</string>
+    <string name="error_stack_not_positive">Le tapis de départ doit être supérieur à 0.</string>
+    <string name="error_hands_per_level_not_positive">Le nombre de mains par niveau doit être supérieur à 0.</string>
+    <string name="error_levels_empty">Il faut au moins un niveau de blinds.</string>
+    <string name="error_big_blind_not_positive">La grosse blind de départ doit être supérieure à 0.</string>
+
+    <string name="setup_title">Nouvelle partie</string>
+    <string name="setup_players_hint">Dans l\'ordre des places autour de la table. Le premier joueur est le premier dealer. Un nom vide devient Joueur 1, Joueur 2…</string>
+    <string name="setup_player_label">Joueur %1$d</string>
+    <string name="setup_add_player">Ajouter un joueur</string>
+    <string name="setup_remove_player">Supprimer %1$s</string>
+    <string name="setup_move_up">Monter %1$s</string>
+    <string name="setup_move_down">Descendre %1$s</string>
+    <string name="setup_start">Commencer</string>
+    <string name="setup_rules_only">Juste voir les règles</string>
+
+    <string name="settings_starting_stack">Tapis de départ</string>
+    <string name="settings_chip_tracking">Suivi des jetons</string>
+    <string name="settings_escalation">Montée des blinds</string>
+    <string name="settings_hands_per_level">Mains par niveau</string>
+    <string name="settings_start_big_blind">Grosse blind de départ</string>
+    <string name="manage_back">Retour</string>
+    <string name="rules_title">Règles</string>
+    <string name="players_title">Joueurs</string>
+    <string name="players_banner">Les changements comptent à partir de la main suivante.</string>
+    <string name="players_status_absent">absent</string>
+    <string name="players_status_eliminated">éliminé</string>
+    <string name="players_stack_status">%1$s · %2$s</string>
+    <string name="players_set_absent">Absent</string>
+    <string name="players_set_present">Présent</string>
+    <string name="players_set_absent_description">Marquer %1$s absent</string>
+    <string name="players_set_present_description">Marquer %1$s présent</string>
+    <string name="players_add_title">Nouveau joueur</string>
+    <string name="players_add_name">Nom</string>
+    <string name="players_add_stack">Tapis</string>
+    <string name="players_add_after">S\'asseoir après</string>
+    <string name="players_add_button">Ajouter</string>
+
+    <string name="settings_screen_starting_stack">Tapis de départ : %1$s</string>
+    <string name="settings_save">Enregistrer</string>
+
+    <string name="game_hint_two_players">Il faut au moins 2 joueurs présents</string>
+    <string name="game_over_eyebrow">VAINQUEUR</string>
+    <string name="game_over_undo">Annuler la dernière main</string>
+    <string name="undo_confirm_title">Annuler la dernière main ?</string>
+    <string name="undo_confirm_note">Les joueurs et réglages modifiés depuis cette main seront aussi annulés.</string>
+    <string name="new_game">Nouvelle partie</string>
+    <string name="new_game_confirm_title">Remplacer la partie en cours ?</string>
+    <string name="new_game_confirm">Remplacer</string>
+    <string name="new_game_dismiss">Garder</string>
+
+    <string name="rules_tab_hands">Mains</string>
+    <string name="rules_tab_flow">Déroulé</string>
+    <string name="rules_tab_raises">Relances</string>
+    <string name="rules_tab_hard_cases">Cas durs</string>
+
+    <string name="hand_royal_flush_name">Quinte flush royale</string>
+    <string name="hand_royal_flush_def">10 à l\'As, même couleur</string>
+    <string name="hand_straight_flush_name">Quinte flush</string>
+    <string name="hand_straight_flush_def">5 cartes qui se suivent, même couleur</string>
+    <string name="hand_quads_name">Carré</string>
+    <string name="hand_quads_def">4 cartes de même valeur</string>
+    <string name="hand_full_house_name">Full</string>
+    <string name="hand_full_house_def">Un brelan et une paire</string>
+    <string name="hand_flush_name">Couleur</string>
+    <string name="hand_flush_def">5 cartes de même couleur, sans suite</string>
+    <string name="hand_straight_name">Quinte</string>
+    <string name="hand_straight_def">5 cartes qui se suivent, couleurs mélangées (l\'As vaut haut ou bas : A-2-3-4-5 ou 10-V-D-R-A, pas de R-A-2)</string>
+    <string name="hand_trips_name">Brelan</string>
+    <string name="hand_trips_def">3 cartes de même valeur</string>
+    <string name="hand_two_pair_name">Double paire</string>
+    <string name="hand_two_pair_def">Deux paires</string>
+    <string name="hand_pair_name">Paire</string>
+    <string name="hand_pair_def">2 cartes de même valeur</string>
+    <string name="hand_high_card_name">Carte haute</string>
+    <string name="hand_high_card_def">Aucune combinaison : la plus haute carte compte</string>
+
+    <string name="flow_blinds_title">Blinds et cartes</string>
+    <string name="flow_blinds_1">Blinds : la petite blind puis la grosse blind sont posées avant la distribution.</string>
+    <string name="flow_blinds_2">Chaque joueur reçoit 2 cartes privées.</string>
+    <string name="flow_preflop_title">Pré-flop</string>
+    <string name="flow_preflop_1">Premier tour d\'enchères (pré-flop) : le joueur à gauche de la grosse blind parle en premier.</string>
+    <string name="flow_preflop_2">À 2 joueurs, le donneur (petite blind) parle en premier avant le flop.</string>
+    <string name="flow_flop_title">Flop</string>
+    <string name="flow_flop_1">Flop : 3 cartes communes. Le premier joueur actif à gauche du donneur parle en premier.</string>
+    <string name="flow_turn_title">Turn</string>
+    <string name="flow_turn_1">Turn : 4e carte commune, puis un tour d\'enchères.</string>
+    <string name="flow_river_title">River</string>
+    <string name="flow_river_1">River : 5e carte commune, puis le dernier tour d\'enchères.</string>
+    <string name="flow_showdown_title">Abattage</string>
+    <string name="flow_showdown_1">Abattage : chacun fait sa meilleure main de 5 cartes parmi ses 7 (2 privées + 5 communes).</string>
+    <string name="flow_showdown_2">Au dernier tour d\'enchères, le dernier joueur qui a misé ou relancé montre ses cartes en premier ; si personne n\'a misé, c\'est le premier joueur à gauche du donneur.</string>
+
+    <string name="raise_call_title">Suivre</string>
+    <string name="raise_call_1">Suivre : égaler la plus haute mise du tour.</string>
+    <string name="raise_min_bet_title">Mise minimale</string>
+    <string name="raise_min_bet_1">La mise minimale d\'ouverture est égale à la grosse blind.</string>
+    <string name="raise_min_raise_title">Relance minimale</string>
+    <string name="raise_min_raise_1">La relance minimale est au moins égale à la mise ou relance précédente du même tour.</string>
+    <string name="raise_min_raise_2">Ex. : mise de 100, relance d\'au moins 100 de plus, soit 200 au total.</string>
+    <string name="raise_allin_title">All-in</string>
+    <string name="raise_allin_1">All-in : miser tout le reste de son tapis.</string>
+    <string name="raise_allin_2">Un joueur all-in ne peut gagner, de chaque adversaire, que le montant qu\'il a lui-même misé.</string>
+
+    <string name="hard_tie_title">Égalité</string>
+    <string name="hard_tie_1">Égalité : à mains équivalentes, le pot est partagé à parts égales.</string>
+    <string name="hard_tie_2">S\'il reste un jeton impair, il va au premier gagnant à gauche du donneur.</string>
+    <string name="hard_kicker_title">Kicker</string>
+    <string name="hard_kicker_1">Kicker : à rang égal, la plus haute carte restante départage.</string>
+    <string name="hard_kicker_2">Ex. : paire de Rois avec As bat paire de Rois avec Dame.</string>
+    <string name="hard_board_title">Le board peut jouer</string>
+    <string name="hard_board_1">Le board peut jouer : si les 5 cartes communes sont la meilleure main, le pot est partagé.</string>
+    <string name="hard_suits_title">Les couleurs</string>
+    <string name="hard_suits_1">Les couleurs n\'ont pas de rang : cœur, carreau, trèfle et pique se valent.</string>
+    <string name="hard_side_pots_title">Pots annexes</string>
+    <string name="hard_side_pots_1">Pots annexes : un joueur all-in ne joue que pour les pots auxquels sa mise lui donne accès.</string>
+    <string name="hard_side_pots_2">Les mises en plus forment un pot annexe, pour ceux qui les ont payées.</string>
+    <string name="hard_side_pots_3">Ex. : A all-in 100, B et C misent 300. Pot principal 300 (A, B, C), pot annexe 400 (B, C).</string>
+    <string name="hard_side_pots_4">Chaque pot revient à la meilleure main parmi ses joueurs.</string>
+
+    <string name="card_rank_ace">As</string>
+    <string name="card_rank_king">Roi</string>
+    <string name="card_rank_queen">Dame</string>
+    <string name="card_rank_jack">Valet</string>
+    <string name="card_description">%1$s de %2$s</string>
+    <string name="card_suit_spades">pique</string>
+    <string name="card_suit_hearts">cœur</string>
+    <string name="card_suit_diamonds">carreau</string>
+    <string name="card_suit_clubs">trèfle</string>
+    <string name="card_face_down">Carte face cachée</string>
+</resources>

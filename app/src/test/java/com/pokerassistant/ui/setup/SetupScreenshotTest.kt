@@ -21,7 +21,7 @@ import org.robolectric.annotation.GraphicsMode
 /** Visual check of the setup form. Images are written only by `./gradlew :app:recordRoborazziDebug`. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [34], qualifiers = "w360dp-h900dp-xxhdpi")
+@Config(sdk = [34], qualifiers = "fr-w360dp-h900dp-xxhdpi")
 class SetupScreenshotTest {
     @get:Rule val rule = createComposeRule()
 
@@ -41,7 +41,7 @@ class SetupScreenshotTest {
 
     /** At ten players "Ajouter un joueur" is disabled and must look it. */
     @Test
-    @Config(sdk = [34], qualifiers = "w360dp-h1500dp-xxhdpi")
+    @Config(sdk = [34], qualifiers = "fr-w360dp-h1500dp-xxhdpi")
     fun tenPlayers() {
         show()
         repeat(8) { rule.onNodeWithText("Ajouter un joueur").performScrollTo().performClick() }

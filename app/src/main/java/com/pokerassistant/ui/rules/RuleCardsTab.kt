@@ -8,6 +8,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -22,8 +23,8 @@ fun RuleCardsTab(cards: List<RuleCard>, tag: String) {
         cards.forEach { card ->
             GlassCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(start = 12.dp, top = 11.dp, end = 12.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(card.title, color = Ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                    card.lines.forEach { Text(it, color = InkSoft, fontSize = 13.sp) }
+                    Text(stringResource(card.title), color = Ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    card.lines.forEach { Text(stringResource(it), color = InkSoft, fontSize = 13.sp) }
                 }
             }
         }

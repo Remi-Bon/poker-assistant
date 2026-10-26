@@ -1,5 +1,6 @@
 package com.pokerassistant.ui.rules
 
+import androidx.annotation.StringRes
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
@@ -27,12 +28,15 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class RulesTest {
     @get:Rule val rule = createComposeRule()
+
+    private fun str(@StringRes id: Int) = RuntimeEnvironment.getApplication().getString(id)
 
     private fun rankValue(rank: String) = when (rank) {
         "A" -> 14; "K" -> 13; "Q" -> 12; "J" -> 11
@@ -72,25 +76,25 @@ class RulesTest {
 
     @Test
     fun tabsAreInSpecOrder() {
-        assertEquals(listOf("Mains", "Déroulé", "Relances", "Cas durs"), RulesTab.entries.map { it.label })
+        assertEquals(listOf("Mains", "Déroulé", "Relances", "Cas durs"), RulesTab.entries.map { str(it.label) })
     }
 
     @Test
     fun handExamplesAreTenStrongestFirst() {
         assertEquals(10, handExamples.size)
-        assertEquals("Quinte flush royale", handExamples.first().name)
-        assertEquals("Carte haute", handExamples.last().name)
+        assertEquals("Quinte flush royale", str(handExamples.first().name))
+        assertEquals("Carte haute", str(handExamples.last().name))
         handExamples.forEach {
-            assertEquals(it.name, 5, it.cards.size)
-            assertTrue(it.name, it.counted in 1..5)
-            assertTrue(it.name, it.definition.isNotBlank())
+            assertEquals(str(it.name), 5, it.cards.size)
+            assertTrue(str(it.name), it.counted in 1..5)
+            assertTrue(str(it.name), str(it.definition).isNotBlank())
         }
     }
 
     @Test
     fun everyExampleIsReallyThatHand() {
-        handExamples.forEach { assertEquals(it.name, it.name, classify(it.cards)) }
-        val counted = handExamples.associate { it.name to it.counted }
+        handExamples.forEach { assertEquals(str(it.name), str(it.name), classify(it.cards)) }
+        val counted = handExamples.associate { str(it.name) to it.counted }
         assertEquals(
             mapOf(
                 "Quinte flush royale" to 5, "Quinte flush" to 5, "Carré" to 4, "Full" to 5, "Couleur" to 5,
@@ -103,9 +107,9 @@ class RulesTest {
     @Test
     fun handsTabShowsEveryHandNameAndItsCards() {
         rule.setContent { PokerTheme { RulesScreen(onBack = {}) } }
-        handExamples.forEach { rule.onNodeWithText(it.name).performScrollTo().assertExists() }
+        handExamples.forEach { rule.onNodeWithText(str(it.name)).performScrollTo().assertExists() }
         // Every card of every example is drawn (dimmed kickers included); faces repeat across hands, so count them.
-        handExamples.flatMap { it.cards }.groupingBy { it.description() }.eachCount().forEach { (desc, n) ->
+        handExamples.flatMap { it.cards }.groupingBy { it.description(RuntimeEnvironment.getApplication().resources) }.eachCount().forEach { (desc, n) ->
             rule.onAllNodesWithContentDescription(desc).assertCountEquals(n)
         }
         rule.onAllNodesWithContentDescription("As de pique").onFirst().assertExists()
@@ -129,18 +133,18 @@ class RulesTest {
     fun eachTabOpensAtItsTop() {
         rule.setContent { PokerTheme { RulesScreen(onBack = {}) } }
         // Scroll the Mains tab to its end: the other tabs must not inherit that scroll position.
-        rule.onNodeWithText(handExamples.last().name).performScrollTo()
+        rule.onNodeWithText(str(handExamples.last().name)).performScrollTo()
         rule.onNodeWithText("Déroulé").performClick()
         rule.onNodeWithText("Blinds et cartes").assertIsDisplayed()
     }
 
-    private fun lines(cards: List<RuleCard>) = cards.flatMap { it.lines }
+    private fun lines(cards: List<RuleCard>) = cards.flatMap { it.lines }.map(::str)
 
     @Test
     fun flowHasSixOrderedSteps() {
         assertEquals(
             listOf("Blinds et cartes", "Pré-flop", "Flop", "Turn", "River", "Abattage"),
-            flowSteps.map { it.title },
+            flowSteps.map { str(it.title) },
         )
         assertEquals(listOf(0, 0, 3, 4, 5, 5), flowSteps.map { it.board })
         assertEquals(listOf(true, true, false, false, false, false), flowSteps.map { it.holeCards })
@@ -149,9 +153,11 @@ class RulesTest {
     @Test
     fun everyRuleLineIsNonBlankAndEveryCardHasATitle() {
         assertTrue(flowSteps.isNotEmpty() && relanceCards.isNotEmpty() && hardCaseCards.isNotEmpty())
-        flowSteps.forEach { assertTrue(it.title, it.title.isNotBlank() && it.lines.isNotEmpty() && it.lines.all(String::isNotBlank)) }
+        flowSteps.forEach {
+            assertTrue(str(it.title), str(it.title).isNotBlank() && it.lines.isNotEmpty() && it.lines.all { l -> str(l).isNotBlank() })
+        }
         (relanceCards + hardCaseCards).forEach {
-            assertTrue(it.title, it.title.isNotBlank() && it.lines.isNotEmpty() && it.lines.all(String::isNotBlank))
+            assertTrue(str(it.title), str(it.title).isNotBlank() && it.lines.isNotEmpty() && it.lines.all { l -> str(l).isNotBlank() })
         }
     }
 
@@ -188,7 +194,7 @@ class RulesTest {
             "Ex. : A all-in 100, B et C misent 300. Pot principal 300 (A, B, C), pot annexe 400 (B, C).",
             "Chaque pot revient à la meilleure main parmi ses joueurs.",
         )
-        assertEquals(flow, flowSteps.flatMap { it.lines })
+        assertEquals(flow, flowSteps.flatMap { it.lines }.map(::str))
         assertEquals(relances, lines(relanceCards))
         assertEquals(hard, lines(hardCaseCards))
     }
