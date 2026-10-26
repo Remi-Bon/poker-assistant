@@ -154,7 +154,7 @@ class PokerAppTest {
         val vm = started(names = listOf("Léa", "Tom"))
         show(vm)
         rule.runOnIdle { assertTrue(vm.finishHand(HandResult(mapOf(1L to 1000L), mapOf(2L to 1000L))).isEmpty()) }
-        rule.onNodeWithText("Vainqueur").assertExists()
+        rule.onNodeWithText("VAINQUEUR").assertExists()
         rule.onNodeWithText("Léa").assertExists()
         rule.onNodeWithText("Main suivante").assertDoesNotExist()
 

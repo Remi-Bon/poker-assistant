@@ -1,27 +1,19 @@
 package com.pokerassistant.ui.hand
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -42,6 +34,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pokerassistant.R
@@ -50,20 +43,20 @@ import com.pokerassistant.domain.HandResult
 import com.pokerassistant.domain.Player
 import com.pokerassistant.domain.PlayerStatus
 import com.pokerassistant.domain.splitEvenly
+import com.pokerassistant.ui.components.GlassCard
+import com.pokerassistant.ui.components.PlayerAvatar
+import com.pokerassistant.ui.components.PrimaryButton
+import com.pokerassistant.ui.components.ScreenTitle
 import com.pokerassistant.ui.components.formatStack
+import com.pokerassistant.ui.setup.GlassTextField
+import com.pokerassistant.ui.setup.digitsOnly
+import com.pokerassistant.ui.theme.ErrorInk
+import com.pokerassistant.ui.theme.GlassBorder
+import com.pokerassistant.ui.theme.GlassFill
+import com.pokerassistant.ui.theme.GlassFillStrong
+import com.pokerassistant.ui.theme.Ink
+import com.pokerassistant.ui.theme.InkSoft
 import com.pokerassistant.ui.toMessageRes
-import com.pokerassistant.ui.theme.Avatar
-import com.pokerassistant.ui.theme.Background
-import com.pokerassistant.ui.theme.BigBlindColor
-import com.pokerassistant.ui.theme.ErrorColor
-import com.pokerassistant.ui.theme.SurfaceBorder
-import com.pokerassistant.ui.theme.SurfaceColor
-import com.pokerassistant.ui.theme.TextMuted
-import com.pokerassistant.ui.theme.TextPrimary
-
-private const val MAX_DIGITS = 12
-
-private fun digitsOnly(text: String) = text.filter { it in '0'..'9' }.take(MAX_DIGITS)
 
 private fun amount(text: String) = text.toLongOrNull() ?: 0L
 
@@ -130,19 +123,19 @@ fun HandResultScreen(
         errors = onValidate(result).map { it.toMessageRes() }
     }
 
-    Column(Modifier.fillMaxSize().background(Background).safeDrawingPadding().padding(horizontal = 20.dp)) {
+    // The gradient is drawn by the app root: no background here.
+    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 20.dp)) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
+            ScreenTitle(
                 stringResource(if (payersStep) R.string.hand_payers_title else R.string.hand_winners_title),
-                modifier = Modifier.padding(top = 24.dp, bottom = 8.dp),
-                color = TextPrimary, fontSize = 28.sp, fontWeight = FontWeight.Bold,
+                Modifier.padding(top = 26.dp, bottom = 8.dp),
             )
             if (payersStep) {
-                Text(stringResource(R.string.hand_total, formatStack(total)), color = TextMuted, fontSize = 14.sp)
+                Text(stringResource(R.string.hand_total, formatStack(total)), color = InkSoft, fontSize = 14.sp)
                 Text(
                     stringResource(R.string.hand_remaining, signed(remaining)),
                     modifier = Modifier.padding(bottom = 8.dp),
-                    color = if (remaining == 0L) TextMuted else BigBlindColor, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+                    color = if (remaining == 0L) InkSoft else ErrorInk, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
                 )
             }
             active.forEach { player ->
@@ -169,20 +162,14 @@ fun HandResultScreen(
             Text(
                 stringResource(it),
                 modifier = Modifier.padding(top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
-                color = ErrorColor, fontSize = 14.sp,
+                color = ErrorInk, fontSize = 14.sp,
             )
         }
-        Button(
-            onClick = { if (payersStep) validate() else next() },
-            modifier = Modifier.fillMaxWidth().padding(top = 12.dp).height(54.dp),
-            shape = CircleShape,
-            colors = ButtonDefaults.buttonColors(containerColor = TextPrimary, contentColor = Background),
-        ) {
-            Text(
-                stringResource(if (payersStep) R.string.hand_validate else R.string.hand_next),
-                fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
-            )
-        }
+        PrimaryButton(
+            stringResource(if (payersStep) R.string.hand_validate else R.string.hand_next),
+            { if (payersStep) validate() else next() },
+            Modifier.fillMaxWidth().padding(top = 12.dp),
+        )
         Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             LinkButton(R.string.hand_cancel, onCancel)
             if (payersStep) LinkButton(R.string.hand_back) { errors = emptyList(); payersStep = false }
@@ -196,41 +183,31 @@ private fun signed(value: Long) = if (value < 0) "-" + formatStack(-value) else 
 @Composable
 private fun LinkButton(@StringRes label: Int, onClick: () -> Unit) {
     TextButton(
-        onClick, Modifier.heightIn(min = 48.dp), colors = ButtonDefaults.textButtonColors(contentColor = TextMuted),
+        onClick, Modifier.heightIn(min = 48.dp), colors = ButtonDefaults.textButtonColors(contentColor = InkSoft),
     ) { Text(stringResource(label), fontSize = 14.sp, fontWeight = FontWeight.Medium) }
 }
 
-/** A tappable row: the whole row is one accessibility node (name, stack, checked state). */
+/** A tappable glass card: the whole row is one accessibility node (initial, name, stack, checked state). */
 @Composable
 private fun PlayerRow(player: Player, selected: Boolean, enabled: Boolean, onToggle: () -> Unit) {
-    val shape = RoundedCornerShape(14.dp)
-    Row(
+    GlassCard(
         Modifier.fillMaxWidth().heightIn(min = 56.dp).alpha(if (enabled) 1f else 0.45f)
-            .background(if (selected) Avatar else SurfaceColor, shape)
-            .border(1.dp, if (selected) TextPrimary else SurfaceBorder, shape)
-            .toggleable(selected, enabled, Role.Checkbox) { onToggle() }
-            .padding(horizontal = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
+            .toggleable(selected, enabled, Role.Checkbox) { onToggle() },
+        fill = if (selected) GlassFillStrong else GlassFill,
+        borderColor = if (selected) Ink else GlassBorder,
     ) {
-        Text(player.name, color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-        Text(formatStack(player.stack), color = TextMuted, fontSize = 14.sp)
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            PlayerAvatar(player, 36.dp)
+            Text(
+                player.name, Modifier.weight(1f).padding(horizontal = 10.dp),
+                color = Ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
+            Text(formatStack(player.stack), color = InkSoft, fontSize = 14.sp, maxLines = 1, softWrap = false)
+        }
     }
 }
 
 @Composable
 private fun AmountField(label: String, value: String, tag: String, onChange: (String) -> Unit) {
-    OutlinedTextField(
-        value, onChange,
-        modifier = Modifier.fillMaxWidth().testTag(tag),
-        label = { Text(label) },
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        shape = RoundedCornerShape(14.dp),
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedTextColor = TextPrimary, unfocusedTextColor = TextPrimary, cursorColor = TextPrimary,
-            focusedBorderColor = TextPrimary, unfocusedBorderColor = SurfaceBorder,
-            focusedLabelColor = TextMuted, unfocusedLabelColor = TextMuted,
-        ),
-    )
+    GlassTextField(value, onChange, label, Modifier.fillMaxWidth().testTag(tag), KeyboardOptions(keyboardType = KeyboardType.Number))
 }

@@ -120,7 +120,9 @@ fun PokerApp(viewModel: GameViewModel, onHaptic: (() -> Unit)? = null) {
                     NewGameAction { confirmNewGame = true }
                 }
                 shown == Screen.Rules -> RulesScreen(onBack = { go(Screen.Game) })
-                winner != null -> GameOverScreen(winner, onUndo = { confirmUndo = true }, onNewGame = { confirmNewGame = true })
+                winner != null -> GameOverScreen(
+                    winner, onUndo = { confirmUndo = true }, onNewGame = { confirmNewGame = true }, levelIndex = levelIndex,
+                )
                 else -> {
                     val canAdvance = current.activePlayers().size >= 2 && winner == null
                     val banner = error ?: if (canAdvance) null else R.string.game_hint_two_players
