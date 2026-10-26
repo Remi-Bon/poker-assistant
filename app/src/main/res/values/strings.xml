@@ -68,6 +68,7 @@
     <string name="setup_move_up_glyph" translatable="false">↑</string>
     <string name="setup_move_down_glyph" translatable="false">↓</string>
     <string name="setup_start">Commencer</string>
+    <string name="setup_rules_only">Juste voir les règles</string>
 
     <string name="settings_starting_stack">Tapis de départ</string>
     <string name="settings_chip_tracking">Suivi des jetons</string>

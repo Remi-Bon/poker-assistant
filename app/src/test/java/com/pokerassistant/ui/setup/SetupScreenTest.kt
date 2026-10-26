@@ -36,8 +36,18 @@ class SetupScreenTest {
 
     private fun show(errors: List<GameError> = emptyList()) {
         rule.setContent {
-            PokerTheme { SetupScreen { n, s -> calls++; names = n; settings = s; errors } }
+            PokerTheme { SetupScreen(onOpenRules = { rulesOpened++ }) { n, s -> calls++; names = n; settings = s; errors } }
         }
+    }
+
+    private var rulesOpened = 0
+
+    @Test
+    fun rulesOnlyButtonOpensRulesWithoutStartingAGame() {
+        show()
+        rule.onNodeWithText("Juste voir les règles").performClick()
+        assertEquals(1, rulesOpened)
+        assertEquals(0, calls)
     }
 
     private fun name(i: Int, text: String) = rule.onNodeWithTag("name-$i").performScrollTo().performTextInput(text)

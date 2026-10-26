@@ -82,7 +82,7 @@ fun PokerApp(viewModel: GameViewModel, onHaptic: (() -> Unit)? = null) {
     }
 
     val current = game
-    val shown = if (current == null) Screen.Setup else screen
+    val shown = if (current == null && screen != Screen.Rules) Screen.Setup else screen // rules are readable without a game
     val winner = current?.winner
     BackHandler(enabled = shown != Screen.Game && shown != Screen.Setup) { go(Screen.Game) }
 
@@ -90,7 +90,8 @@ fun PokerApp(viewModel: GameViewModel, onHaptic: (() -> Unit)? = null) {
     GradientBackground(levelIndex) {
         Box(Modifier.fillMaxSize().safeDrawingPadding()) {
             when {
-                current == null || shown == Screen.Setup -> SetupScreen { names, settings ->
+                shown == Screen.Rules -> RulesScreen(onBack = { go(Screen.Game) })
+                current == null || shown == Screen.Setup -> SetupScreen(onOpenRules = { go(Screen.Rules) }) { names, settings ->
                     viewModel.startNewGame(names, settings).also { if (it.isEmpty()) go(Screen.Game) }
                 }
                 shown == Screen.HandResult -> HandResultScreen(
@@ -119,7 +120,6 @@ fun PokerApp(viewModel: GameViewModel, onHaptic: (() -> Unit)? = null) {
                     }
                     NewGameAction { confirmNewGame = true }
                 }
-                shown == Screen.Rules -> RulesScreen(onBack = { go(Screen.Game) })
                 winner != null -> GameOverScreen(
                     winner, onUndo = { confirmUndo = true }, onNewGame = { confirmNewGame = true }, levelIndex = levelIndex,
                 )

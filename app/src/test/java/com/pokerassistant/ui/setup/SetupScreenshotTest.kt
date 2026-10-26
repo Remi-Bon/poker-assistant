@@ -27,7 +27,7 @@ class SetupScreenshotTest {
 
     private fun show() {
         // The app root draws the gradient behind every screen; do the same here.
-        rule.setContent { PokerTheme { GradientBackground(levelIndex = 0) { SetupScreen { _, _ -> emptyList() } } } }
+        rule.setContent { PokerTheme { GradientBackground(levelIndex = 0) { SetupScreen(onOpenRules = {}) { _, _ -> emptyList() } } } }
     }
 
     @Test

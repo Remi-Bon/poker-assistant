@@ -53,7 +53,7 @@ private const val MAX_NAME_LENGTH = 16
  * game was created), which are shown under the form.
  */
 @Composable
-fun SetupScreen(onStart: (names: List<String>, settings: Settings) -> List<GameError>) {
+fun SetupScreen(onOpenRules: () -> Unit, onStart: (names: List<String>, settings: Settings) -> List<GameError>) {
     val names = remember { mutableStateListOf("", "") }
     val form = remember { SettingsFormState.from() }
     var errors by remember { mutableStateOf(emptyList<Int>()) }
@@ -105,7 +105,8 @@ fun SetupScreen(onStart: (names: List<String>, settings: Settings) -> List<GameE
                     color = ErrorInk, fontSize = 14.sp,
                 )
             }
-            PrimaryButton(stringResource(R.string.setup_start), ::start, Modifier.fillMaxWidth().padding(vertical = 12.dp))
+            PrimaryButton(stringResource(R.string.setup_start), ::start, Modifier.fillMaxWidth().padding(top = 12.dp))
+            GlassButton(stringResource(R.string.setup_rules_only), onOpenRules, Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 12.dp))
         }
     }
 }
