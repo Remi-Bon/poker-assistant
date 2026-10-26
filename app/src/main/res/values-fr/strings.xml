@@ -65,6 +65,10 @@
     <string name="setup_move_down">Descendre %1$s</string>
     <string name="setup_start">Commencer</string>
     <string name="setup_rules_only">Juste voir les règles</string>
+    <string name="setup_blank_title">Des noms sont vides</string>
+    <string name="setup_blank_message">Ces joueurs n\'ont pas de nom : %1$s. Continuer garde ces noms par défaut, ou retourne saisir les noms.</string>
+    <string name="setup_blank_continue">Continuer</string>
+    <string name="setup_blank_edit">Saisir les noms</string>
 
     <string name="settings_starting_stack">Tapis de départ</string>
     <string name="settings_chip_tracking">Suivi des jetons</string>

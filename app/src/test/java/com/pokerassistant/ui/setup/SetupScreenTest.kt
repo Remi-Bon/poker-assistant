@@ -62,13 +62,30 @@ class SetupScreenTest {
     }
 
     @Test
-    fun blankNamesBecomePlayerNumbers() {
+    fun blankNamesAskThenBecomePlayerNumbersOnContinue() {
         show()
         name(0, "Léa")
         addPlayer()
         name(2, "   ")
         start()
+        rule.onNodeWithText("Des noms sont vides").assertExists()
+        rule.onNodeWithText("Ces joueurs", substring = true).assertExists()
+        assertEquals(0, calls)
+        rule.onNodeWithText("Continuer").performClick()
         assertEquals(listOf("Léa", "Joueur 2", "Joueur 3"), names)
+    }
+
+    @Test
+    fun blankNamesDialogCanBeDismissedToEnterNames() {
+        show()
+        name(0, "Léa")
+        start()
+        rule.onNodeWithText("Saisir les noms").performClick()
+        rule.onNodeWithText("Des noms sont vides").assertDoesNotExist()
+        assertEquals(0, calls)
+        name(1, "Tom")
+        start()
+        assertEquals(listOf("Léa", "Tom"), names)
     }
 
     @Test
@@ -85,6 +102,7 @@ class SetupScreenTest {
     @Test
     fun errorsFromOnStartAreDisplayed() {
         show(listOf(GameError.NAME_DUPLICATE, GameError.NAME_BLANK, GameError.TOO_MANY_PLAYERS))
+        fill()
         start()
         rule.onNodeWithText("Deux joueurs ont le même nom.").assertExists()
         rule.onNodeWithText("Un nom est vide.").assertExists()

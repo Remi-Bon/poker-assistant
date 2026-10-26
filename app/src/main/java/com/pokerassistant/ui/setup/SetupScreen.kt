@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -42,6 +43,8 @@ import com.pokerassistant.ui.components.ScreenTitle
 import com.pokerassistant.ui.theme.ErrorInk
 import com.pokerassistant.ui.theme.Ink
 import com.pokerassistant.ui.theme.InkSoft
+import com.pokerassistant.ui.DialogContainer
+import com.pokerassistant.ui.InkButton
 import com.pokerassistant.ui.toMessageRes
 
 private const val MIN_PLAYERS = 2
@@ -59,12 +62,20 @@ fun SetupScreen(onOpenRules: () -> Unit, onStart: (names: List<String>, settings
     val form = remember { SettingsFormState.from() }
     var errors by remember { mutableStateOf(emptyList<Int>()) }
 
+    var confirmBlanks by remember { mutableStateOf(false) }
     val res = LocalContext.current.resources
-    fun start() {
-        val local = form.errors(showStartingStack = true)
+    fun seatName(i: Int) = res.getString(R.string.setup_player_label, i + 1)
+
+    fun submit() {
         // A blank name becomes "Player <seat>".
-        val seated = names.mapIndexed { i, n -> n.trim().ifEmpty { res.getString(R.string.setup_player_label, i + 1) } }
-        errors = local.ifEmpty { onStart(seated, form.toSettings()).map { it.toMessageRes() }.distinct() }
+        val seated = names.mapIndexed { i, n -> n.trim().ifEmpty { seatName(i) } }
+        errors = onStart(seated, form.toSettings()).map { it.toMessageRes() }.distinct()
+    }
+
+    fun start() {
+        errors = form.errors(showStartingStack = true)
+        if (errors.isNotEmpty()) return
+        if (names.any { it.isBlank() }) confirmBlanks = true else submit()
     }
 
     fun move(from: Int, to: Int) {
@@ -112,6 +123,27 @@ fun SetupScreen(onOpenRules: () -> Unit, onStart: (names: List<String>, settings
             PrimaryButton(stringResource(R.string.setup_start), ::start, Modifier.fillMaxWidth().padding(top = 12.dp))
             GlassButton(stringResource(R.string.setup_rules_only), onOpenRules, Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 12.dp))
         }
+    }
+
+    if (confirmBlanks) {
+        val blank = names.indices.filter { names[it].isBlank() }.joinToString(", ") { seatName(it) }
+        AlertDialog(
+            onDismissRequest = { confirmBlanks = false },
+            title = { Text(stringResource(R.string.setup_blank_title)) },
+            text = { Text(stringResource(R.string.setup_blank_message, blank)) },
+            confirmButton = {
+                TextButton({
+                    confirmBlanks = false
+                    submit()
+                }, colors = InkButton) { Text(stringResource(R.string.setup_blank_continue)) }
+            },
+            dismissButton = {
+                TextButton({ confirmBlanks = false }, colors = InkButton) { Text(stringResource(R.string.setup_blank_edit)) }
+            },
+            containerColor = DialogContainer,
+            titleContentColor = Ink,
+            textContentColor = InkSoft,
+        )
     }
 }
 

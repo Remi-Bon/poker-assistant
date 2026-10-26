@@ -197,8 +197,8 @@ private fun Banner(@StringRes message: Int) {
     }
 }
 
-private val DialogContainer = Color(0xFFF7F9FD)
-private val InkButton @Composable get() = ButtonDefaults.textButtonColors(contentColor = Ink)
+internal val DialogContainer = Color(0xFFF7F9FD)
+internal val InkButton @Composable get() = ButtonDefaults.textButtonColors(contentColor = Ink)
 
 @Composable
 private fun NewGameAction(onClick: () -> Unit) {
