@@ -3,6 +3,7 @@ package com.pokerassistant.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
+import android.os.Build
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -25,7 +26,14 @@ fun GlassCard(
     Column(
         modifier
             // The fill is translucent, so the shadow shows through it: both shadow colors must stay faint.
-            .shadow(6.dp, GlassShape, clip = false, ambientColor = Ink.copy(alpha = 0.08f), spotColor = Ink.copy(alpha = 0.08f))
+            // Before API 28 the shadow colors are ignored and a black shadow would show through the fill.
+            .then(
+                if (Build.VERSION.SDK_INT >= 28) {
+                    Modifier.shadow(6.dp, GlassShape, clip = false, ambientColor = Ink.copy(alpha = 0.08f), spotColor = Ink.copy(alpha = 0.08f))
+                } else {
+                    Modifier
+                },
+            )
             .background(fill, GlassShape)
             .border(1.dp, borderColor, GlassShape),
         content = content,
