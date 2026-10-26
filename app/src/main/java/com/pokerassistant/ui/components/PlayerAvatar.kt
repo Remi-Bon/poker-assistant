@@ -10,6 +10,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
@@ -46,3 +48,7 @@ fun PlayerAvatar(player: Player, size: Dp = 40.dp, modifier: Modifier = Modifier
         )
     }
 }
+
+/** Dims an avatar or a name. ModulateAlpha: no offscreen layer, which would clip the avatar's shadow to its bounds. */
+fun Modifier.dim(alpha: Float = 0.6f): Modifier =
+    graphicsLayer { this.alpha = alpha; compositingStrategy = CompositingStrategy.ModulateAlpha }

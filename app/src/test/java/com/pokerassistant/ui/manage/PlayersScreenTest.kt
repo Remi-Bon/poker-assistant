@@ -73,12 +73,11 @@ class PlayersScreenTest {
     }
 
     @Test
-    fun playerRowsShowAnAvatarWithTheInitial() {
+    fun playerRowsHideTheAvatarInitialFromAccessibility() {
         show()
-        rule.onNodeWithText("L", useUnmergedTree = true).assertExists()
-        rule.onNodeWithText("T", useUnmergedTree = true).assertExists()
-        // One accessibility node per player: the initial is merged with the name instead of being read alone.
-        rule.onNode(hasText("L") and hasText("Léa")).assertExists()
+        // One accessibility node per player (name, stack): the decorative initial is not read next to the name.
+        rule.onNode(hasText("Léa") and hasText("1\u00A0500")).assertExists()
+        listOf("L", "T", "S", "B").forEach { rule.onNodeWithText(it).assertDoesNotExist() }
     }
 
     @Test

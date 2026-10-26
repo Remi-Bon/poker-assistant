@@ -68,8 +68,11 @@ fun SetupScreen(onStart: (names: List<String>, settings: Settings) -> List<GameE
     }
 
     // The gradient is drawn by the app root: no background here.
-    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 20.dp)) {
-        Column(Modifier.weight(1f).fadingVerticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxSize().safeDrawingPadding()) {
+        Column(
+            Modifier.weight(1f).fadingVerticalScroll(rememberScrollState()).padding(horizontal = 20.dp), // inside the fade layer: side shadows are not clipped
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             ScreenTitle(stringResource(R.string.setup_title), Modifier.padding(top = 26.dp))
             Text(
                 stringResource(R.string.setup_players_hint),
@@ -94,14 +97,16 @@ fun SetupScreen(onStart: (names: List<String>, settings: Settings) -> List<GameE
             )
             SettingsFields(form, showStartingStack = true, Modifier.padding(top = 16.dp))
         }
-        errors.forEach {
-            Text(
-                stringResource(it),
-                modifier = Modifier.padding(top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
-                color = ErrorInk, fontSize = 14.sp,
-            )
+        Column(Modifier.padding(horizontal = 20.dp)) {
+            errors.forEach {
+                Text(
+                    stringResource(it),
+                    modifier = Modifier.padding(top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                    color = ErrorInk, fontSize = 14.sp,
+                )
+            }
+            PrimaryButton(stringResource(R.string.setup_start), ::start, Modifier.fillMaxWidth().padding(vertical = 12.dp))
         }
-        PrimaryButton(stringResource(R.string.setup_start), ::start, Modifier.fillMaxWidth().padding(vertical = 12.dp))
     }
 }
 

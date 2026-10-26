@@ -29,6 +29,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -45,6 +46,7 @@ import com.pokerassistant.domain.splitEvenly
 import com.pokerassistant.ui.components.GlassCard
 import com.pokerassistant.ui.components.GlassShape
 import com.pokerassistant.ui.components.PlayerAvatar
+import com.pokerassistant.ui.components.dim
 import com.pokerassistant.ui.components.fadingVerticalScroll
 import com.pokerassistant.ui.components.PrimaryButton
 import com.pokerassistant.ui.components.ScreenTitle
@@ -125,8 +127,11 @@ fun HandResultScreen(
     }
 
     // The gradient is drawn by the app root: no background here.
-    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 20.dp)) {
-        Column(Modifier.weight(1f).fadingVerticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxSize().safeDrawingPadding()) {
+        Column(
+            Modifier.weight(1f).fadingVerticalScroll(rememberScrollState()).padding(horizontal = 20.dp), // inside the fade layer: side shadows are not clipped
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             ScreenTitle(
                 stringResource(if (payersStep) R.string.hand_payers_title else R.string.hand_winners_title),
                 Modifier.padding(top = 26.dp, bottom = 8.dp),
@@ -159,22 +164,24 @@ fun HandResultScreen(
                 }
             }
         }
-        errors.forEach {
-            Text(
-                stringResource(it),
-                modifier = Modifier.padding(top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
-                color = ErrorInk, fontSize = 14.sp,
+        Column(Modifier.padding(horizontal = 20.dp)) {
+            errors.forEach {
+                Text(
+                    stringResource(it),
+                    modifier = Modifier.padding(top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                    color = ErrorInk, fontSize = 14.sp,
+                )
+            }
+            PrimaryButton(
+                stringResource(if (payersStep) R.string.hand_validate else R.string.hand_next),
+                { if (payersStep) validate() else next() },
+                Modifier.fillMaxWidth().padding(top = 12.dp),
             )
-        }
-        PrimaryButton(
-            stringResource(if (payersStep) R.string.hand_validate else R.string.hand_next),
-            { if (payersStep) validate() else next() },
-            Modifier.fillMaxWidth().padding(top = 12.dp),
-        )
-        Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-            LinkButton(R.string.hand_cancel, onCancel)
-            if (payersStep) LinkButton(R.string.hand_back) { errors = emptyList(); payersStep = false }
-            LinkButton(R.string.hand_skip, onSkip)
+            Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                LinkButton(R.string.hand_cancel, onCancel)
+                if (payersStep) LinkButton(R.string.hand_back) { errors = emptyList(); payersStep = false }
+                LinkButton(R.string.hand_skip, onSkip)
+            }
         }
     }
 }
@@ -188,12 +195,12 @@ private fun LinkButton(@StringRes label: Int, onClick: () -> Unit) {
     ) { Text(stringResource(label), fontSize = 14.sp, fontWeight = FontWeight.Medium) }
 }
 
-/** A tappable glass card: the whole row is one accessibility node (initial, name, stack, checked state). */
+/** A tappable glass card: the whole row is one accessibility node (name, stack, checked state). */
 @Composable
 private fun PlayerRow(player: Player, selected: Boolean, enabled: Boolean, onToggle: () -> Unit) {
     GlassCard(
         Modifier.fillMaxWidth().heightIn(min = 56.dp),
-        // Disabled rows (a winner cannot also pay) dim only the glass, so the name and stack keep full contrast.
+        // Disabled rows (a winner cannot also pay) dim the glass, the avatar and the name; the stack keeps full contrast.
         fill = if (selected) GlassFillStrong else if (enabled) GlassFill else GlassFill.copy(alpha = 0.18f),
         borderColor = if (selected) Ink else if (enabled) GlassBorder else GlassBorder.copy(alpha = GlassBorder.alpha * 0.5f),
     ) {
@@ -203,9 +210,10 @@ private fun PlayerRow(player: Player, selected: Boolean, enabled: Boolean, onTog
                 .padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            PlayerAvatar(player, 36.dp)
+            val dim = if (enabled) Modifier else Modifier.dim()
+            PlayerAvatar(player, 36.dp, dim.clearAndSetSemantics {})
             Text(
-                player.name, Modifier.weight(1f).padding(horizontal = 10.dp),
+                player.name, Modifier.weight(1f).then(dim).padding(horizontal = 10.dp),
                 color = Ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
             Text(formatStack(player.stack), color = InkSoft, fontSize = 14.sp, maxLines = 1, softWrap = false)

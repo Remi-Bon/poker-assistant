@@ -23,11 +23,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -48,6 +48,7 @@ import com.pokerassistant.ui.components.GlassCard
 import com.pokerassistant.ui.components.PlayerAvatar
 import com.pokerassistant.ui.components.PrimaryButton
 import com.pokerassistant.ui.components.ScreenTitle
+import com.pokerassistant.ui.components.dim
 import com.pokerassistant.ui.components.formatStack
 import com.pokerassistant.ui.components.GlassTextField
 import com.pokerassistant.ui.setup.RowButton
@@ -83,8 +84,11 @@ fun PlayersScreen(
     fun run(result: List<GameError>) = result.also { errors = it.map { e -> e.toMessageRes() }.distinct() }.isEmpty()
 
     // The gradient is drawn by the app root: no background here.
-    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 20.dp)) {
-        Column(Modifier.weight(1f).fadingVerticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxSize().safeDrawingPadding()) {
+        Column(
+            Modifier.weight(1f).fadingVerticalScroll(rememberScrollState()).padding(horizontal = 20.dp), // inside the fade layer: side shadows are not clipped
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             ScreenTitle(stringResource(R.string.players_title), Modifier.padding(top = 26.dp))
             GlassCard(Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.players_banner), modifier = Modifier.padding(12.dp), color = InkSoft, fontSize = 14.sp)
@@ -98,8 +102,10 @@ fun PlayersScreen(
             }
             AddPlayerForm(game) { name, after, stack -> run(onAdd(name, after, stack)) }
         }
-        ErrorLines(errors)
-        BackButton(onBack)
+        Column(Modifier.padding(horizontal = 20.dp)) {
+            ErrorLines(errors)
+            BackButton(onBack)
+        }
     }
 }
 
@@ -120,11 +126,11 @@ private fun PlayerRow(
             Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = RowStartPadding, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            // One accessibility node per player (avatar initial, name, stack, status). Absent and eliminated players
+            // One accessibility node per player (name, stack, status; the decorative initial is cleared). Absent and eliminated players
             // dim the avatar and the name only: the status word must stay readable.
-            val dim = Modifier.alpha(if (player.status == PlayerStatus.ACTIVE) 1f else 0.6f)
+            val dim = if (player.status == PlayerStatus.ACTIVE) Modifier else Modifier.dim()
             Row(Modifier.weight(1f).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
-                PlayerAvatar(player, AvatarSize, dim)
+                PlayerAvatar(player, AvatarSize, dim.clearAndSetSemantics {})
                 Column(Modifier.weight(1f).padding(start = AvatarGap)) {
                     Text(
                         player.name, modifier = dim, color = Ink, fontSize = 16.sp, fontWeight = FontWeight.Medium,

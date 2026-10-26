@@ -3,6 +3,7 @@ package com.pokerassistant.ui.rules
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
@@ -122,6 +123,15 @@ class RulesTest {
         rule.onNodeWithText("Mains").assertIsNotSelected()
         rule.onNodeWithTag("tab-deroule").assertExists()
         rule.onAllNodesWithText("Quinte flush royale").assertCountEquals(0)
+    }
+
+    @Test
+    fun eachTabOpensAtItsTop() {
+        rule.setContent { PokerTheme { RulesScreen(onBack = {}) } }
+        // Scroll the Mains tab to its end: the other tabs must not inherit that scroll position.
+        rule.onNodeWithText(handExamples.last().name).performScrollTo()
+        rule.onNodeWithText("Déroulé").performClick()
+        rule.onNodeWithText("Blinds et cartes").assertIsDisplayed()
     }
 
     private fun lines(cards: List<RuleCard>) = cards.flatMap { it.lines }

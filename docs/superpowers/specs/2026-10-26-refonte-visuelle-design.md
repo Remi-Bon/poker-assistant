@@ -113,7 +113,7 @@ Installation, joueurs, réglages, fin de main, fin de partie : même fond, même
 
 ### Animations
 
-Fondu du dégradé au changement de niveau (≈ 1,5 s). Les cartes de verre apparaissent avec un léger glissement. Le bouton « Main suivante » réagit à l'appui. Rien de plus : sobriété.
+Fondu du dégradé au changement de niveau (≈ 1,5 s). Le bouton « Main suivante » réagit à l'appui. Rien de plus : sobriété.
 
 ### Technique
 

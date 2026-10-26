@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -52,12 +53,15 @@ fun RulesScreen(onBack: () -> Unit) {
         ) {
             RulesTab.entries.forEach { TabPill(it, selected = it == tab) { tab = it } }
         }
-        Column(Modifier.weight(1f).fadingVerticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 4.dp)) {
-            when (tab) {
-                RulesTab.MAINS -> HandsTab()
-                RulesTab.DEROULE -> FlowTab()
-                RulesTab.RELANCES -> RuleCardsTab(relanceCards, "tab-relances")
-                RulesTab.CAS_DURS -> RuleCardsTab(hardCaseCards, "tab-cas-durs")
+        // Keyed by tab: each tab gets its own scroll state, so it opens at its top.
+        key(tab) {
+            Column(Modifier.weight(1f).fadingVerticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 4.dp)) {
+                when (tab) {
+                    RulesTab.MAINS -> HandsTab()
+                    RulesTab.DEROULE -> FlowTab()
+                    RulesTab.RELANCES -> RuleCardsTab(relanceCards, "tab-relances")
+                    RulesTab.CAS_DURS -> RuleCardsTab(hardCaseCards, "tab-cas-durs")
+                }
             }
         }
         Box(Modifier.padding(horizontal = 20.dp)) { BackButton(onBack) }

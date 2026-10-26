@@ -186,6 +186,36 @@ class GameScreenTest {
     }
 
     @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Config(qualifiers = "w360dp-h780dp")
+    fun sevenDigitStacksAreNeverEllipsizedInTheOrderStrip() = assertStacksNotEllipsized(1.3f)
+
+    // The test font is narrower than Roboto: the largest scale makes the check able to fail.
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Config(qualifiers = "w360dp-h780dp")
+    fun sevenDigitStacksAreNeverEllipsizedInTheOrderStripWithLargestFont() = assertStacksNotEllipsized(2f)
+
+    private fun assertStacksNotEllipsized(fontScale: Float) {
+        val game = sampleGame(stacks = listOf(1234567, 2345678, 3456789, 4567890, 5678901, 6789012))
+        rule.setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = fontScale)) {
+                PokerTheme {
+                    GameScreen(
+                        game.copy(settings = game.settings.copy(chipTrackingEnabled = true)),
+                        canAdvance = true, onNextHand = {}, onOpenRules = {}, onOpenPlayers = {}, onOpenSettings = {}, onUndo = {},
+                    )
+                }
+            }
+        }
+        listOf(1234567L, 6789012L).forEach {
+            val stack = rule.onNode(hasText(formatStack(it)) and hasAnyAncestor(hasTestTag("order-strip")), useUnmergedTree = true)
+            assertFalse("stack $it ellipsized at font scale $fontScale", stack.textLayout().isLineEllipsized(0))
+        }
+    }
+
+    @Test
     fun bigBlindFontSizeShrinksWithLength() {
         assertEquals(44.sp, bigBlindFontSize("50 / 100"))
         assertEquals(36.sp, bigBlindFontSize("500 / 1\u00A0000"))

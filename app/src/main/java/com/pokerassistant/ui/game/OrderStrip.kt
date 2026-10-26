@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,38 +44,46 @@ internal fun OrderStrip(game: Game, modifier: Modifier = Modifier) {
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val itemWidth = maxOf(maxWidth / game.players.size, MinItemWidth)
         Row(
-            Modifier.testTag("order-strip").horizontalScroll(rememberScrollState()).drawBehind {
-                val y = AvatarSize.toPx() / 2
-                val half = itemWidth.toPx() / 2
-                drawLine(Ink.copy(alpha = 0.15f), Offset(half, y), Offset(size.width - half, y), 2.dp.toPx())
-            },
+            Modifier.testTag("order-strip").horizontalScroll(rememberScrollState()),
         ) {
             val roles = game.roles
-            game.players.forEach { player ->
+            game.players.forEachIndexed { index, player ->
                 val dots = buildList {
                     if (player.id == roles.dealerId) add(DealerDot)
                     if (player.id == roles.smallBlindId) add(SmallBlindDot)
                     if (player.id == roles.bigBlindId) add(BigBlindDot)
                 }
-                Column(
-                    Modifier.width(itemWidth).alpha(if (player.status == PlayerStatus.ACTIVE) 1f else 0.45f)
-                        .semantics(mergeDescendants = true) {},
-                    horizontalAlignment = Alignment.CenterHorizontally,
+                // The connector is drawn per item, behind the dimming layer, so that items of different widths stay linked.
+                Box(
+                    Modifier.drawBehind {
+                        val y = AvatarSize.toPx() / 2
+                        val x = size.width / 2
+                        val from = if (index == 0) x else 0f
+                        val to = if (index == game.players.lastIndex) x else size.width
+                        drawLine(Ink.copy(alpha = 0.15f), Offset(from, y), Offset(to, y), 2.dp.toPx())
+                    },
                 ) {
-                    Box {
-                        PlayerAvatar(player, AvatarSize, Modifier.clearAndSetSemantics {})
-                        Row(
-                            Modifier.align(Alignment.BottomEnd).offset(4.dp, 2.dp),
-                            horizontalArrangement = Arrangement.spacedBy(1.dp),
-                        ) { dots.forEach { RoleDot(it) } }
-                    }
-                    Text(
-                        player.name, Modifier.padding(top = 4.dp, start = 2.dp, end = 2.dp),
-                        color = Ink, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
-                        textDecoration = if (player.status == PlayerStatus.ELIMINATED) TextDecoration.LineThrough else null,
-                    )
-                    if (game.settings.chipTrackingEnabled) {
-                        Text(formatStack(player.stack), color = Ink, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Column(
+                        // An item may grow past [itemWidth] so that a long stack is never cut; names still ellipsize.
+                        Modifier.widthIn(min = itemWidth).alpha(if (player.status == PlayerStatus.ACTIVE) 1f else 0.45f)
+                            .semantics(mergeDescendants = true) {},
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Box {
+                            PlayerAvatar(player, AvatarSize, Modifier.clearAndSetSemantics {})
+                            Row(
+                                Modifier.align(Alignment.BottomEnd).offset(4.dp, 2.dp),
+                                horizontalArrangement = Arrangement.spacedBy(1.dp),
+                            ) { dots.forEach { RoleDot(it) } }
+                        }
+                        Text(
+                            player.name, Modifier.widthIn(max = itemWidth).padding(top = 4.dp, start = 2.dp, end = 2.dp),
+                            color = Ink, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
+                            textDecoration = if (player.status == PlayerStatus.ELIMINATED) TextDecoration.LineThrough else null,
+                        )
+                        if (game.settings.chipTrackingEnabled) {
+                            Text(formatStack(player.stack), color = Ink, fontSize = 10.sp, maxLines = 1, softWrap = false)
+                        }
                     }
                 }
             }

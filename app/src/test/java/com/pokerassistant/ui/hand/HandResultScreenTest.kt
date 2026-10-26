@@ -133,6 +133,12 @@ class HandResultScreenTest {
     }
 
     @Test
+    fun playerRowsHideTheAvatarInitialFromAccessibility() {
+        show()
+        listOf("L", "T", "S").forEach { rule.onNodeWithText(it).assertDoesNotExist() }
+    }
+
+    @Test
     fun winnerCannotBeSelectedAsPayer() {
         show()
         winner("Léa", 1, "300")

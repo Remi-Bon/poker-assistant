@@ -45,8 +45,11 @@ fun SettingsScreen(settings: Settings, onChange: (Settings) -> List<GameError>, 
     }
 
     // The gradient is drawn by the app root: no background here.
-    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 20.dp)) {
-        Column(Modifier.weight(1f).fadingVerticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxSize().safeDrawingPadding()) {
+        Column(
+            Modifier.weight(1f).fadingVerticalScroll(rememberScrollState()).padding(horizontal = 20.dp), // inside the fade layer: side shadows are not clipped
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             ScreenTitle(stringResource(R.string.game_action_settings), Modifier.padding(top = 26.dp))
             Text(
                 stringResource(R.string.settings_screen_starting_stack, formatStack(settings.startingStack)),
@@ -54,8 +57,10 @@ fun SettingsScreen(settings: Settings, onChange: (Settings) -> List<GameError>, 
             )
             SettingsFields(form, showStartingStack = false)
         }
-        ErrorLines(errors)
-        PrimaryButton(stringResource(R.string.settings_save), ::save, Modifier.fillMaxWidth().padding(top = 12.dp))
-        BackButton(onBack)
+        Column(Modifier.padding(horizontal = 20.dp)) {
+            ErrorLines(errors)
+            PrimaryButton(stringResource(R.string.settings_save), ::save, Modifier.fillMaxWidth().padding(top = 12.dp))
+            BackButton(onBack)
+        }
     }
 }
