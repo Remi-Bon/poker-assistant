@@ -200,7 +200,7 @@ private fun LinkButton(@StringRes label: Int, onClick: () -> Unit) {
 private fun PlayerRow(player: Player, selected: Boolean, enabled: Boolean, onToggle: () -> Unit) {
     GlassCard(
         Modifier.fillMaxWidth().heightIn(min = 56.dp),
-        // Disabled rows (a winner cannot also pay) dim the glass, the avatar and the name; the stack keeps full contrast.
+        // Disabled rows (a winner cannot also pay) dim the glass, the avatar (opaque) and the name; the stack keeps full contrast.
         fill = if (selected) GlassFillStrong else if (enabled) GlassFill else GlassFill.copy(alpha = 0.18f),
         borderColor = if (selected) Ink else if (enabled) GlassBorder else GlassBorder.copy(alpha = GlassBorder.alpha * 0.5f),
     ) {
@@ -211,7 +211,7 @@ private fun PlayerRow(player: Player, selected: Boolean, enabled: Boolean, onTog
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val dim = if (enabled) Modifier else Modifier.dim()
-            PlayerAvatar(player, 36.dp, dim.clearAndSetSemantics {})
+            PlayerAvatar(player, 36.dp, Modifier.clearAndSetSemantics {}, dimmed = !enabled)
             Text(
                 player.name, Modifier.weight(1f).then(dim).padding(horizontal = 10.dp),
                 color = Ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,

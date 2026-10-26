@@ -130,7 +130,7 @@ private fun PlayerRow(
             // dim the avatar and the name only: the status word must stay readable.
             val dim = if (player.status == PlayerStatus.ACTIVE) Modifier else Modifier.dim()
             Row(Modifier.weight(1f).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
-                PlayerAvatar(player, AvatarSize, dim.clearAndSetSemantics {})
+                PlayerAvatar(player, AvatarSize, Modifier.clearAndSetSemantics {}, dimmed = player.status != PlayerStatus.ACTIVE)
                 Column(Modifier.weight(1f).padding(start = AvatarGap)) {
                     Text(
                         player.name, modifier = dim, color = Ink, fontSize = 16.sp, fontWeight = FontWeight.Medium,

@@ -15,7 +15,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
@@ -29,6 +28,7 @@ import androidx.compose.ui.unit.sp
 import com.pokerassistant.domain.Game
 import com.pokerassistant.domain.PlayerStatus
 import com.pokerassistant.ui.components.PlayerAvatar
+import com.pokerassistant.ui.components.dim
 import com.pokerassistant.ui.components.formatStack
 import com.pokerassistant.ui.theme.BigBlindDot
 import com.pokerassistant.ui.theme.DealerDot
@@ -53,6 +53,8 @@ internal fun OrderStrip(game: Game, modifier: Modifier = Modifier) {
                     if (player.id == roles.smallBlindId) add(SmallBlindDot)
                     if (player.id == roles.bigBlindId) add(BigBlindDot)
                 }
+                val active = player.status == PlayerStatus.ACTIVE
+                val dim = if (active) Modifier else Modifier.dim(0.45f) // text only: the avatar dims opaquely
                 // The connector is drawn per item, behind the dimming layer, so that items of different widths stay linked.
                 Box(
                     Modifier.drawBehind {
@@ -65,24 +67,23 @@ internal fun OrderStrip(game: Game, modifier: Modifier = Modifier) {
                 ) {
                     Column(
                         // An item may grow past [itemWidth] so that a long stack is never cut; names still ellipsize.
-                        Modifier.widthIn(min = itemWidth).alpha(if (player.status == PlayerStatus.ACTIVE) 1f else 0.45f)
-                            .semantics(mergeDescendants = true) {},
+                        Modifier.widthIn(min = itemWidth).semantics(mergeDescendants = true) {},
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Box {
-                            PlayerAvatar(player, AvatarSize, Modifier.clearAndSetSemantics {})
+                            PlayerAvatar(player, AvatarSize, Modifier.clearAndSetSemantics {}, dimmed = !active)
                             Row(
                                 Modifier.align(Alignment.BottomEnd).offset(4.dp, 2.dp),
                                 horizontalArrangement = Arrangement.spacedBy(1.dp),
                             ) { dots.forEach { RoleDot(it) } }
                         }
                         Text(
-                            player.name, Modifier.widthIn(max = itemWidth).padding(top = 4.dp, start = 2.dp, end = 2.dp),
+                            player.name, Modifier.widthIn(max = itemWidth).then(dim).padding(top = 4.dp, start = 2.dp, end = 2.dp),
                             color = Ink, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
                             textDecoration = if (player.status == PlayerStatus.ELIMINATED) TextDecoration.LineThrough else null,
                         )
                         if (game.settings.chipTrackingEnabled) {
-                            Text(formatStack(player.stack), color = Ink, fontSize = 10.sp, maxLines = 1, softWrap = false)
+                            Text(formatStack(player.stack), dim, color = Ink, fontSize = 10.sp, maxLines = 1, softWrap = false)
                         }
                     }
                 }

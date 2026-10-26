@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onNodeWithText
 import com.pokerassistant.domain.Player
 import com.pokerassistant.ui.theme.PokerTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -27,6 +28,15 @@ class DrawnComponentsTest {
         assertEquals(12, chipCount(6))
         assertEquals(12, chipCount(40))
         assertEquals(3, chipCount(-5))
+    }
+
+    @Test
+    fun dimmedAvatarColorIsOpaqueAndLighter() {
+        (1L..10L).map(::playerColor).forEach {
+            val d = dimmedColor(it)
+            assertEquals(1f, d.alpha, 0f)
+            assertTrue(d.red >= it.red && d.green >= it.green && d.blue >= it.blue && d != it)
+        }
     }
 
     @Test
