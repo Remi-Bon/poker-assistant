@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -59,8 +60,9 @@ fun GameOverScreen(winner: Player, onUndo: () -> Unit, onNewGame: () -> Unit, le
                     color = Ink, fontSize = 48.sp, fontWeight = FontWeight.ExtraLight, letterSpacing = (-0.02).em,
                     textAlign = TextAlign.Center,
                 )
-                PlayerAvatar(winner, 96.dp, Modifier.padding(top = 20.dp))
-                ChipStack(levelIndex, Modifier.width(120.dp)) // the tower leaves empty room above itself in its box
+                // The initial is decoration: the merged node already reads the winner's name.
+                PlayerAvatar(winner, 96.dp, Modifier.padding(top = 20.dp).clearAndSetSemantics {})
+                ChipStack(levelIndex, Modifier.padding(top = 14.dp).width(120.dp), trimTop = true)
             }
         }
         PrimaryButton(stringResource(R.string.new_game), onNewGame, Modifier.fillMaxWidth())

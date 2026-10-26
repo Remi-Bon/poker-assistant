@@ -49,9 +49,9 @@ import com.pokerassistant.ui.components.PlayerAvatar
 import com.pokerassistant.ui.components.PrimaryButton
 import com.pokerassistant.ui.components.ScreenTitle
 import com.pokerassistant.ui.components.formatStack
-import com.pokerassistant.ui.setup.GlassTextField
+import com.pokerassistant.ui.components.GlassTextField
 import com.pokerassistant.ui.setup.RowButton
-import com.pokerassistant.ui.setup.digitsOnly
+import com.pokerassistant.ui.components.digitsOnly
 import com.pokerassistant.ui.theme.ErrorInk
 import com.pokerassistant.ui.theme.GlassBorder
 import com.pokerassistant.ui.theme.GlassFill
@@ -61,6 +61,11 @@ import com.pokerassistant.ui.theme.OnInk
 import com.pokerassistant.ui.toMessageRes
 
 private const val MAX_NAME_LENGTH = 16
+
+// The Absent / Present pill lines up under the name: row start padding + avatar + gap.
+private val RowStartPadding = 12.dp
+private val AvatarSize = 36.dp
+private val AvatarGap = 10.dp
 
 /**
  * Roster editing between hands. Stateless w.r.t. the game: the caller passes the updated [game] back after each
@@ -112,19 +117,17 @@ private fun PlayerRow(
     }
     GlassCard(Modifier.fillMaxWidth()) {
         Row(
-            Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 12.dp, end = 4.dp),
+            Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = RowStartPadding, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            // One accessibility node per player (avatar initial, name, stack, status); absent and eliminated are dimmed.
-            Row(
-                Modifier.weight(1f).alpha(if (player.status == PlayerStatus.ACTIVE) 1f else 0.6f)
-                    .semantics(mergeDescendants = true) {},
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                PlayerAvatar(player, 36.dp)
-                Column(Modifier.weight(1f).padding(start = 10.dp)) {
+            // One accessibility node per player (avatar initial, name, stack, status). Absent and eliminated players
+            // dim the avatar and the name only: the status word must stay readable.
+            val dim = Modifier.alpha(if (player.status == PlayerStatus.ACTIVE) 1f else 0.6f)
+            Row(Modifier.weight(1f).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
+                PlayerAvatar(player, AvatarSize, dim)
+                Column(Modifier.weight(1f).padding(start = AvatarGap)) {
                     Text(
-                        player.name, color = Ink, fontSize = 16.sp, fontWeight = FontWeight.Medium,
+                        player.name, modifier = dim, color = Ink, fontSize = 16.sp, fontWeight = FontWeight.Medium,
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
                         textDecoration = if (eliminated) TextDecoration.LineThrough else null,
                     )
@@ -143,7 +146,7 @@ private fun PlayerRow(
             GlassButton(
                 stringResource(if (absent) R.string.players_set_present else R.string.players_set_absent),
                 { onToggle(if (absent) PlayerStatus.ACTIVE else PlayerStatus.ABSENT) },
-                Modifier.padding(start = 58.dp, bottom = 10.dp).semantics { contentDescription = description },
+                Modifier.padding(start = RowStartPadding + AvatarSize + AvatarGap, bottom = 10.dp).semantics { contentDescription = description },
             )
         }
     }

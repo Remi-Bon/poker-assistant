@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -44,12 +45,13 @@ import com.pokerassistant.domain.Player
 import com.pokerassistant.domain.PlayerStatus
 import com.pokerassistant.domain.splitEvenly
 import com.pokerassistant.ui.components.GlassCard
+import com.pokerassistant.ui.components.GlassShape
 import com.pokerassistant.ui.components.PlayerAvatar
 import com.pokerassistant.ui.components.PrimaryButton
 import com.pokerassistant.ui.components.ScreenTitle
 import com.pokerassistant.ui.components.formatStack
-import com.pokerassistant.ui.setup.GlassTextField
-import com.pokerassistant.ui.setup.digitsOnly
+import com.pokerassistant.ui.components.GlassTextField
+import com.pokerassistant.ui.components.digitsOnly
 import com.pokerassistant.ui.theme.ErrorInk
 import com.pokerassistant.ui.theme.GlassBorder
 import com.pokerassistant.ui.theme.GlassFill
@@ -191,12 +193,16 @@ private fun LinkButton(@StringRes label: Int, onClick: () -> Unit) {
 @Composable
 private fun PlayerRow(player: Player, selected: Boolean, enabled: Boolean, onToggle: () -> Unit) {
     GlassCard(
-        Modifier.fillMaxWidth().heightIn(min = 56.dp).alpha(if (enabled) 1f else 0.45f)
-            .toggleable(selected, enabled, Role.Checkbox) { onToggle() },
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).alpha(if (enabled) 1f else 0.45f),
         fill = if (selected) GlassFillStrong else GlassFill,
         borderColor = if (selected) Ink else GlassBorder,
     ) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        // Clipped to the card shape so the ripple does not spill over the rounded corners (a clip on the card itself would cut its shadow).
+        Row(
+            Modifier.fillMaxWidth().clip(GlassShape).toggleable(selected, enabled, Role.Checkbox) { onToggle() }
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             PlayerAvatar(player, 36.dp)
             Text(
                 player.name, Modifier.weight(1f).padding(horizontal = 10.dp),

@@ -16,12 +16,17 @@ private val WhiteChipEdge = Color(0xFFE3E6F2)
 /** Number of chips drawn for a blind level: 3 at least, 12 at most. */
 fun chipCount(levelIndex: Int): Int = (3 + (levelIndex + 1) * 1.3).toInt().coerceIn(3, 12)
 
-/** Tower of chips (every other one white) in the colors of the blind level, drawn in a 92 x 122 box. */
+/**
+ * Tower of chips (every other one white) in the colors of the blind level, drawn in a 92 x 122 box. The tower
+ * grows from the bottom, so the box has empty room above it; [trimTop] drops that room (the box gets shorter).
+ */
 @Composable
-fun ChipStack(levelIndex: Int, modifier: Modifier = Modifier) {
+fun ChipStack(levelIndex: Int, modifier: Modifier = Modifier, trimTop: Boolean = false) {
     val stops = blindGradient(levelIndex)
     val n = chipCount(levelIndex)
-    Canvas(modifier.aspectRatio(92f / 122f)) {
+    // The top chip's upper edge sits at 106 - 8 * n (see cy below); keep 1 unit of margin.
+    val trim = if (trimTop) 105f - 8f * n else 0f
+    Canvas(modifier.aspectRatio(92f / (122f - trim))) {
         val k = size.width / 92f
         val rx = 28f * k
         val ry = 8f * k
@@ -35,7 +40,7 @@ fun ChipStack(levelIndex: Int, modifier: Modifier = Modifier) {
             val edge = if (white) WhiteChipEdge else stops.chipEdge
             val cx = (46f + ((i * 37) % 7 - 3) * 1.1f) * k
             // Base at 106 (the mockup's 114 minus ry) so the bottom edge ellipse ends at 122, inside the box.
-            val cy = (106f - i * 8f) * k
+            val cy = (106f - i * 8f - trim) * k
             drawOval(edge, Offset(cx - rx, cy + th - ry), Size(rx * 2, ry * 2))
             drawRect(edge, Offset(cx - rx, cy), Size(rx * 2, th))
             drawOval(body, Offset(cx - rx, cy - ry), Size(rx * 2, ry * 2))

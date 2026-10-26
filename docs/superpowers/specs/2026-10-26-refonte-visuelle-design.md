@@ -1,6 +1,6 @@
 # Poker Assistant — refonte visuelle
 
-Date : 2026-10-26. Statut : en attente d'approbation.
+Date : 2026-10-26. Statut : approuvé et implémenté.
 
 Ce document remplace, pour l'apparence uniquement, le document `2026-10-25-poker-assistant-design.md`. Il en retire deux règles : « un seul dégradé, celui du tapis » et « rappels de règles en texte, pas d'images ». Tout le reste de l'ancien document (règles de jeu, blinds, suivi des jetons, joueurs, sauvegarde) reste valable et n'est pas modifié.
 

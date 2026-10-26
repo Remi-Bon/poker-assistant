@@ -1,6 +1,7 @@
 package com.pokerassistant.ui.theme
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -55,6 +56,22 @@ class BlindGradientTest {
             val g = blindGradient(i)
             for (bg in listOf(g.top, g.mid, g.bottom)) {
                 assertTrue("ErrorInk on $bg at $i", contrast(ErrorInk, bg) >= 4.5)
+            }
+        }
+    }
+
+    // Text sits on GlassFill (white 42%) painted over the gradient: composite with straight alpha, then measure.
+    @Test
+    fun everyTextColorReadsOnGlassOverEveryGradientColor() {
+        val texts = mapOf("Ink" to Ink, "InkSoft" to InkSoft, "ErrorInk" to ErrorInk)
+        for (i in 0..6) {
+            val g = blindGradient(i)
+            for (bg in listOf(g.top, g.mid, g.bottom)) {
+                val glass = GlassFill.compositeOver(bg)
+                for ((name, text) in texts) {
+                    val ratio = contrast(text, glass)
+                    assertTrue("$name on glass over $bg at $i: $ratio", ratio >= 4.5)
+                }
             }
         }
     }

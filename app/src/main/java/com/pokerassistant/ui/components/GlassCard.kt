@@ -14,7 +14,7 @@ import com.pokerassistant.ui.theme.GlassBorder
 import com.pokerassistant.ui.theme.GlassFill
 import com.pokerassistant.ui.theme.Ink
 
-private val GlassShape = RoundedCornerShape(20.dp)
+internal val GlassShape = RoundedCornerShape(20.dp)
 
 /** Translucent white card (no blur) used for every surface of the pastel look; [fill] and [borderColor] mark a selected card. */
 @Composable
