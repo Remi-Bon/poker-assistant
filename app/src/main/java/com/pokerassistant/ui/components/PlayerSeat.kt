@@ -33,10 +33,6 @@ import com.pokerassistant.ui.theme.AvatarBorderRole
 import com.pokerassistant.ui.theme.TextMuted
 import com.pokerassistant.ui.theme.TextPrimary
 
-/** 1850 -> "1 850" with U+00A0 so a stack never wraps. */
-fun formatStack(value: Long): String =
-    value.toString().reversed().chunked(3).joinToString("\u00A0").reversed()
-
 /** One accessibility node per seat: TalkBack reads the roles, the name and the stack together. */
 @Composable
 fun PlayerSeat(player: Player, roles: List<Role>, showStack: Boolean, modifier: Modifier = Modifier) {
