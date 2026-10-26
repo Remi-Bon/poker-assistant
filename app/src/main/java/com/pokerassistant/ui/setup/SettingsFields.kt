@@ -29,11 +29,12 @@ import androidx.compose.ui.unit.sp
 import com.pokerassistant.R
 import com.pokerassistant.domain.BlindLevels
 import com.pokerassistant.domain.Settings
-import com.pokerassistant.ui.theme.Avatar
-import com.pokerassistant.ui.theme.Background
-import com.pokerassistant.ui.theme.SurfaceBorder
-import com.pokerassistant.ui.theme.TextMuted
-import com.pokerassistant.ui.theme.TextPrimary
+import com.pokerassistant.ui.theme.ErrorInk
+import com.pokerassistant.ui.theme.GlassBorder
+import com.pokerassistant.ui.theme.GlassFill
+import com.pokerassistant.ui.theme.Ink
+import com.pokerassistant.ui.theme.InkSoft
+import com.pokerassistant.ui.theme.OnInk
 
 private const val MAX_DIGITS = 12
 private const val DEFAULT_BIG_BLIND = 20L
@@ -118,11 +119,15 @@ private fun NumberField(@StringRes label: Int, value: String, tag: String, onCha
     )
 }
 
+/** Glass text fields: translucent white fill, `Ink` text and cursor, `Ink` border only while focused. */
 @Composable
 internal fun fieldColors() = OutlinedTextFieldDefaults.colors(
-    focusedTextColor = TextPrimary, unfocusedTextColor = TextPrimary, cursorColor = TextPrimary,
-    focusedBorderColor = TextPrimary, unfocusedBorderColor = SurfaceBorder,
-    focusedLabelColor = TextMuted, unfocusedLabelColor = TextMuted,
+    focusedTextColor = Ink, unfocusedTextColor = Ink, cursorColor = Ink,
+    focusedContainerColor = GlassFill, unfocusedContainerColor = GlassFill,
+    focusedBorderColor = Ink, unfocusedBorderColor = GlassBorder,
+    focusedLabelColor = InkSoft, unfocusedLabelColor = InkSoft,
+    errorTextColor = Ink, errorCursorColor = ErrorInk, errorBorderColor = ErrorInk, errorLabelColor = ErrorInk,
+    errorContainerColor = GlassFill,
 )
 
 /** The whole row is the switch: one accessibility node with the label and the checked state. */
@@ -133,12 +138,12 @@ private fun SwitchRow(@StringRes label: Int, checked: Boolean, onChange: (Boolea
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text(stringResource(label), color = TextPrimary, fontSize = 16.sp)
+        Text(stringResource(label), color = Ink, fontSize = 16.sp)
         Switch(
             checked, onCheckedChange = null,
             colors = SwitchDefaults.colors(
-                checkedThumbColor = Background, checkedTrackColor = TextPrimary,
-                uncheckedThumbColor = TextMuted, uncheckedTrackColor = Avatar, uncheckedBorderColor = SurfaceBorder,
+                checkedThumbColor = OnInk, checkedTrackColor = Ink, checkedBorderColor = Ink,
+                uncheckedThumbColor = InkSoft, uncheckedTrackColor = GlassFill, uncheckedBorderColor = InkSoft,
             ),
         )
     }

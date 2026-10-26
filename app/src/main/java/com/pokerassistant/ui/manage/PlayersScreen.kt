@@ -47,13 +47,14 @@ import com.pokerassistant.domain.Game
 import com.pokerassistant.domain.GameError
 import com.pokerassistant.domain.Player
 import com.pokerassistant.domain.PlayerStatus
+import com.pokerassistant.ui.components.GlassButton
 import com.pokerassistant.ui.components.formatStack
 import com.pokerassistant.ui.setup.RowButton
 import com.pokerassistant.ui.setup.digitsOnly
 import com.pokerassistant.ui.setup.fieldColors
 import com.pokerassistant.ui.theme.Avatar
 import com.pokerassistant.ui.theme.Background
-import com.pokerassistant.ui.theme.ErrorColor
+import com.pokerassistant.ui.theme.ErrorInk
 import com.pokerassistant.ui.theme.SurfaceColor
 import com.pokerassistant.ui.theme.TextMuted
 import com.pokerassistant.ui.theme.TextPrimary
@@ -197,17 +198,12 @@ internal fun ErrorLines(errors: List<Int>) {
         Text(
             stringResource(it),
             modifier = Modifier.padding(top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
-            color = ErrorColor, fontSize = 14.sp,
+            color = ErrorInk, fontSize = 14.sp,
         )
     }
 }
 
 @Composable
 internal fun BackButton(onBack: () -> Unit) {
-    Button(
-        onBack,
-        Modifier.fillMaxWidth().padding(vertical = 12.dp).heightIn(min = 54.dp),
-        shape = CircleShape,
-        colors = ButtonDefaults.buttonColors(containerColor = Avatar, contentColor = TextPrimary),
-    ) { Text(stringResource(R.string.manage_back), fontSize = 17.sp, fontWeight = FontWeight.SemiBold) }
+    GlassButton(stringResource(R.string.manage_back), onBack, Modifier.fillMaxWidth().padding(vertical = 12.dp))
 }
