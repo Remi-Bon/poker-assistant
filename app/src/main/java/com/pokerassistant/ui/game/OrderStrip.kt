@@ -1,0 +1,84 @@
+package com.pokerassistant.ui.game
+
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.pokerassistant.domain.Game
+import com.pokerassistant.domain.PlayerStatus
+import com.pokerassistant.ui.components.PlayerAvatar
+import com.pokerassistant.ui.components.formatStack
+import com.pokerassistant.ui.theme.BigBlindDot
+import com.pokerassistant.ui.theme.DealerDot
+import com.pokerassistant.ui.theme.Ink
+import com.pokerassistant.ui.theme.SmallBlindDot
+
+private val AvatarSize = 28.dp
+private val MinItemWidth = 56.dp
+
+/** Every player in seat order, linked by a line; scrolls sideways when the items do not fit. */
+@Composable
+internal fun OrderStrip(game: Game, modifier: Modifier = Modifier) {
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val itemWidth = maxOf(maxWidth / game.players.size, MinItemWidth)
+        Row(
+            Modifier.testTag("order-strip").horizontalScroll(rememberScrollState()).drawBehind {
+                val y = AvatarSize.toPx() / 2
+                val half = itemWidth.toPx() / 2
+                drawLine(Ink.copy(alpha = 0.15f), Offset(half, y), Offset(size.width - half, y), 2.dp.toPx())
+            },
+        ) {
+            val roles = game.roles
+            game.players.forEach { player ->
+                val dots = buildList {
+                    if (player.id == roles.dealerId) add(DealerDot)
+                    if (player.id == roles.smallBlindId) add(SmallBlindDot)
+                    if (player.id == roles.bigBlindId) add(BigBlindDot)
+                }
+                Column(
+                    Modifier.width(itemWidth).alpha(if (player.status == PlayerStatus.ACTIVE) 1f else 0.45f)
+                        .semantics(mergeDescendants = true) {},
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Box {
+                        PlayerAvatar(player, AvatarSize, Modifier.clearAndSetSemantics {})
+                        Row(
+                            Modifier.align(Alignment.BottomEnd).offset(4.dp, 2.dp),
+                            horizontalArrangement = Arrangement.spacedBy(1.dp),
+                        ) { dots.forEach { RoleDot(it) } }
+                    }
+                    Text(
+                        player.name, Modifier.padding(top = 4.dp, start = 2.dp, end = 2.dp),
+                        color = Ink, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
+                        textDecoration = if (player.status == PlayerStatus.ELIMINATED) TextDecoration.LineThrough else null,
+                    )
+                    if (game.settings.chipTrackingEnabled) {
+                        Text(formatStack(player.stack), color = Ink, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
+        }
+    }
+}

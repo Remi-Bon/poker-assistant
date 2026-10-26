@@ -23,9 +23,6 @@ val DealerColor = Color(0xFFF5F5F7)
 val SmallBlindColor = Color(0xFF5AC8FA)
 val BigBlindColor = Color(0xFFFF9F0A)
 val ErrorColor = Color(0xFFFF453A)
-val FeltLight = Color(0xFF1F8F6C)
-val FeltMid = Color(0xFF0F4A43)
-val FeltDark = Color(0xFF0A2F33)
 
 // Pastel look: dark ink text on translucent white glass over the level gradient.
 val Ink = Color(0xFF1F2F4D)

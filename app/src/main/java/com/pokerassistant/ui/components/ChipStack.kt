@@ -26,20 +26,22 @@ fun ChipStack(levelIndex: Int, modifier: Modifier = Modifier) {
         val rx = 28f * k
         val ry = 8f * k
         val th = 8f * k
+        val irx = rx - 6f * k
+        val iry = ry - 2f * k
+        val dashes = Stroke(k, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4f * k, 3f * k)))
         for (i in 0 until n) {
             val white = i % 2 == 1
             val body = if (white) Color.White else stops.chip
             val edge = if (white) WhiteChipEdge else stops.chipEdge
             val cx = (46f + ((i * 37) % 7 - 3) * 1.1f) * k
-            val cy = (114f - i * 8f) * k
+            // Base at 106 (the mockup's 114 minus ry) so the bottom edge ellipse ends at 122, inside the box.
+            val cy = (106f - i * 8f) * k
             drawOval(edge, Offset(cx - rx, cy + th - ry), Size(rx * 2, ry * 2))
             drawRect(edge, Offset(cx - rx, cy), Size(rx * 2, th))
             drawOval(body, Offset(cx - rx, cy - ry), Size(rx * 2, ry * 2))
-            val irx = rx - 6f * k
-            val iry = ry - 2f * k
             drawOval(
                 if (white) stops.chip else Color.White, Offset(cx - irx, cy - iry), Size(irx * 2, iry * 2), alpha = 0.9f,
-                style = Stroke(k, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4f * k, 3f * k))),
+                style = dashes,
             )
         }
     }
