@@ -14,13 +14,15 @@ android {
         applicationId = "com.pokerassistant"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 20261026
+        versionName = "2026.10.26"
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
+            // Same key as the betas so they update in place; use a dedicated keystore for a store release.
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
 
