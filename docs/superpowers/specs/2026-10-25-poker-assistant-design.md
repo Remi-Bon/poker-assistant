@@ -1,6 +1,6 @@
 # Poker Assistant — design
 
-Date : 2026-10-25. Statut : en attente d'approbation.
+Date : 2026-10-25. Statut : approuvé. L'apparence est remplacée par `2026-10-26-refonte-visuelle-design.md` (écran de jeu, dégradé, règles illustrées).
 
 ## Intention et pourquoi
 

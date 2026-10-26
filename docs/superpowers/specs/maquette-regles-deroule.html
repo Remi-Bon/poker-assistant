@@ -1,0 +1,166 @@
+<meta charset="utf-8">
+<title>Maquette deroule des regles</title>
+<body style="margin:20px;font-family:sans-serif">
+<style>
+.pm{width:300px;height:620px;border-radius:40px;border:7px solid #0b0b10;overflow:hidden;position:relative;color:#fff;font-family:-apple-system,"SF Pro Display","Segoe UI",Roboto,sans-serif;background:var(--bg);box-shadow:0 18px 40px rgba(0,0,0,.35);flex:none}
+.pm *{box-sizing:border-box}
+.phones{display:flex;flex-wrap:wrap;gap:18px;zoom:.74;margin:14px 0}
+.cap{font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.75;margin:0 0 8px;text-align:center}
+.glass{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);border-radius:22px;backdrop-filter:blur(14px)}
+.hd{position:absolute;left:20px;right:20px;top:22px;font-size:11px;letter-spacing:.16em;opacity:.8;font-weight:600}
+.lbl{font-size:10px;letter-spacing:.16em;opacity:.7;font-weight:600}
+.big{font-size:66px;line-height:1;font-weight:200;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.blinds{position:absolute;left:20px;top:50px}
+.tower{position:absolute;right:6px;top:34px;width:132px;height:176px}
+.next{position:absolute;left:16px;right:16px;top:236px;padding:11px 14px 12px}
+.next b{font-weight:600}
+.bar{height:5px;border-radius:3px;background:rgba(255,255,255,.22);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:#fff;border-radius:3px}
+.table{position:absolute;left:16px;right:16px;top:312px;height:178px;border-radius:90px/74px}
+.seat{position:absolute;width:44px;margin-left:-22px;margin-top:-22px;text-align:center}
+.av{width:38px;height:38px;margin:0 auto;border-radius:50%;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:300;position:relative}
+.nm{font-size:9.5px;margin-top:3px;opacity:.9}
+.bd{position:absolute;top:-6px;right:-9px;min-width:18px;height:18px;border-radius:9px;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.bd.d{background:#fff;color:#14213d}.bd.s{background:#7cc4ff;color:#06264a}.bd.b{background:#ffb454;color:#4a2300}
+.mid{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-size:11px;opacity:.75}
+.cta{position:absolute;left:16px;right:16px;bottom:62px;height:48px;border-radius:24px;background:#fff;color:#14213d;font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center}
+.act{position:absolute;left:12px;right:12px;bottom:18px;display:flex;justify-content:space-around;font-size:10.5px;opacity:.8}
+.leg{position:absolute;left:16px;right:16px;top:496px;font-size:9.5px;opacity:.75;display:flex;gap:12px;justify-content:center}
+.pc{width:40px;height:56px;border-radius:6px;background:#fff;color:#1c1c28;position:relative;flex:none;box-shadow:0 2px 6px rgba(0,0,0,.25);font-weight:600}
+.pc.r{color:#e5384f}.pc.dim{opacity:.34;filter:grayscale(.6);box-shadow:none}
+.pc .t{position:absolute;left:5px;top:3px;font-size:11px;line-height:1.05;text-align:center}
+.pc .c{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:23px;padding-top:7px}
+.pc.s{width:30px;height:42px;border-radius:5px}.pc.s .t{font-size:9px;left:4px;top:2px}.pc.s .c{font-size:17px;padding-top:5px}
+.pc.back{background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(255,255,255,.7));}
+.pc.back:after{content:"";position:absolute;inset:4px;border-radius:3px;border:1.5px solid var(--acc);opacity:.7}
+.slot{width:30px;height:42px;border-radius:5px;border:1.5px dashed rgba(255,255,255,.4);flex:none}
+.rt{position:absolute;left:20px;top:26px}
+.rt h1{font-size:34px;font-weight:200;margin:0;letter-spacing:-.01em}
+.seg{display:flex;gap:6px;margin-top:12px;font-size:11px}
+.seg span{padding:6px 11px;border-radius:15px;background:rgba(255,255,255,.12)}
+.seg span.on{background:#fff;color:#241456;font-weight:600}
+.list{position:absolute;left:14px;right:14px;top:128px;bottom:0;overflow:hidden;display:flex;flex-direction:column;gap:10px;-webkit-mask-image:linear-gradient(#000 82%,transparent)}
+.hand{padding:11px 12px 12px}
+.hand .top{display:flex;align-items:baseline;gap:8px;margin-bottom:9px}
+.hand .rk{font-size:11px;opacity:.6;width:14px}
+.hand .n{font-size:14px;font-weight:600}
+.hand .s{font-size:10.5px;opacity:.7;margin-left:auto}
+.row{display:flex;gap:8px}
+.step{position:absolute;left:14px;right:14px;display:flex;gap:10px}
+.dot{width:26px;height:26px;border-radius:50%;background:#fff;color:#241456;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:2px}
+.step .glass{flex:1;padding:10px 12px 12px}
+.step h4{margin:0 0 3px;font-size:14px;font-weight:600}
+.step p{margin:0 0 9px;font-size:10.5px;opacity:.8;line-height:1.35}
+.strip{height:34px;border-radius:17px;margin:10px 0 4px}
+.ticks{display:flex;justify-content:space-between;font-size:11px;opacity:.7}
+</style>
+
+<h2>Direction « météo » adaptée au poker</h2>
+<p class="subtitle">Même esprit que Samsung Météo (fond dégradé plein écran, cartes de verre, gros chiffres fins, illustrations), mais pensé pour la table : le dégradé suit la montée des blinds.</p>
+
+<div class="section">
+  <h3>1 · Écran de jeu : le dégradé chauffe quand les blinds montent</h3>
+  <p class="subtitle">Calme au début, tendu à la fin. La pile de jetons à droite remplace l'icône météo et grandit à chaque niveau.</p>
+  <div class="phones" id="game"></div>
+  <div class="strip" id="strip"></div>
+  <div class="ticks"><span>Niveau 1 · calme</span><span>passage continu, sans à-coup</span><span>Niveau 10+ · braise</span></div>
+</div>
+
+<div class="section" style="margin-top:34px">
+  <h3>2 · Règles : fini le mur de texte</h3>
+  <p class="subtitle">Chaque main a son illustration : les cartes qui comptent sont en blanc, les autres sont grisées. Le déroulé d'une main devient une frise.</p>
+  <div class="phones" id="rules"></div>
+</div>
+
+<script>
+(function(){
+  var SU={s:'♠',h:'♥',d:'♦',c:'♣'};
+  function card(r,s,dim,small){
+    var red=(s==='h'||s==='d');
+    return '<div class="pc'+(red?' r':'')+(dim?' dim':'')+(small?' s':'')+'"><div class="t">'+r+'<br>'+SU[s]+'</div><div class="c">'+SU[s]+'</div></div>';
+  }
+  function tower(n,body,edge){
+    var h='<svg class="tower" viewBox="0 0 132 176">';
+    var rx=40,ry=11,th=11,base=164;
+    for(var i=0;i<n;i++){
+      var cx=66+((i*37)%7-3)*1.6,cy=base-i*th;
+      var white=(i%2===1);
+      var b=white?'#ffffff':body,e=white?'#d8dbe6':edge;
+      h+='<ellipse cx="'+cx+'" cy="'+(cy+th)+'" rx="'+rx+'" ry="'+ry+'" fill="'+e+'"/>';
+      h+='<rect x="'+(cx-rx)+'" y="'+cy+'" width="'+(rx*2)+'" height="'+th+'" fill="'+e+'"/>';
+      h+='<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" fill="'+b+'"/>';
+      h+='<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+(rx-9)+'" ry="'+(ry-3)+'" fill="none" stroke="'+(white?body:'#fff')+'" stroke-width="1.4" stroke-dasharray="5 4" opacity=".85"/>';
+    }
+    h+='</svg>';return h;
+  }
+  var seatsDef=[['L','Léa','d'],['T','Tom','s'],['I','Inès','b'],['M','Marc',''],['S','Sara',''],['H','Hugo','']];
+  function seats(){
+    var out='';
+    for(var i=0;i<6;i++){
+      var a=(90+i*60)*Math.PI/180,x=50+Math.cos(a)*44,y=50+Math.sin(a)*43;
+      var d=seatsDef[i],bd=d[2]?'<div class="bd '+d[2]+'">'+({d:'D',s:'PB',b:'GB'})[d[2]]+'</div>':'';
+      out+='<div class="seat" style="left:'+x+'%;top:'+y+'%"><div class="av">'+d[0]+bd+'</div><div class="nm">'+d[1]+'</div></div>';
+    }
+    return out;
+  }
+  var levels=[
+    {n:1,sb:25,bb:50,m:7,left:2,nx:'50 / 100',bg:'linear-gradient(165deg,#34c3a5 0%,#1b8590 46%,#0b3550 100%)',body:'#18a58f',edge:'#0c6f69',acc:'#1b8590',cta:'#0b3550',name:'Aube'},
+    {n:3,sb:100,bb:200,m:12,left:3,nx:'150 / 300',bg:'linear-gradient(165deg,#4b9bf5 0%,#2b5fd0 48%,#112c6b 100%)',body:'#2f6fe0',edge:'#1c47a6',acc:'#2b5fd0',cta:'#112c6b',name:'Jour'},
+    {n:5,sb:300,bb:600,m:21,left:1,nx:'400 / 800',bg:'linear-gradient(165deg,#b266ee 0%,#6a3fc4 48%,#26135a 100%)',body:'#8a4fe0',edge:'#5329a8',acc:'#6a3fc4',cta:'#26135a',name:'Crépuscule'},
+    {n:7,sb:1000,bb:2000,m:34,left:2,nx:'1 500 / 3 000',bg:'linear-gradient(165deg,#ff8a4c 0%,#dc3b3e 46%,#4a0f2b 100%)',body:'#ef5a3c',edge:'#b32a2f',acc:'#dc3b3e',cta:'#4a0f2b',name:'Braise'}
+  ];
+  function fmt(v){return String(v).replace(/\B(?=(\d{3})+(?!\d))/g,' ');}
+  var g='';
+  levels.forEach(function(L){
+    var chips=Math.min(3+L.n*1.3,12)|0;
+    g+='<div><p class="cap">'+L.name+'</p><div class="pm" style="--bg:'+L.bg+'">'
+     +'<div class="hd">MAIN '+L.m+' · NIVEAU '+L.n+'</div>'
+     +'<div class="blinds"><div class="lbl">PETITE BLIND</div><div class="big">'+fmt(L.sb)+'</div><div class="lbl" style="margin-top:10px">GROSSE BLIND</div><div class="big">'+fmt(L.bb)+'</div></div>'
+     +tower(chips,L.body,L.edge)
+     +'<div class="glass next"><div style="font-size:12px">Niveau '+(L.n+1)+' dans <b>'+L.left+' main'+(L.left>1?'s':'')+'</b> · '+L.nx+'</div><div class="bar"><i style="width:'+(100-L.left*18)+'%"></i></div></div>'
+     +'<div class="glass table"><div class="mid">Léa distribue</div>'+seats()+'</div>'
+     +'<div class="leg"><span>● Dealer</span><span style="color:#cfe9ff">● Petite blind</span><span style="color:#ffd9a3">● Grosse blind</span></div>'
+     +'<div class="cta" style="color:'+L.cta+'">Main suivante</div>'
+     +'<div class="act"><span>Annuler</span><span>Règles</span><span>Joueurs</span><span>Réglages</span></div>'
+     +'</div></div>';
+  });
+  document.getElementById('game').innerHTML=g;
+  document.getElementById('strip').style.background='linear-gradient(90deg,#34c3a5,#2b5fd0 30%,#6a3fc4 60%,#dc3b3e 85%,#4a0f2b)';
+
+  var H=[
+    ['Quinte flush royale','10 à l\'As, même couleur',[['A','s'],['K','s'],['Q','s'],['J','s'],['10','s']],5],
+    ['Quinte flush','5 cartes qui se suivent, même couleur',[['9','h'],['8','h'],['7','h'],['6','h'],['5','h']],5],
+    ['Carré','4 cartes identiques',[['K','s'],['K','h'],['K','d'],['K','c'],['3','d']],4],
+    ['Full','Un brelan + une paire',[['Q','s'],['Q','h'],['Q','d'],['8','c'],['8','s']],5],
+    ['Couleur','5 cartes de la même couleur',[['A','d'],['J','d'],['8','d'],['6','d'],['3','d']],5]
+  ];
+  var r='<div><p class="cap">Classement des mains</p><div class="pm" style="--bg:linear-gradient(165deg,#5b8def 0%,#4a3fc4 50%,#1d1250 100%);--acc:#4a3fc4"><div class="rt"><h1>Règles</h1><div class="seg"><span class="on">Mains</span><span>Déroulé</span><span>Relances</span><span>Cas durs</span></div></div><div class="list">';
+  H.forEach(function(h,i){
+    r+='<div class="glass hand"><div class="top"><span class="rk">'+(i+1)+'</span><span class="n">'+h[0]+'</span><span class="s">'+h[1]+'</span></div><div class="row">';
+    h[2].forEach(function(c,k){r+=card(c[0],c[1],k>=h[3]);});
+    r+='</div></div>';
+  });
+  r+='</div></div></div>';
+
+  function steps(){
+    var S=[
+      ['Blinds et cartes','Petite et grosse blind misent. Chacun reçoit 2 cartes.',2,0],
+      ['Flop','3 cartes communes. Tour de mise.',0,3],
+      ['Turn','4e carte commune. Tour de mise.',0,4],
+      ['River','5e carte. Dernier tour de mise, puis abattage.',0,5]
+    ];
+    var o='',y=128;
+    var board=[['K','s'],['7','h'],['2','d'],['Q','c'],['9','s']];
+    S.forEach(function(s,i){
+      o+='<div class="step" style="top:'+y+'px"><div class="dot">'+(i+1)+'</div><div class="glass"><h4>'+s[0]+'</h4><p>'+s[1]+'</p><div class="row" style="gap:6px">';
+      if(s[2]){o+='<div class="pc s back"></div><div class="pc s back"></div>';}
+      else{for(var k=0;k<5;k++){o+=k<s[3]?card(board[k][0],board[k][1],false,true):'<div class="slot"></div>';}}
+      o+='</div></div></div>';
+      y+=124;
+    });
+    return o;
+  }
+  r+='<div><p class="cap">Déroulé d\'une main</p><div class="pm" style="--bg:linear-gradient(165deg,#34c3a5 0%,#1b8590 46%,#0b3550 100%);--acc:#1b8590"><div class="rt"><h1>Règles</h1><div class="seg"><span>Mains</span><span class="on">Déroulé</span><span>Relances</span><span>Cas durs</span></div></div>'+steps()+'</div></div>';
+  document.getElementById('rules').innerHTML=r;
+})();
+</script>

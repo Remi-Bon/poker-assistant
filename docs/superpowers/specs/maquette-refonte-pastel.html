@@ -1,0 +1,102 @@
+<meta charset="utf-8">
+<title>Maquette pastel</title>
+<body style="margin:20px;font-family:sans-serif">
+<style>
+.pm{--ink:#1f2f4d;width:300px;height:620px;border-radius:40px;border:7px solid #0b0b10;overflow:hidden;position:relative;color:var(--ink);font-family:-apple-system,"SF Pro Display","Segoe UI",Roboto,sans-serif;background:var(--bg);box-shadow:0 18px 40px rgba(0,0,0,.25);flex:none}
+.pm *{box-sizing:border-box}
+.phones{display:flex;flex-wrap:wrap;gap:18px;zoom:.74;margin:14px 0}
+.cap{font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.75;margin:0 0 8px;text-align:center}
+.glass{background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.7);border-radius:20px;backdrop-filter:blur(14px);box-shadow:0 6px 18px rgba(60,70,120,.08)}
+.hd{position:absolute;left:20px;right:20px;top:22px;font-size:11px;letter-spacing:.16em;opacity:.65;font-weight:600}
+.lbl{font-size:9.5px;letter-spacing:.16em;opacity:.6;font-weight:600}
+.big{font-size:44px;line-height:1;font-weight:200;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.blinds{position:absolute;left:20px;top:48px}
+.tower{position:absolute;right:10px;top:34px;width:92px;height:122px}
+.next{position:absolute;left:16px;right:16px;top:158px;padding:9px 14px 10px;font-size:11.5px}
+.bar{height:4px;border-radius:2px;background:rgba(31,47,77,.14);margin-top:7px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:2px;opacity:.75}
+.cta{position:absolute;left:16px;right:16px;bottom:62px;height:48px;border-radius:24px;background:var(--ink);color:#fff;font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 18px rgba(31,47,77,.25)}
+.act{position:absolute;left:12px;right:12px;bottom:18px;display:flex;justify-content:space-around;font-size:10.5px;opacity:.65}
+.area{position:absolute;left:16px;right:16px;top:216px;bottom:118px}
+.av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;color:rgba(31,47,77,.75);box-shadow:0 3px 8px rgba(60,70,120,.22),inset 0 2px 3px rgba(255,255,255,.6);border:2px solid #fff;flex:none}
+.role{display:flex;align-items:center;gap:12px;padding:10px 14px;margin-bottom:9px}
+.role .av{width:42px;height:42px}
+.role .k{font-size:9.5px;letter-spacing:.14em;font-weight:700;display:flex;align-items:center;gap:6px}
+.role .k i{width:8px;height:8px;border-radius:50%;display:inline-block;box-shadow:0 0 0 1.5px rgba(31,47,77,.15)}
+.role .v{font-size:19px;font-weight:400;margin-top:1px}
+.role .amt{margin-left:auto;font-size:26px;font-weight:200;font-variant-numeric:tabular-nums}
+.order{margin-top:8px;font-size:9.5px;letter-spacing:.14em;opacity:.6;font-weight:600}
+.orow{display:flex;align-items:center;justify-content:space-between;margin-top:8px;position:relative;padding:0 2px}
+.orow:before{content:"";position:absolute;left:14px;right:14px;top:14px;height:2px;background:rgba(31,47,77,.15)}
+.orow .av{width:28px;height:28px;font-size:12px;border-width:1.5px;position:relative}
+.orow .av.dim{opacity:.6}
+.pc{width:40px;height:56px;border-radius:6px;background:#fff;color:#1c1c28;position:relative;flex:none;box-shadow:0 2px 6px rgba(60,70,120,.22);font-weight:600}
+.pc.r{color:#e5586b}.pc.dim{opacity:.4;filter:grayscale(.5);box-shadow:none}
+.pc .t{position:absolute;left:5px;top:3px;font-size:11px;line-height:1.05;text-align:center}
+.pc .c{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:23px;padding-top:7px}
+.rt{position:absolute;left:20px;top:26px}
+.rt h1{font-size:34px;font-weight:200;margin:0;letter-spacing:-.01em}
+.seg{display:flex;gap:6px;margin-top:12px;font-size:11px}
+.seg span{padding:6px 11px;border-radius:15px;background:rgba(255,255,255,.4)}
+.seg span.on{background:var(--ink);color:#fff;font-weight:600}
+.list{position:absolute;left:14px;right:14px;top:128px;bottom:0;overflow:hidden;display:flex;flex-direction:column;gap:10px;-webkit-mask-image:linear-gradient(#000 82%,transparent)}
+.hand{padding:11px 12px 12px}
+.hand .top{display:flex;align-items:baseline;gap:8px;margin-bottom:9px}
+.hand .rk{font-size:11px;opacity:.55;width:14px}
+.hand .n{font-size:14px;font-weight:600}
+.hand .s{font-size:10.5px;opacity:.6;margin-left:auto}
+.row{display:flex;gap:8px}
+.strip{height:34px;border-radius:17px;margin:10px 0 4px}
+.ticks{display:flex;justify-content:space-between;font-size:11px;opacity:.7}
+</style>
+
+<h2>Version pastel</h2>
+<p class="subtitle">Fonds clairs et doux, texte bleu nuit au lieu de blanc (le blanc se lit mal sur du pastel). Plateau de la piste B, avec les rôles en grand.</p>
+<div class="phones" id="p"></div>
+<div class="strip" id="strip"></div>
+<div class="ticks"><span>Niveau 1 · menthe</span><span>ciel → lavande → pêche</span><span>Niveau 10+ · corail</span></div>
+
+<script>
+(function(){
+  var SU={s:'♠',h:'♥',d:'♦',c:'♣'};
+  function card(r,s,dim){var red=(s==='h'||s==='d');return '<div class="pc'+(red?' r':'')+(dim?' dim':'')+'"><div class="t">'+r+'<br>'+SU[s]+'</div><div class="c">'+SU[s]+'</div></div>';}
+  var P=[['L','Léa','#ffb3c1','d'],['T','Tom','#ffe08a','s'],['I','Inès','#a8ebc9','b'],['M','Marc','#b5c9ff','' ],['S','Sara','#e2bdff',''],['H','Hugo','#9fe8ee','']];
+  var RC={d:'#ffffff',s:'#8ec5ff',b:'#ffc58f'};
+  function av(p){return '<div class="av" style="background:'+p[2]+'">'+p[0]+'</div>';}
+  function tower(n,body,edge){
+    var h='<svg class="tower" viewBox="0 0 92 122">',rx=28,ry=8,th=8,base=114;
+    for(var i=0;i<n;i++){
+      var cx=46+((i*37)%7-3)*1.1,cy=base-i*th,w=i%2===1,b=w?'#fff':body,e=w?'#e3e6f2':edge;
+      h+='<ellipse cx="'+cx+'" cy="'+(cy+th)+'" rx="'+rx+'" ry="'+ry+'" fill="'+e+'"/><rect x="'+(cx-rx)+'" y="'+cy+'" width="'+(rx*2)+'" height="'+th+'" fill="'+e+'"/><ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" fill="'+b+'"/><ellipse cx="'+cx+'" cy="'+cy+'" rx="'+(rx-6)+'" ry="'+(ry-2)+'" fill="none" stroke="'+(w?body:'#fff')+'" stroke-width="1" stroke-dasharray="4 3" opacity=".9"/>';
+    }
+    return h+'</svg>';
+  }
+  var L=[
+   {n:1,sb:25,bb:50,m:7,left:2,nx:'50 / 100',bg:'linear-gradient(165deg,#d3f5e8 0%,#a6dcdc 52%,#92bfd8 100%)',body:'#6cc4b4',edge:'#4a9c94',name:'Aube · menthe',c:7},
+   {n:3,sb:100,bb:200,m:12,left:3,nx:'150 / 300',bg:'linear-gradient(165deg,#d6e8ff 0%,#aec9f6 52%,#97ace8 100%)',body:'#7aa2ee',edge:'#5679c4',name:'Jour · ciel',c:7},
+   {n:5,sb:300,bb:600,m:21,left:1,nx:'400 / 800',bg:'linear-gradient(165deg,#eadcfc 0%,#cab3f2 52%,#a99be0 100%)',body:'#a98af0',edge:'#7b62c4',name:'Crépuscule · lavande',c:9},
+   {n:7,sb:1000,bb:2000,m:34,left:2,nx:'1 500 / 3 000',bg:'linear-gradient(165deg,#ffe3cf 0%,#fbbcb0 52%,#e497b4 100%)',body:'#f28b78',edge:'#c4604f',name:'Braise · pêche',c:12}
+  ];
+  function fmt(v){return String(v).replace(/\B(?=(\d{3})+(?!\d))/g,' ');}
+  var out='';
+  L.forEach(function(l){
+    var rolesHtml='';
+    ['d','s','b'].forEach(function(r){
+      var p=P.filter(function(q){return q[3]===r;})[0],amt={d:'',s:fmt(l.sb),b:fmt(l.bb)}[r],nm={d:'DEALER',s:'PETITE BLIND',b:'GROSSE BLIND'}[r];
+      rolesHtml+='<div class="glass role">'+av(p)+'<div><div class="k"><i style="background:'+RC[r]+'"></i>'+nm+'</div><div class="v">'+p[1]+'</div></div><div class="amt">'+amt+'</div></div>';
+    });
+    var ord='';P.forEach(function(p){ord+=av(p).replace('class="av"','class="av'+(p[3]?'':' dim')+'"');});
+    out+='<div><p class="cap">'+l.name+'</p><div class="pm" style="--bg:'+l.bg+'"><div class="hd">MAIN '+l.m+' · NIVEAU '+l.n+'</div>'
+      +'<div class="blinds"><div class="big">'+fmt(l.sb)+' / '+fmt(l.bb)+'</div><div class="lbl" style="margin-top:6px">PETITE · GROSSE BLIND</div></div>'+tower(l.c,l.body,l.edge)
+      +'<div class="glass next">Niveau '+(l.n+1)+' dans <b>'+l.left+' main'+(l.left>1?'s':'')+'</b> · '+l.nx+'<div class="bar"><i style="width:'+(100-l.left*18)+'%"></i></div></div>'
+      +'<div class="area">'+rolesHtml+'<div class="order">ORDRE AUTOUR DE LA TABLE</div><div class="orow">'+ord+'</div></div>'
+      +'<div class="cta">Main suivante</div><div class="act"><span>Annuler</span><span>Règles</span><span>Joueurs</span><span>Réglages</span></div></div></div>';
+  });
+  var H=[['Quinte flush royale','10 à l\'As, même couleur',[['A','s'],['K','s'],['Q','s'],['J','s'],['10','s']],5],['Quinte flush','5 qui se suivent, même couleur',[['9','h'],['8','h'],['7','h'],['6','h'],['5','h']],5],['Carré','4 cartes identiques',[['K','s'],['K','h'],['K','d'],['K','c'],['3','d']],4],['Full','Un brelan + une paire',[['Q','s'],['Q','h'],['Q','d'],['8','c'],['8','s']],5]];
+  var r='<div><p class="cap">Règles · lavande</p><div class="pm" style="--bg:'+L[2].bg+'"><div class="rt"><h1>Règles</h1><div class="seg"><span class="on">Mains</span><span>Déroulé</span><span>Relances</span><span>Cas durs</span></div></div><div class="list">';
+  H.forEach(function(h,i){r+='<div class="glass hand"><div class="top"><span class="rk">'+(i+1)+'</span><span class="n">'+h[0]+'</span><span class="s">'+h[1]+'</span></div><div class="row">';h[2].forEach(function(c,k){r+=card(c[0],c[1],k>=h[3]);});r+='</div></div>';});
+  r+='</div></div></div>';
+  document.getElementById('p').innerHTML=out+r;
+  document.getElementById('strip').style.background='linear-gradient(90deg,#a6dcdc,#aec9f6 30%,#cab3f2 60%,#fbbcb0 85%,#e497b4)';
+})();
+</script>
