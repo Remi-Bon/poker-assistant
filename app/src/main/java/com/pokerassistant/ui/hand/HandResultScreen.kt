@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -25,7 +24,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -47,6 +45,7 @@ import com.pokerassistant.domain.splitEvenly
 import com.pokerassistant.ui.components.GlassCard
 import com.pokerassistant.ui.components.GlassShape
 import com.pokerassistant.ui.components.PlayerAvatar
+import com.pokerassistant.ui.components.fadingVerticalScroll
 import com.pokerassistant.ui.components.PrimaryButton
 import com.pokerassistant.ui.components.ScreenTitle
 import com.pokerassistant.ui.components.formatStack
@@ -127,7 +126,7 @@ fun HandResultScreen(
 
     // The gradient is drawn by the app root: no background here.
     Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 20.dp)) {
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.weight(1f).fadingVerticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             ScreenTitle(
                 stringResource(if (payersStep) R.string.hand_payers_title else R.string.hand_winners_title),
                 Modifier.padding(top = 26.dp, bottom = 8.dp),
@@ -193,9 +192,10 @@ private fun LinkButton(@StringRes label: Int, onClick: () -> Unit) {
 @Composable
 private fun PlayerRow(player: Player, selected: Boolean, enabled: Boolean, onToggle: () -> Unit) {
     GlassCard(
-        Modifier.fillMaxWidth().heightIn(min = 56.dp).alpha(if (enabled) 1f else 0.45f),
-        fill = if (selected) GlassFillStrong else GlassFill,
-        borderColor = if (selected) Ink else GlassBorder,
+        Modifier.fillMaxWidth().heightIn(min = 56.dp),
+        // Disabled rows (a winner cannot also pay) dim only the glass, so the name and stack keep full contrast.
+        fill = if (selected) GlassFillStrong else if (enabled) GlassFill else GlassFill.copy(alpha = 0.18f),
+        borderColor = if (selected) Ink else if (enabled) GlassBorder else GlassBorder.copy(alpha = GlassBorder.alpha * 0.5f),
     ) {
         // Clipped to the card shape so the ripple does not spill over the rounded corners (a clip on the card itself would cut its shadow).
         Row(

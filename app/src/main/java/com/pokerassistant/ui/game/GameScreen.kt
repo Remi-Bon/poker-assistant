@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.LocalTextStyle
@@ -48,6 +47,7 @@ import com.pokerassistant.domain.levelAt
 import com.pokerassistant.domain.levelIndexAt
 import com.pokerassistant.domain.nextLevelAt
 import com.pokerassistant.ui.components.ChipStack
+import com.pokerassistant.ui.components.fadingVerticalScroll
 import com.pokerassistant.ui.components.GlassCard
 import com.pokerassistant.ui.components.formatStack
 import com.pokerassistant.ui.theme.GlassFill
@@ -68,7 +68,7 @@ fun GameScreen(
 ) {
     Column(Modifier.fillMaxSize().safeDrawingPadding()) {
         Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
+            Modifier.weight(1f).fadingVerticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
         ) {
             BlindsHeader(game)
             NextLevelCard(game)

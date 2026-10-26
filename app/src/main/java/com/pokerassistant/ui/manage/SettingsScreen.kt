@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -21,6 +20,7 @@ import androidx.compose.ui.unit.sp
 import com.pokerassistant.R
 import com.pokerassistant.domain.GameError
 import com.pokerassistant.domain.Settings
+import com.pokerassistant.ui.components.fadingVerticalScroll
 import com.pokerassistant.ui.components.PrimaryButton
 import com.pokerassistant.ui.components.ScreenTitle
 import com.pokerassistant.ui.components.formatStack
@@ -46,7 +46,7 @@ fun SettingsScreen(settings: Settings, onChange: (Settings) -> List<GameError>, 
 
     // The gradient is drawn by the app root: no background here.
     Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 20.dp)) {
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.weight(1f).fadingVerticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             ScreenTitle(stringResource(R.string.game_action_settings), Modifier.padding(top = 26.dp))
             Text(
                 stringResource(R.string.settings_screen_starting_stack, formatStack(settings.startingStack)),

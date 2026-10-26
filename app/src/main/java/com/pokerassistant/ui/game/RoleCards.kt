@@ -102,8 +102,8 @@ private fun RoleCard(card: RoleCardModel, dots: List<Color>) {
     }
 }
 
-/** Role color dot; a faint ink ring keeps the white dealer dot visible on white. */
+/** Role color dot; an ink ring keeps every dot (the white dealer one above all) readable on the pastel gradient. */
 @Composable
 internal fun RoleDot(color: Color, modifier: Modifier = Modifier) {
-    Box(modifier.size(8.dp).background(color, CircleShape).border(1.dp, Ink.copy(alpha = 0.15f), CircleShape))
+    Box(modifier.size(8.dp).background(color, CircleShape).border(1.5.dp, Ink.copy(alpha = 0.4f), CircleShape))
 }

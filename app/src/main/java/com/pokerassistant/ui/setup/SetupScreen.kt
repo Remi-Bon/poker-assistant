@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -34,6 +33,7 @@ import androidx.compose.ui.unit.sp
 import com.pokerassistant.R
 import com.pokerassistant.domain.GameError
 import com.pokerassistant.domain.Settings
+import com.pokerassistant.ui.components.fadingVerticalScroll
 import com.pokerassistant.ui.components.GlassButton
 import com.pokerassistant.ui.components.GlassTextField
 import com.pokerassistant.ui.components.PrimaryButton
@@ -69,7 +69,7 @@ fun SetupScreen(onStart: (names: List<String>, settings: Settings) -> List<GameE
 
     // The gradient is drawn by the app root: no background here.
     Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 20.dp)) {
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.weight(1f).fadingVerticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             ScreenTitle(stringResource(R.string.setup_title), Modifier.padding(top = 26.dp))
             Text(
                 stringResource(R.string.setup_players_hint),

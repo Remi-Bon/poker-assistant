@@ -15,7 +15,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -43,6 +42,7 @@ import com.pokerassistant.domain.Game
 import com.pokerassistant.domain.GameError
 import com.pokerassistant.domain.Player
 import com.pokerassistant.domain.PlayerStatus
+import com.pokerassistant.ui.components.fadingVerticalScroll
 import com.pokerassistant.ui.components.GlassButton
 import com.pokerassistant.ui.components.GlassCard
 import com.pokerassistant.ui.components.PlayerAvatar
@@ -84,7 +84,7 @@ fun PlayersScreen(
 
     // The gradient is drawn by the app root: no background here.
     Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 20.dp)) {
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.weight(1f).fadingVerticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             ScreenTitle(stringResource(R.string.players_title), Modifier.padding(top = 26.dp))
             GlassCard(Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.players_banner), modifier = Modifier.padding(12.dp), color = InkSoft, fontSize = 14.sp)

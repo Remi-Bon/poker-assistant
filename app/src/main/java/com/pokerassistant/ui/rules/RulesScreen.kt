@@ -14,7 +14,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -31,6 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pokerassistant.R
+import com.pokerassistant.ui.components.fadingVerticalScroll
 import com.pokerassistant.ui.manage.BackButton
 import com.pokerassistant.ui.theme.GlassFill
 import com.pokerassistant.ui.theme.Ink
@@ -52,7 +52,7 @@ fun RulesScreen(onBack: () -> Unit) {
         ) {
             RulesTab.entries.forEach { TabPill(it, selected = it == tab) { tab = it } }
         }
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 4.dp)) {
+        Column(Modifier.weight(1f).fadingVerticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 4.dp)) {
             when (tab) {
                 RulesTab.MAINS -> HandsTab()
                 RulesTab.DEROULE -> FlowTab()
