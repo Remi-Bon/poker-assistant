@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -30,8 +32,10 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -102,11 +106,7 @@ private fun BlindsHeader(game: Game) {
                 stringResource(R.string.game_header, hand, levelIndex + 1),
                 color = InkSoft, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.16.em,
             )
-            Text(
-                blinds, Modifier.padding(top = 18.dp),
-                color = Ink, fontSize = bigBlindFontSize(blinds), fontWeight = FontWeight.ExtraLight,
-                letterSpacing = (-0.02).em, maxLines = 1, softWrap = false,
-            )
+            BigBlinds(blinds, Modifier.padding(top = 18.dp))
             Text(
                 stringResource(R.string.game_blinds_label), Modifier.padding(top = 6.dp),
                 color = InkSoft, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.16.em,
@@ -115,6 +115,24 @@ private fun BlindsHeader(game: Game) {
         ChipStack(levelIndex, Modifier.padding(start = 8.dp).width(towerWidth))
     }
 }
+
+/** One line at [bigBlindFontSize], stepped down 2 sp at a time while a large font scale or a narrow column would clip it. */
+@Composable
+private fun BigBlinds(text: String, modifier: Modifier) {
+    val measurer = rememberTextMeasurer()
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val base = LocalTextStyle.current.merge(
+            TextStyle(color = Ink, fontWeight = FontWeight.ExtraLight, letterSpacing = (-0.02).em),
+        )
+        var size = bigBlindFontSize(text).value
+        while (size > MinBigBlindSp && measurer.measure(text, base.copy(fontSize = size.sp), softWrap = false, maxLines = 1)
+                .size.width > constraints.maxWidth
+        ) size -= 2f
+        Text(text, style = base.copy(fontSize = size.sp), maxLines = 1, softWrap = false)
+    }
+}
+
+private const val MinBigBlindSp = 14f
 
 private fun blindValues(level: BlindLevel) = arrayOf(formatStack(level.smallBlind), formatStack(level.bigBlind))
 

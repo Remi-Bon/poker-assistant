@@ -32,6 +32,7 @@ import com.pokerassistant.domain.Settings
 import com.pokerassistant.ui.components.formatStack
 import com.pokerassistant.ui.theme.PokerTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -187,19 +188,51 @@ class GameScreenTest {
     @Test
     fun bigBlindFontSizeShrinksWithLength() {
         assertEquals(44.sp, bigBlindFontSize("50 / 100"))
-        assertEquals(36.sp, bigBlindFontSize("500 / 1 000"))
-        assertEquals(30.sp, bigBlindFontSize("1 000 / 2 000"))
-        assertEquals(26.sp, bigBlindFontSize("100 000 / 200 000"))
+        assertEquals(36.sp, bigBlindFontSize("500 / 1\u00A0000"))
+        assertEquals(30.sp, bigBlindFontSize("1\u00A0000 / 2\u00A0000"))
+        assertEquals(26.sp, bigBlindFontSize("100\u00A0000 / 200\u00A0000"))
+    }
+
+    /** softWrap is off, so one line is a given: what matters is that no digit is clipped at the column edge. */
+    private fun assertHugeBlindsFit(fontScale: Float) {
+        rule.setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = fontScale)) {
+                PokerTheme {
+                    GameScreen(
+                        sampleGame(settings = Settings(handsPerLevel = 4, levels = listOf(BlindLevel(100000, 200000))), handNumber = 1),
+                        canAdvance = true, onNextHand = {}, onOpenRules = {}, onOpenPlayers = {}, onOpenSettings = {}, onUndo = {},
+                    )
+                }
+            }
+        }
+        val layout = rule.onNodeWithText("100\u00A0000 / 200\u00A0000", useUnmergedTree = true).textLayout()
+        assertEquals(1, layout.lineCount)
+        // Not didOverflowWidth: with softWrap off the paragraph is laid out at the column's max width, so that flag is
+        // true even for text that fits. The real check: the text's natural one-line width fits the box it was given.
+        val natural = layout.multiParagraph.intrinsics.maxIntrinsicWidth
+        assertFalse("blinds clipped at font scale $fontScale: $natural > ${layout.size.width}", natural > layout.size.width + 0.5f)
     }
 
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
-    fun hugeBlindsStayOnOneLine() {
-        show(sampleGame(settings = Settings(handsPerLevel = 4, levels = listOf(BlindLevel(100000, 200000))), handNumber = 1))
-        val blinds = rule.onNodeWithText("100 000 / 200 000", useUnmergedTree = true)
-        blinds.assertExists()
-        assertEquals(1, blinds.textLayout().lineCount)
-    }
+    @Config(qualifiers = "w360dp-h780dp")
+    fun hugeBlindsFitTheirColumn() = assertHugeBlindsFit(1f)
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Config(qualifiers = "w360dp-h780dp")
+    fun hugeBlindsFitTheirColumnWithLargeFont() = assertHugeBlindsFit(1.3f)
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Config(qualifiers = "w360dp-h780dp")
+    fun hugeBlindsFitTheirColumnWithLargestFont() = assertHugeBlindsFit(2f)
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Config(qualifiers = "w320dp-h640dp")
+    fun hugeBlindsFitANarrowScreenWithLargeFont() = assertHugeBlindsFit(1.3f)
 
     @Test
     @Config(qualifiers = "w360dp-h640dp")
