@@ -11,10 +11,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -79,14 +77,7 @@ fun SetupScreen(onStart: (names: List<String>, settings: Settings) -> List<GameE
             names.forEachIndexed { i, name ->
                 val label = stringResource(R.string.setup_player_label, i + 1)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedTextField(
-                        name, { names[i] = it.take(MAX_NAME_LENGTH) },
-                        modifier = Modifier.weight(1f).testTag("name-$i"),
-                        label = { Text(label) },
-                        singleLine = true,
-                        shape = RoundedCornerShape(14.dp),
-                        colors = fieldColors(),
-                    )
+                    GlassTextField(name, { names[i] = it.take(MAX_NAME_LENGTH) }, label, Modifier.weight(1f).testTag("name-$i"))
                     RowButton(R.string.setup_move_up, R.string.setup_move_up_glyph, label, enabled = i > 0) { move(i, i - 1) }
                     RowButton(R.string.setup_move_down, R.string.setup_move_down_glyph, label, enabled = i < names.lastIndex) {
                         move(i, i + 1)

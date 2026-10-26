@@ -18,7 +18,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -51,7 +50,7 @@ import com.pokerassistant.ui.components.GlassButton
 import com.pokerassistant.ui.components.formatStack
 import com.pokerassistant.ui.setup.RowButton
 import com.pokerassistant.ui.setup.digitsOnly
-import com.pokerassistant.ui.setup.fieldColors
+import com.pokerassistant.ui.setup.GlassTextField
 import com.pokerassistant.ui.theme.Avatar
 import com.pokerassistant.ui.theme.Background
 import com.pokerassistant.ui.theme.ErrorInk
@@ -151,18 +150,13 @@ private fun AddPlayerForm(game: Game, onAdd: (name: String, afterPlayerId: Long,
 
     Column(Modifier.padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.players_add_title), color = TextPrimary, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-        OutlinedTextField(
-            name, { name = it.take(MAX_NAME_LENGTH) },
-            modifier = Modifier.fillMaxWidth().testTag("add-name"),
-            label = { Text(stringResource(R.string.players_add_name)) },
-            singleLine = true, shape = RoundedCornerShape(14.dp), colors = fieldColors(),
+        GlassTextField(
+            name, { name = it.take(MAX_NAME_LENGTH) }, stringResource(R.string.players_add_name),
+            Modifier.fillMaxWidth().testTag("add-name"),
         )
-        OutlinedTextField(
-            stack, { stack = digitsOnly(it) },
-            modifier = Modifier.fillMaxWidth().testTag("add-stack"),
-            label = { Text(stringResource(R.string.players_add_stack)) },
-            singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            shape = RoundedCornerShape(14.dp), colors = fieldColors(),
+        GlassTextField(
+            stack, { stack = digitsOnly(it) }, stringResource(R.string.players_add_stack),
+            Modifier.fillMaxWidth().testTag("add-stack"), KeyboardOptions(keyboardType = KeyboardType.Number),
         )
         Text(stringResource(R.string.players_add_after), color = TextMuted, fontSize = 14.sp)
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

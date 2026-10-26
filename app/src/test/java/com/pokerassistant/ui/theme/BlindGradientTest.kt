@@ -50,6 +50,16 @@ class BlindGradientTest {
     }
 
     @Test
+    fun errorInkReadsOnEveryGradientColor() {
+        for (i in 0..6) {
+            val g = blindGradient(i)
+            for (bg in listOf(g.top, g.mid, g.bottom)) {
+                assertTrue("ErrorInk on $bg at $i", contrast(ErrorInk, bg) >= 4.5)
+            }
+        }
+    }
+
+    @Test
     fun inkOnInkButtonReads() {
         assertTrue(contrast(OnInk, Ink) >= 4.5)
     }

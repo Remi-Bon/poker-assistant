@@ -39,6 +39,15 @@ class SetupScreenshotTest {
         rule.onRoot().captureRoboImage("build/outputs/roborazzi/setup_filled.png")
     }
 
+    /** At ten players "Ajouter un joueur" is disabled and must look it. */
+    @Test
+    @Config(sdk = [34], qualifiers = "w360dp-h1500dp-xxhdpi")
+    fun tenPlayers() {
+        show()
+        repeat(8) { rule.onNodeWithText("Ajouter un joueur").performScrollTo().performClick() }
+        rule.onRoot().captureRoboImage("build/outputs/roborazzi/setup_ten_players.png")
+    }
+
     @Test
     fun withError() {
         show()

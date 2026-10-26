@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -34,7 +35,7 @@ class ControlsTest {
             }
         }
         rule.onNodeWithText("Commencer").assertHeightIsAtLeast(54.dp).performClick()
-        rule.onNodeWithText("Inactif").performClick()
+        rule.onNodeWithText("Inactif").assertIsNotEnabled().performClick()
         assertEquals(1, clicks)
     }
 
@@ -44,6 +45,14 @@ class ControlsTest {
         rule.setContent { PokerTheme { GlassButton("Retour", { clicked = true }) } }
         rule.onNodeWithText("Retour").assertIsDisplayed().assertHeightIsAtLeast(48.dp).performClick()
         assertTrue(clicked)
+    }
+
+    @Test
+    fun disabledGlassButtonIsNotEnabledAndDoesNotClick() {
+        var clicked = false
+        rule.setContent { PokerTheme { GlassButton("Ajouter", { clicked = true }, enabled = false) } }
+        rule.onNodeWithText("Ajouter").assertIsNotEnabled().performClick()
+        assertTrue(!clicked)
     }
 
     @Test

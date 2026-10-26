@@ -30,15 +30,16 @@ fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
     ) { Text(text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold) }
 }
 
-/** Secondary action: translucent white pill with a hairline, `Ink` text. */
+/** Secondary action: translucent white pill with a hairline, `Ink` text; disabled it fades as a whole. */
 @Composable
 fun GlassButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     Button(
         onClick, modifier.heightIn(min = 48.dp), enabled = enabled, shape = CircleShape,
         colors = ButtonDefaults.buttonColors(
-            containerColor = GlassFill, contentColor = Ink, disabledContainerColor = GlassFill, disabledContentColor = InkSoft,
+            containerColor = GlassFill, contentColor = Ink,
+            disabledContainerColor = GlassFill.copy(alpha = GlassFill.alpha / 2), disabledContentColor = Ink.copy(alpha = 0.4f),
         ),
-        border = BorderStroke(1.dp, GlassBorder),
+        border = BorderStroke(1.dp, if (enabled) GlassBorder else GlassBorder.copy(alpha = GlassBorder.alpha / 2)),
     ) { Text(text, fontSize = 15.sp, fontWeight = FontWeight.Medium) }
 }
 

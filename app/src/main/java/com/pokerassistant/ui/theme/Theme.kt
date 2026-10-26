@@ -34,7 +34,8 @@ val GlassBorder = Color.White.copy(alpha = 0.70f)
 val DealerDot = Color(0xFFFFFFFF)
 val SmallBlindDot = Color(0xFF8EC5FF)
 val BigBlindDot = Color(0xFFFFC58F)
-val ErrorInk = Color(0xFFB3261E)
+// Dark enough for >= 4.5:1 on every gradient colour (worst case: the lavender bottom).
+val ErrorInk = Color(0xFF6E120E)
 
 private val Colors = lightColorScheme(
     primary = Ink,
