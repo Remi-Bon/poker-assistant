@@ -177,6 +177,13 @@
     <string name="hard_board_1">The board plays: if the 5 community cards are the best hand, the pot is split.</string>
     <string name="hard_suits_title">Suits</string>
     <string name="hard_suits_1">Suits have no rank: hearts, diamonds, clubs and spades are equal.</string>
+    <string name="hard_ace_straight_title">The Ace in a straight</string>
+    <string name="hard_ace_straight_1">The Ace is either the lowest card (A-2-3-4-5) or the highest (10-J-Q-K-A).</string>
+    <string name="hard_ace_straight_2">It can\'t sit in the middle: Q-K-A-2-3 is not a straight.</string>
+    <string name="hard_ace_straight_3">Between two straights, the highest top card wins. A-2-3-4-5 is the weakest (it counts as 5-high).</string>
+    <string name="hard_flush_tie_title">Two flushes</string>
+    <string name="hard_flush_tie_1">Two players have a flush: compare each one\'s highest card, then the 2nd, the 3rd, and so on. The first difference decides.</string>
+    <string name="hard_flush_tie_2">If all 5 cards have the same ranks, it is a tie: the suit (hearts, spades…) does not break it.</string>
     <string name="hard_side_pots_title">Side pots</string>
     <string name="hard_side_pots_1">Side pots: an all-in player only plays for the pots their bet gives access to.</string>
     <string name="hard_side_pots_2">The extra bets form a side pot, for those who paid them.</string>

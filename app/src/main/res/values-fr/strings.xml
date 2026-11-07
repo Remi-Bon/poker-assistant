@@ -173,6 +173,13 @@
     <string name="hard_board_1">Le board peut jouer : si les 5 cartes communes sont la meilleure main, le pot est partagé.</string>
     <string name="hard_suits_title">Les couleurs</string>
     <string name="hard_suits_1">Les couleurs n\'ont pas de rang : cœur, carreau, trèfle et pique se valent.</string>
+    <string name="hard_ace_straight_title">L\'As dans une quinte</string>
+    <string name="hard_ace_straight_1">L\'As est soit la carte la plus basse (A-2-3-4-5), soit la plus haute (10-V-D-R-A).</string>
+    <string name="hard_ace_straight_2">Il ne peut pas être au milieu : D-R-A-2-3 n\'est pas une quinte.</string>
+    <string name="hard_ace_straight_3">Entre deux quintes, la plus haute carte gagne. A-2-3-4-5 est la plus faible (elle vaut 5).</string>
+    <string name="hard_flush_tie_title">Deux couleurs</string>
+    <string name="hard_flush_tie_1">Deux joueurs ont une couleur : on compare la plus haute carte de chacune, puis la 2e, la 3e, etc. La première différence départage.</string>
+    <string name="hard_flush_tie_2">Si les 5 cartes ont les mêmes valeurs, égalité : la couleur (cœur, pique…) ne départage pas.</string>
     <string name="hard_side_pots_title">Pots annexes</string>
     <string name="hard_side_pots_1">Pots annexes : un joueur all-in ne joue que pour les pots auxquels sa mise lui donne accès.</string>
     <string name="hard_side_pots_2">Les mises en plus forment un pot annexe, pour ceux qui les ont payées.</string>
