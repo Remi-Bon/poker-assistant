@@ -14,8 +14,8 @@ android {
         applicationId = "com.pokerassistant"
         minSdk = 26
         targetSdk = 36
-        versionCode = 20261231
-        versionName = "2026.12.30.1"
+        versionCode = 20261232
+        versionName = "2026.12.30.2"
     }
 
     buildTypes {
