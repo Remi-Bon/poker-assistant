@@ -3,7 +3,6 @@ package com.pokerassistant.share
 import android.content.Context
 import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
-import com.pokerassistant.R
 import com.pokerassistant.domain.Game
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -34,7 +33,7 @@ class GameHost(private val context: Context, private val game: () -> Game?) {
         stop()
         val address = localAddress() ?: return false
         val code = SecureRandom().nextInt(10_000).toString().padStart(4, '0')
-        val page = context.resources.openRawResource(R.raw.viewer).use { it.readBytes() }
+        val page = viewerPage(context)
         val started = try {
             GameServer(address, code, page, ::receive) { sharedGameOf(game(), _reports.value.values) }
         } catch (_: IOException) {

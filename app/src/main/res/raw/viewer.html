@@ -7,9 +7,14 @@
 <link rel="icon" href="data:,">
 <style>
   :root { --ink: #1f2e4d; --soft: #2f3f60; --glass: rgba(255,255,255,.42); --line: rgba(255,255,255,.75); }
+  /* Registered so that a level change fades, as in the app. */
+  @property --top { syntax: '<color>'; inherits: false; initial-value: #d3f5e8; }
+  @property --mid { syntax: '<color>'; inherits: false; initial-value: #a6dcdc; }
+  @property --bottom { syntax: '<color>'; inherits: false; initial-value: #92bfd8; }
   * { box-sizing: border-box; }
   body { margin: 0; min-height: 100vh; color: var(--ink); font: 16px/1.4 system-ui, sans-serif;
-         background: linear-gradient(#d4f0f0, #a8d0e8 55%, #96b2e0) fixed; }
+         background: linear-gradient(var(--top, #d3f5e8), var(--mid, #a6dcdc), var(--bottom, #92bfd8)) fixed;
+         transition: --top 1.5s, --mid 1.5s, --bottom 1.5s; }
   main { max-width: 480px; margin: 0 auto; padding: 24px 16px; }
   [hidden] { display: none !important; }
   h1 { font-weight: 200; font-size: 34px; margin: 0 0 12px; }
@@ -26,6 +31,14 @@
   #report label { display: block; margin-top: 10px; } #report h2 { font-size: 18px; margin: 0; }
   button:disabled { opacity: .5; }
   button { width: 100%; margin-top: 12px; padding: 16px; font: 600 17px system-ui; color: #fff; background: var(--ink); border: 0; border-radius: 30px; }
+  button.link { background: none; color: var(--ink); border: 1px solid var(--ink); padding: 12px; }
+  #tabs { display: flex; flex-wrap: wrap; gap: 6px; } #tabs button { width: auto; margin: 0; padding: 12px; font-size: 14px; }
+  #tabs button[aria-selected=false] { background: var(--glass); color: var(--ink); }
+  .card h2 { font-size: 16px; margin: 0; } .card p { margin: 4px 0 0; color: var(--soft); font-size: 14px; }
+  .cards { display: flex; gap: 8px; margin-top: 9px; }
+  .pc { width: 40px; height: 56px; background: #fff; color: #1c1c28; border-radius: 6px; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; font-weight: 600; line-height: 1.2; }
+  .pc.red { color: #e5586b; } .pc.dim { opacity: .4; } .pc.back { border: 4px solid #fff; background: var(--ink); }
   summary { font-weight: 600; min-height: 32px; cursor: pointer; }
   .bet { display: flex; align-items: end; gap: 12px; margin-top: 10px; } .bet label { flex: 1; } .bet label + label { flex: none; padding-bottom: 12px; }
   .bet input[type=checkbox] { width: 22px; height: 22px; vertical-align: middle; accent-color: var(--ink); }
@@ -34,6 +47,7 @@
 </head>
 <body>
 <main>
+<div id="app">
   <form id="join">
     <h1 id="title"></h1>
     <label for="code" id="codeLabel"></label>
@@ -69,12 +83,27 @@
       <p class="error" id="reportError" role="alert"></p>
     </form>
   </section>
+  <button type="button" class="link" id="openRules"></button>
+</div>
+<section id="rules" hidden>
+  <h1 id="rulesTitle"></h1>
+  <div id="tabs" role="tablist"></div>
+  <div id="rulesList" role="tabpanel"></div>
+  <button type="button" id="closeRules"></button>
+</section>
 </main>
 <script>
 const fr = navigator.language.toLowerCase().startsWith('fr');
 document.documentElement.lang = fr ? 'fr' : 'en';
+const R = /*RULES*/null;
+const G = /*GRADIENTS*/[];
+/** level counts from 1; colors stop changing after the last one. */
+function paint(level) {
+  const colors = G[Math.min(level, G.length) - 1];
+  if (colors) ['--top', '--mid', '--bottom'].forEach((name, i) => document.body.style.setProperty(name, colors[i]));
+}
 const T = fr ? {
-  title: 'Rejoindre la partie', code: 'Code à 4 chiffres affiché sur le téléphone de l’hôte', go: 'Rejoindre',
+  back: 'Retour', title: 'Rejoindre la partie', code: 'Code à 4 chiffres affiché sur le téléphone de l’hôte', go: 'Rejoindre',
   wrong: 'Code incorrect.', many: 'Trop d’essais. Demande à l’hôte de relancer le partage.',
   lost: 'Connexion perdue, nouvel essai…', waiting: 'L’hôte prépare la partie…', winner: 'Vainqueur',
   header: v => `Main ${v.hand} · Niveau ${v.level}`, blinds: 'Petite · grosse blind',
@@ -97,7 +126,7 @@ const T = fr ? {
   noStats: n => `Pas de statistiques : ${n} ${n > 1 ? 'mains' : 'main'} sans résultat.`,
   dealer: 'Dealer', small: 'Petite blind', big: 'Grosse blind', ABSENT: 'absent', ELIMINATED: 'éliminé',
 } : {
-  title: 'Join the game', code: '4-digit code shown on the host’s phone', go: 'Join',
+  back: 'Back', title: 'Join the game', code: '4-digit code shown on the host’s phone', go: 'Join',
   wrong: 'Wrong code.', many: 'Too many tries. Ask the host to restart sharing.',
   lost: 'Connection lost, trying again…', waiting: 'The host is setting up the game…', winner: 'Winner',
   header: v => `Hand ${v.hand} · Level ${v.level}`, blinds: 'Small · big blind',
@@ -234,6 +263,7 @@ function show(v) {
   $('join').hidden = true;
   $('message').textContent = v ? '' : T.waiting;
   $('game').hidden = !v;
+  paint(v ? v.level : 1);
   if (!v) return;
   $('winner').hidden = !v.winner; $('table').hidden = !!v.winner;
   $('winnerName').textContent = v.winner || '';
@@ -263,7 +293,7 @@ function show(v) {
 }
 
 function askCode(message) {
-  code = null; sessionStorage.removeItem('code');
+  code = null; sessionStorage.removeItem('code'); paint(1);
   $('join').hidden = false; $('game').hidden = true; $('message').textContent = message; $('code').value = '';
 }
 
@@ -285,6 +315,41 @@ async function refresh() {
   timer = setTimeout(refresh, 2000);
 }
 
+function playingCard([rank, suit], dim) {
+  const e = line(rank ? `${rank}\n${suit}` : '', 'span');
+  e.className = 'pc' + (!rank ? ' back' : suit === '♥' || suit === '♦' ? ' red' : '') + (dim ? ' dim' : '');
+  e.style.whiteSpace = 'pre'; e.style.textAlign = 'center';
+  return e;
+}
+
+const rules = R[fr ? 'fr' : 'en'];
+
+function showTab(index) {
+  [...$('tabs').children].forEach((tab, i) => tab.setAttribute('aria-selected', i === index));
+  const key = ['hands', 'flow', 'raises', 'hard'][index];
+  $('rulesList').replaceChildren(...rules[key].map((rule, n) => {
+    const card = line('', 'div'), row = line('', 'div');
+    card.className = 'card'; row.className = 'cards';
+    card.append(line(key === 'hands' || key === 'flow' ? `${n + 1}. ${rule.title}` : rule.title, 'h2'), ...rule.lines.map(l => line(l)));
+    if (rule.cards) { row.append(...rule.cards.map((c, i) => playingCard(c, i >= rule.counted))); card.append(row); }
+    return card;
+  }));
+}
+
+function toggleRules(open) {
+  $('app').hidden = open; $('rules').hidden = !open;
+  scrollTo(0, 0);
+}
+
+$('openRules').textContent = $('rulesTitle').textContent = rules.title; $('closeRules').textContent = T.back;
+$('tabs').append(...rules.tabs.map((name, i) => {
+  const tab = line(name, 'button');
+  tab.type = 'button'; tab.setAttribute('role', 'tab'); tab.addEventListener('click', () => showTab(i));
+  return tab;
+}));
+showTab(0);
+$('openRules').addEventListener('click', () => toggleRules(true));
+$('closeRules').addEventListener('click', () => toggleRules(false));
 $('bets').addEventListener('input', countPots);
 $('kind').addEventListener('change', showKind);
 $('who').addEventListener('change', () => { sessionStorage.setItem('me', $('who').value); refresh(); });
