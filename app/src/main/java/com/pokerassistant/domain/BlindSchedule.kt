@@ -27,7 +27,35 @@ object BlindLevels {
 
 /** Zero-based level rank played at [handNumber]; may exceed [Settings.levels]' last index (see [levelAt]). */
 fun Settings.levelIndexAt(handNumber: Int): Int =
-    baseLevel + if (escalationEnabled) (handNumber - baseHand) / handsPerLevel else 0
+    baseLevel + when {
+        !escalationEnabled -> 0
+        timed -> timedLevels
+        else -> (handNumber - baseHand) / handsPerLevel
+    }
+
+/** True when the blinds rise with the clock instead of the hands. */
+val Settings.timed: Boolean get() = escalationEnabled && minutesPerLevel > 0
+
+/** Time left on the clock of the current level; null when levels are not timed. At 0 the blinds rise on the next hand. */
+fun Game.msUntilNextLevel(now: Long): Long? {
+    if (!settings.timed) return null
+    val elapsed = (if (pausedAt > 0) pausedAt else now) - levelStartedAt
+    return (settings.minutesPerLevel * 60_000L - elapsed.coerceAtLeast(0)).coerceAtLeast(0)
+}
+
+/** Stops the clock of the timed levels, or starts it again where it stopped. */
+fun Game.togglePause(now: Long): Game =
+    if (pausedAt > 0) copy(levelStartedAt = levelStartedAt + now - pausedAt, pausedAt = 0) else copy(pausedAt = now)
+
+/**
+ * Called when a new hand starts: resumes a paused clock, then moves up one level if its time is over. Never more than
+ * one level per hand, so a phone left alone for hours does not make the blinds explode.
+ */
+internal fun Game.advanceClock(now: Long): Game {
+    val running = if (pausedAt > 0) togglePause(now) else this
+    if (running.msUntilNextLevel(now) != 0L) return running
+    return running.copy(settings = settings.copy(timedLevels = settings.timedLevels + 1), levelStartedAt = now)
+}
 
 /**
  * Past the end of [Settings.levels] the blinds keep growing by the same 1.5x per level, so a game cannot stall on a
@@ -69,9 +97,9 @@ fun Settings.scaledToChips(playerCount: Int): Settings {
 fun Settings.nextLevelAt(handNumber: Int): BlindLevel? =
     if (escalationEnabled) blindsOfLevel(levelIndexAt(handNumber) + 1) else null
 
-/** Null when escalation is off. Requires [validate] to pass first. */
+/** Null when escalation is off or timed. Requires [validate] to pass first. */
 fun Settings.handsUntilNextLevel(handNumber: Int): Int? =
-    if (escalationEnabled) handsPerLevel - (handNumber - baseHand) % handsPerLevel else null
+    if (escalationEnabled && !timed) handsPerLevel - (handNumber - baseHand) % handsPerLevel else null
 
 /**
  * These settings, replacing [old] during hand [handNumber]: the level and its blinds stay the ones being played, only
@@ -80,12 +108,13 @@ fun Settings.handsUntilNextLevel(handNumber: Int): Int? =
 internal fun Settings.continuing(old: Settings, handNumber: Int): Settings {
     val sameStart = levels.first() == old.levels.first()
     if (sameStart && escalationEnabled == old.escalationEnabled && handsPerLevel == old.handsPerLevel &&
-        fixedIncrement == old.fixedIncrement
-    ) return copy(baseHand = old.baseHand, baseLevel = old.baseLevel, baseBigBlind = old.baseBigBlind)
-    val levelStart = if (old.escalationEnabled) handNumber - (handNumber - old.baseHand) % old.handsPerLevel else handNumber
+        fixedIncrement == old.fixedIncrement && timed == old.timed
+    ) return copy(baseHand = old.baseHand, baseLevel = old.baseLevel, baseBigBlind = old.baseBigBlind, timedLevels = old.timedLevels)
+    val levelStart = if (old.escalationEnabled && !old.timed) handNumber - (handNumber - old.baseHand) % old.handsPerLevel else handNumber
     val levelsStillApply = old.baseBigBlind == 0L && fixedIncrement == old.fixedIncrement
     return copy(
         baseHand = maxOf(levelStart, handNumber - handsPerLevel + 1), // a shorter level ends after this hand at the earliest
+        timedLevels = 0,
         baseLevel = if (sameStart || escalationEnabled) old.levelIndexAt(handNumber) else 0,
         baseBigBlind = if (!sameStart || levelsStillApply) 0 else old.levelAt(handNumber).bigBlind,
     )

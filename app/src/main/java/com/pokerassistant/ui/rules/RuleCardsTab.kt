@@ -23,8 +23,8 @@ fun RuleCardsTab(cards: List<RuleCard>, tag: String) {
         cards.forEach { card ->
             GlassCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(start = 12.dp, top = 11.dp, end = 12.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(stringResource(card.title), color = Ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                    card.lines.forEach { Text(stringResource(it), color = InkSoft, fontSize = 13.sp) }
+                    Text(stringResource(card.title), color = Ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    card.lines.forEach { Text(stringResource(it), color = InkSoft, fontSize = 14.sp) }
                 }
             }
         }

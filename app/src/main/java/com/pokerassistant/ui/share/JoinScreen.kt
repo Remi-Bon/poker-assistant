@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pokerassistant.R
 import com.pokerassistant.domain.Game
+import com.pokerassistant.domain.GameSummary
 import com.pokerassistant.domain.levelIndexAt
 import com.pokerassistant.domain.winner
 import com.pokerassistant.share.HandReport
@@ -92,10 +93,12 @@ fun JoinScreen(
             GlassTextField(
                 code, { code = digitsOnly(it).take(CODE_LENGTH) }, stringResource(R.string.join_code),
                 Modifier.fillMaxWidth().testTag("join-code"), KeyboardOptions(keyboardType = KeyboardType.Number),
+                isError = error == R.string.join_wrong_code,
             )
             GlassTextField(
                 address, { address = it }, stringResource(R.string.join_address),
                 Modifier.fillMaxWidth().testTag("join-address"), KeyboardOptions(keyboardType = KeyboardType.Uri),
+                isError = error == R.string.join_bad_address || error == R.string.join_unreachable,
             )
         }
         Column(Modifier.padding(horizontal = 20.dp)) {
@@ -111,13 +114,14 @@ fun JoinScreen(
 
 /**
  * The host's game. [game] is null while the host is setting one up; [lost] = the last refresh failed. The only thing a
- * guest can do is announce what they ([me]) won or paid; [myReport] is what the host received.
+ * guest can change is to announce what they ([me]) won or paid; [myReport] is what the host received.
  */
 @Composable
 fun GuestScreen(
     game: Game?, lost: Boolean, onOpenRules: () -> Unit, onLeave: () -> Unit,
     me: Long? = null, myReport: HandReport? = null, onPickMe: (Long) -> Unit = {},
     send: suspend (HandReport) -> SendResult = { SendResult.UNREACHABLE },
+    onOpenPots: (() -> Unit)? = null, summary: GameSummary? = null,
 ) {
     val winner = game?.winner
     val canReport = game != null && winner == null && game.settings.chipTrackingEnabled
@@ -133,10 +137,10 @@ fun GuestScreen(
                 game == null -> Column(Modifier.padding(horizontal = 20.dp)) {
                     ScreenTitle(stringResource(R.string.join_waiting), Modifier.padding(top = 26.dp))
                 }
-                winner != null -> GameOverScreen(winner, onUndo = null, onNewGame = null, levelIndex = game.settings.levelIndexAt(game.handNumber))
+                winner != null -> GameOverScreen(winner, onUndo = null, onNewGame = null, levelIndex = game.settings.levelIndexAt(game.handNumber), summary = summary)
                 else -> GameScreen(
                     game, canAdvance = false, onNextHand = null, onOpenRules = onOpenRules,
-                    onOpenPlayers = null, onOpenSettings = null, onUndo = null,
+                    onOpenPlayers = null, onOpenSettings = null, onUndo = null, onOpenPots = onOpenPots,
                 )
             }
         }

@@ -37,7 +37,7 @@
     <string name="hand_next">Next</string>
     <string name="hand_back">Back</string>
     <string name="hand_validate">Confirm</string>
-    <string name="hand_skip">Skip</string>
+    <string name="hand_skip">No result</string>
     <string name="hand_cancel">Cancel</string>
     <string name="hand_error_no_winner">Pick at least one winner.</string>
     <string name="hand_error_gain_missing">Enter each winner\'s winnings.</string>
@@ -83,7 +83,7 @@
     <string name="setup_blank_edit">Enter names</string>
 
     <string name="chips_title">My chip case</string>
-    <string name="chips_hint">Number of chips of each value in the case. Leave empty what you do not have.</string>
+    <string name="chips_hint">Number of chips of each value in the case. Enter 0 or leave empty what you do not have. An added value left empty is forgotten.</string>
     <string name="chips_of_value">Chips of %1$s</string>
     <string name="chips_per_player">For each of the %1$d players</string>
     <string name="chips_line">%1$d × %2$s</string>
@@ -278,4 +278,64 @@
     <string name="card_suit_diamonds">diamonds</string>
     <string name="card_suit_clubs">clubs</string>
     <string name="card_face_down">Face-down card</string>
+
+    <string name="error_rebuy_not_allowed">This player cannot rebuy now.</string>
+    <string name="error_minutes_per_level_not_positive">The minutes per level must be greater than 0.</string>
+    <string name="error_rebuys_not_positive">The number of rebuys must be greater than 0.</string>
+    <string name="settings_level_unit">Level length</string>
+    <string name="settings_unit_hands">In hands</string>
+    <string name="settings_unit_minutes">In minutes</string>
+    <string name="settings_minutes_per_level">Minutes per level</string>
+    <string name="settings_rebuys">Rebuys</string>
+    <string name="settings_rebuys_hint">An eliminated player may come back with half a starting stack, after sitting out one round of the table.</string>
+    <string name="settings_rebuys_case_hint">If you use the chip case, calculate the buy-in again after changing the rebuys.</string>
+    <string name="settings_rebuys_per_player">Rebuys per player</string>
+    <string name="settings_last_rebuy_level">Last level with rebuys</string>
+    <string name="chips_not_enough_rebuys">Not enough chips for %1$d players with rebuys.</string>
+    <string name="chips_rebuys">Kept aside for each rebuy (%1$d at most)</string>
+    <string name="players_no_rebuy">eliminated, no rebuy left</string>
+    <plurals name="players_rebuy_wait">
+        <item quantity="one">eliminated, rebuy in %d hand</item>
+        <item quantity="other">eliminated, rebuy in %d hands</item>
+    </plurals>
+    <string name="game_paused">Paused · %1$s left</string>
+    <string name="game_level_due">Blinds go up to %1$s on the next hand</string>
+    <string name="game_pause">Pause</string>
+    <string name="game_resume">Resume</string>
+    <string name="pots_title">Side pots</string>
+    <string name="pots_hint">Everything each player put in during this hand, blind included. Tick those who folded.</string>
+    <string name="pots_folded">Folded</string>
+    <string name="pots_empty">Enter the bets to see the pots.</string>
+    <string name="pots_main">Main pot</string>
+    <string name="pots_side">Side pot %1$d</string>
+    <string name="pots_line">%1$s: %2$s</string>
+    <string name="pots_between">To win: %1$s</string>
+    <string name="pots_refund">%1$s takes back %2$s (nobody called it)</string>
+    <plurals name="summary_title">
+        <item quantity="one">%d hand played</item>
+        <item quantity="other">%d hands played</item>
+    </plurals>
+    <string name="summary_rank">%1$d. %2$s</string>
+    <plurals name="summary_hands_won">
+        <item quantity="one">%d hand won</item>
+        <item quantity="other">%d hands won</item>
+    </plurals>
+    <plurals name="summary_rebuys">
+        <item quantity="one">%d rebuy</item>
+        <item quantity="other">%d rebuys</item>
+    </plurals>
+    <string name="summary_biggest_win">Biggest win: %1$s, %2$s (hand %3$d)</string>
+    <string name="summary_biggest_loss">Biggest loss: %1$s, %2$s (hand %3$d)</string>
+    <plurals name="summary_missing">
+        <item quantity="one">No statistics: %d hand has no result.</item>
+        <item quantity="other">No statistics: %d hands have no result.</item>
+    </plurals>
+    <string name="chips_new_value">Other chip value</string>
+    <string name="hand_skip_title">End the hand without a result?</string>
+    <string name="hand_skip_note">The stacks stay as they are, and there will be no statistics at the end of the game.</string>
+    <string name="hand_skip_confirm">End the hand</string>
+    <string name="hand_skip_dismiss">Enter the result</string>
+    <string name="error_last_rebuy_level_not_positive">The last rebuy level must be greater than 0.</string>
+    <string name="game_action_pots">Pots</string>
+    <string name="pots_folded_description">%1$s folded</string>
 </resources>

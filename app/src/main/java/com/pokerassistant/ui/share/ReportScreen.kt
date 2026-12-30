@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -100,6 +101,7 @@ fun ReportScreen(game: Game, me: Long?, onPickMe: (Long) -> Unit, send: suspend 
                 GlassTextField(
                     amount, { amount = digitsOnly(it) }, stringResource(R.string.report_amount),
                     Modifier.fillMaxWidth().testTag("report-amount"), KeyboardOptions(keyboardType = KeyboardType.Number),
+                    isError = error == R.string.report_refused,
                 )
                 Text(
                     stringResource(if (kind == Kind.WON) R.string.hand_gain_hint else R.string.report_paid_hint),
@@ -129,7 +131,7 @@ private fun <T> Pills(choices: List<Pair<T, String>>, selected: T?, onSelect: (T
                 label,
                 Modifier.heightIn(min = 48.dp).clip(CircleShape).background(if (on) Ink else GlassFill)
                     .selectable(on, role = Role.RadioButton, onClick = { onSelect(value) })
-                    .padding(horizontal = 16.dp, vertical = 13.dp),
+                    .padding(horizontal = 16.dp).wrapContentHeight(),
                 color = if (on) OnInk else Ink, fontSize = 16.sp,
             )
         }

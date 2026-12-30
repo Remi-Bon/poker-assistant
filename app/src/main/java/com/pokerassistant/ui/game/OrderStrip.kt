@@ -18,17 +18,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.pokerassistant.R
 import com.pokerassistant.domain.Game
 import com.pokerassistant.domain.PlayerStatus
 import com.pokerassistant.ui.components.PlayerAvatar
-import com.pokerassistant.ui.components.dim
 import com.pokerassistant.ui.components.formatStack
 import com.pokerassistant.ui.theme.BigBlindDot
 import com.pokerassistant.ui.theme.DealerDot
@@ -54,8 +57,13 @@ internal fun OrderStrip(game: Game, modifier: Modifier = Modifier) {
                     if (player.id == roles.bigBlindId) add(BigBlindDot)
                 }
                 val active = player.status == PlayerStatus.ACTIVE
-                val dim = if (active) Modifier else Modifier.dim(0.45f) // text only: the avatar dims opaquely
-                // The connector is drawn per item, behind the dimming layer, so that items of different widths stay linked.
+                // Only the avatar is dimmed: the text must stay readable from across the table.
+                val status = when (player.status) {
+                    PlayerStatus.ACTIVE -> null
+                    PlayerStatus.ABSENT -> stringResource(R.string.players_status_absent)
+                    PlayerStatus.ELIMINATED -> stringResource(R.string.players_status_eliminated)
+                }
+                // The connector is drawn per item, behind the avatars, so that items of different widths stay linked.
                 Box(
                     Modifier.drawBehind {
                         val y = AvatarSize.toPx() / 2
@@ -67,7 +75,7 @@ internal fun OrderStrip(game: Game, modifier: Modifier = Modifier) {
                 ) {
                     Column(
                         // An item may grow past [itemWidth] so that a long stack is never cut; names still ellipsize.
-                        Modifier.widthIn(min = itemWidth).semantics(mergeDescendants = true) {},
+                        Modifier.widthIn(min = itemWidth).semantics(mergeDescendants = true) { if (status != null) stateDescription = status },
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Box {
@@ -78,12 +86,13 @@ internal fun OrderStrip(game: Game, modifier: Modifier = Modifier) {
                             ) { dots.forEach { RoleDot(it) } }
                         }
                         Text(
-                            player.name, Modifier.widthIn(max = itemWidth).then(dim).padding(top = 4.dp, start = 2.dp, end = 2.dp),
-                            color = Ink, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
+                            player.name, Modifier.widthIn(max = itemWidth).padding(top = 4.dp, start = 2.dp, end = 2.dp),
+                            color = Ink, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
                             textDecoration = if (player.status == PlayerStatus.ELIMINATED) TextDecoration.LineThrough else null,
+                            fontStyle = if (player.status == PlayerStatus.ABSENT) FontStyle.Italic else null,
                         )
                         if (game.settings.chipTrackingEnabled) {
-                            Text(formatStack(player.stack), dim, color = Ink, fontSize = 10.sp, maxLines = 1, softWrap = false)
+                            Text(formatStack(player.stack), Modifier.padding(horizontal = 3.dp), color = Ink, fontSize = 13.sp, maxLines = 1, softWrap = false)
                         }
                     }
                 }

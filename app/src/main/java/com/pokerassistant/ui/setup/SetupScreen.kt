@@ -3,10 +3,13 @@ package com.pokerassistant.ui.setup
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -32,6 +35,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pokerassistant.R
@@ -40,6 +44,7 @@ import com.pokerassistant.domain.Settings
 import com.pokerassistant.ui.components.fadingVerticalScroll
 import com.pokerassistant.ui.components.GlassButton
 import com.pokerassistant.ui.components.GlassTextField
+import com.pokerassistant.ui.components.LabelOverhang
 import com.pokerassistant.ui.components.PrimaryButton
 import com.pokerassistant.ui.components.ScreenTitle
 import com.pokerassistant.ui.theme.ErrorInk
@@ -58,6 +63,7 @@ private const val MAX_NAME_LENGTH = 16
  * form's own numeric checks, [onStart] receives the trimmed names and returns the domain errors (empty when the
  * game was created), which are shown under the form. The caller owns [names] and [form] to keep them between visits.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SetupScreen(
     onOpenRules: () -> Unit,
@@ -68,6 +74,7 @@ fun SetupScreen(
     onStart: (names: List<String>, settings: Settings) -> List<GameError>,
 ) {
     var errors by remember { mutableStateOf(emptyList<Int>()) }
+    var refusals by remember { mutableStateOf(0) }
 
     var showPrivacy by remember { mutableStateOf(false) }
     var confirmBlanks by remember { mutableStateOf(false) }
@@ -81,8 +88,11 @@ fun SetupScreen(
     }
 
     fun start() {
-        errors = form.errors(showStartingStack = true)
-        if (errors.isNotEmpty()) return
+        errors = emptyList()
+        if (form.errors(showStartingStack = true).isNotEmpty()) {
+            refusals++ // shown on the fields
+            return
+        }
         if (names.any { it.isBlank() }) confirmBlanks = true else submit()
     }
 
@@ -105,12 +115,14 @@ fun SetupScreen(
                 val label = stringResource(R.string.setup_player_label, i + 1)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     GlassTextField(name, { names[i] = it.take(MAX_NAME_LENGTH) }, label, Modifier.weight(1f).testTag("name-$i"))
-                    RowButton(R.string.setup_move_up, R.string.setup_move_up_glyph, label, enabled = i > 0) { move(i, i - 1) }
-                    RowButton(R.string.setup_move_down, R.string.setup_move_down_glyph, label, enabled = i < names.lastIndex) {
-                        move(i, i + 1)
-                    }
-                    RowButton(R.string.setup_remove_player, R.string.setup_remove_glyph, label, enabled = names.size > MIN_PLAYERS) {
-                        names.removeAt(i)
+                    Row(Modifier.padding(top = LabelOverhang)) {
+                        RowButton(R.string.setup_move_up, R.string.setup_move_up_glyph, label, enabled = i > 0) { move(i, i - 1) }
+                        RowButton(R.string.setup_move_down, R.string.setup_move_down_glyph, label, enabled = i < names.lastIndex) {
+                            move(i, i + 1)
+                        }
+                        RowButton(R.string.setup_remove_player, R.string.setup_remove_glyph, label, enabled = names.size > MIN_PLAYERS) {
+                            names.removeAt(i)
+                        }
                     }
                 }
             }
@@ -119,7 +131,7 @@ fun SetupScreen(
                 Modifier.fillMaxWidth(), enabled = names.size < MAX_PLAYERS,
             )
             GlassButton(stringResource(R.string.setup_chips), onOpenChips, Modifier.fillMaxWidth().padding(top = 16.dp))
-            SettingsFields(form, showStartingStack = true, Modifier.padding(top = 8.dp))
+            SettingsFields(form, showStartingStack = true, Modifier.padding(top = 8.dp), refusals)
             TextButton({ showPrivacy = true }, colors = InkButton) { Text(stringResource(R.string.privacy_title)) }
         }
         Column(Modifier.padding(horizontal = 20.dp)) {
@@ -131,8 +143,11 @@ fun SetupScreen(
                 )
             }
             PrimaryButton(stringResource(R.string.setup_start), ::start, Modifier.fillMaxWidth().padding(top = 12.dp))
-            GlassButton(stringResource(R.string.join_title), onJoin, Modifier.fillMaxWidth().padding(top = 8.dp))
-            GlassButton(stringResource(R.string.setup_rules_only), onOpenRules, Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 12.dp))
+            // Wraps on a second line when a large font leaves no room.
+            FlowRow(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                LinkButton(R.string.join_title, onJoin)
+                LinkButton(R.string.setup_rules_only, onOpenRules)
+            }
         }
     }
 
@@ -169,6 +184,13 @@ fun SetupScreen(
             titleContentColor = Ink,
             textContentColor = InkSoft,
         )
+    }
+}
+
+@Composable
+private fun LinkButton(@StringRes label: Int, onClick: () -> Unit) {
+    TextButton(onClick, Modifier.heightIn(min = 48.dp), contentPadding = PaddingValues(horizontal = 8.dp), colors = InkButton) {
+        Text(stringResource(label), fontSize = 14.sp, fontWeight = FontWeight.Medium)
     }
 }
 

@@ -78,7 +78,7 @@ private fun TabPill(tab: RulesTab, selected: Boolean, onSelect: () -> Unit) {
         Text(
             stringResource(tab.label),
             Modifier.background(if (selected) Ink else GlassFill, RoundedCornerShape(15.dp)).padding(horizontal = 11.dp, vertical = 6.dp),
-            color = if (selected) OnInk else Ink, fontSize = 11.sp,
+            color = if (selected) OnInk else Ink, fontSize = 14.sp,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
         )
     }

@@ -36,7 +36,7 @@
     <string name="hand_next">Suivant</string>
     <string name="hand_back">Retour</string>
     <string name="hand_validate">Valider</string>
-    <string name="hand_skip">Passer</string>
+    <string name="hand_skip">Sans résultat</string>
     <string name="hand_cancel">Annuler</string>
     <string name="hand_error_no_winner">Choisis au moins un gagnant.</string>
     <string name="hand_error_gain_missing">Saisis le gain de chaque gagnant.</string>
@@ -79,7 +79,7 @@
     <string name="setup_blank_edit">Saisir les noms</string>
 
     <string name="chips_title">Ma mallette</string>
-    <string name="chips_hint">Nombre de jetons de chaque valeur dans la mallette. Laisse vide ce que tu n\'as pas.</string>
+    <string name="chips_hint">Nombre de jetons de chaque valeur dans la mallette. Mets 0 ou laisse vide ce que tu n\'as pas. Une valeur ajoutée laissée vide est oubliée.</string>
     <string name="chips_of_value">Jetons de %1$s</string>
     <string name="chips_per_player">Pour chacun des %1$d joueurs</string>
     <string name="chips_line">%1$d × %2$s</string>
@@ -274,4 +274,64 @@
     <string name="card_suit_diamonds">carreau</string>
     <string name="card_suit_clubs">trèfle</string>
     <string name="card_face_down">Carte face cachée</string>
+
+    <string name="error_rebuy_not_allowed">Ce joueur ne peut pas recaver maintenant.</string>
+    <string name="error_minutes_per_level_not_positive">Le nombre de minutes par niveau doit être supérieur à 0.</string>
+    <string name="error_rebuys_not_positive">Le nombre de recaves doit être supérieur à 0.</string>
+    <string name="settings_level_unit">Durée d\'un niveau</string>
+    <string name="settings_unit_hands">En mains</string>
+    <string name="settings_unit_minutes">En minutes</string>
+    <string name="settings_minutes_per_level">Minutes par niveau</string>
+    <string name="settings_rebuys">Recaves</string>
+    <string name="settings_rebuys_hint">Un joueur éliminé peut revenir avec un demi-tapis de départ, après avoir laissé passer un tour de table.</string>
+    <string name="settings_rebuys_case_hint">Si tu utilises la mallette, recalcule la cave après avoir changé les recaves.</string>
+    <string name="settings_rebuys_per_player">Recaves par joueur</string>
+    <string name="settings_last_rebuy_level">Dernier niveau avec recave</string>
+    <string name="chips_not_enough_rebuys">Pas assez de jetons pour %1$d joueurs avec les recaves.</string>
+    <string name="chips_rebuys">À garder pour chaque recave (%1$d au maximum)</string>
+    <string name="players_no_rebuy">éliminé, plus de recave</string>
+    <plurals name="players_rebuy_wait">
+        <item quantity="one">éliminé, recave dans %d main</item>
+        <item quantity="other">éliminé, recave dans %d mains</item>
+    </plurals>
+    <string name="game_paused">En pause · reste %1$s</string>
+    <string name="game_level_due">Blinds à %1$s dès la main suivante</string>
+    <string name="game_pause">Pause</string>
+    <string name="game_resume">Reprendre</string>
+    <string name="pots_title">Pots annexes</string>
+    <string name="pots_hint">Tout ce que chaque joueur a misé pendant cette main, blind comprise. Coche ceux qui se sont couchés.</string>
+    <string name="pots_folded">Couché</string>
+    <string name="pots_empty">Saisis les mises pour voir les pots.</string>
+    <string name="pots_main">Pot principal</string>
+    <string name="pots_side">Pot annexe %1$d</string>
+    <string name="pots_line">%1$s : %2$s</string>
+    <string name="pots_between">À gagner par : %1$s</string>
+    <string name="pots_refund">%1$s reprend %2$s (mise non suivie)</string>
+    <plurals name="summary_title">
+        <item quantity="one">%d main jouée</item>
+        <item quantity="other">%d mains jouées</item>
+    </plurals>
+    <string name="summary_rank">%1$d. %2$s</string>
+    <plurals name="summary_hands_won">
+        <item quantity="one">%d main gagnée</item>
+        <item quantity="other">%d mains gagnées</item>
+    </plurals>
+    <plurals name="summary_rebuys">
+        <item quantity="one">%d recave</item>
+        <item quantity="other">%d recaves</item>
+    </plurals>
+    <string name="summary_biggest_win">Plus gros gain : %1$s, %2$s (main %3$d)</string>
+    <string name="summary_biggest_loss">Plus grosse perte : %1$s, %2$s (main %3$d)</string>
+    <plurals name="summary_missing">
+        <item quantity="one">Pas de statistiques : %d main sans résultat.</item>
+        <item quantity="other">Pas de statistiques : %d mains sans résultat.</item>
+    </plurals>
+    <string name="chips_new_value">Autre valeur de jeton</string>
+    <string name="hand_skip_title">Terminer la main sans résultat ?</string>
+    <string name="hand_skip_note">Les tapis ne changent pas, et il n\'y aura pas de statistiques en fin de partie.</string>
+    <string name="hand_skip_confirm">Terminer la main</string>
+    <string name="hand_skip_dismiss">Saisir le résultat</string>
+    <string name="error_last_rebuy_level_not_positive">Le dernier niveau avec recave doit être supérieur à 0.</string>
+    <string name="game_action_pots">Pots</string>
+    <string name="pots_folded_description">%1$s : couché</string>
 </resources>

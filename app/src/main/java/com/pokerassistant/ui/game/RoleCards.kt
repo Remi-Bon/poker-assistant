@@ -83,8 +83,8 @@ private fun RoleCard(card: RoleCardModel, dots: List<Color>) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     dots.forEach { RoleDot(it, Modifier.padding(end = 6.dp)) }
                     Text(
-                        card.caption, color = Ink, fontSize = 10.sp, fontWeight = FontWeight.Bold,
-                        letterSpacing = 0.14.em, maxLines = 1,
+                        card.caption, color = Ink, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                        letterSpacing = 0.1.em, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                 }
                 Text(

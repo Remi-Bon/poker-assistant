@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -62,13 +63,15 @@ import com.pokerassistant.ui.theme.GlassFill
 import com.pokerassistant.ui.theme.GlassFillStrong
 import com.pokerassistant.ui.theme.Ink
 import com.pokerassistant.ui.theme.InkSoft
+import com.pokerassistant.ui.DialogContainer
+import com.pokerassistant.ui.InkButton
 import com.pokerassistant.ui.toMessageRes
 
 private fun amount(text: String) = text.toLongOrNull() ?: 0L
 
 /**
  * End-of-hand entry in two steps: winners with their gain, then who paid. [onValidate] returns the domain errors
- * (empty when the result was accepted); [onSkip] ends the hand without chip changes, [onCancel] stays on the hand.
+ * (empty when the result was accepted); [onSkip] ends the hand without chip changes, once confirmed; [onCancel] stays on the hand.
  * Only ACTIVE players are listed.
  *
  * [blinds] (player id -> blind posted) are counted for their losers: those players start as payers of their blind only.
@@ -94,6 +97,7 @@ fun HandResultScreen(
     val appliedReports = remember { mutableMapOf<Long, HandReport>() }
     val manualShares = remember { mutableStateMapOf<Long, String>() } // used once a share was edited by hand
     var manual by remember { mutableStateOf(false) }
+    var confirmSkip by remember { mutableStateOf(false) }
     var payersStep by remember { mutableStateOf(false) }
     var errors by remember { mutableStateOf(emptyList<Int>()) }
 
@@ -239,6 +243,7 @@ fun HandResultScreen(
                     if (isWinner) {
                         AmountField(
                             stringResource(R.string.hand_gain_label, player.name), gains.getValue(player.id), "gain-${player.id}",
+                            isError = errors.isNotEmpty() && amount(gains.getValue(player.id)) <= 0,
                         ) { errors = emptyList(); gains[player.id] = digitsOnly(it) }
                     }
                 } else {
@@ -270,9 +275,27 @@ fun HandResultScreen(
             Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                 LinkButton(R.string.hand_cancel, onCancel)
                 if (payersStep) LinkButton(R.string.hand_back, ::backToWinners)
-                LinkButton(R.string.hand_skip, onSkip)
+                LinkButton(R.string.hand_skip) { confirmSkip = true }
             }
         }
+    }
+
+    if (confirmSkip) {
+        AlertDialog(
+            onDismissRequest = { confirmSkip = false },
+            title = { Text(stringResource(R.string.hand_skip_title)) },
+            text = { Text(stringResource(R.string.hand_skip_note)) },
+            confirmButton = {
+                TextButton({
+                    confirmSkip = false
+                    onSkip()
+                }, colors = InkButton) { Text(stringResource(R.string.hand_skip_confirm)) }
+            },
+            dismissButton = { TextButton({ confirmSkip = false }, colors = InkButton) { Text(stringResource(R.string.hand_skip_dismiss)) } },
+            containerColor = DialogContainer,
+            titleContentColor = Ink,
+            textContentColor = InkSoft,
+        )
     }
 }
 
@@ -323,6 +346,8 @@ private fun PlayerRow(player: Player, selected: Boolean, enabled: Boolean, note:
 }
 
 @Composable
-private fun AmountField(label: String, value: String, tag: String, onChange: (String) -> Unit) {
-    GlassTextField(value, onChange, label, Modifier.fillMaxWidth().testTag(tag), KeyboardOptions(keyboardType = KeyboardType.Number))
+private fun AmountField(label: String, value: String, tag: String, isError: Boolean = false, onChange: (String) -> Unit) {
+    GlassTextField(
+        value, onChange, label, Modifier.fillMaxWidth().testTag(tag), KeyboardOptions(keyboardType = KeyboardType.Number), isError = isError,
+    )
 }

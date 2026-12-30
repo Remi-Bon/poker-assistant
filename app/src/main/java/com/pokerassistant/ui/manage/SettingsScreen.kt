@@ -38,10 +38,12 @@ import com.pokerassistant.ui.toMessageRes
 fun SettingsScreen(settings: Settings, onChange: (Settings) -> List<GameError>, onBack: () -> Unit) {
     val form = remember { SettingsFormState.from(settings) }
     var errors by remember { mutableStateOf(emptyList<Int>()) }
+    var refusals by remember { mutableStateOf(0) }
 
     fun save() {
-        val local = form.errors(showStartingStack = false)
-        errors = local.ifEmpty { onChange(form.toSettings()).map { it.toMessageRes() }.distinct() }
+        errors = emptyList()
+        if (form.errors(showStartingStack = false).isNotEmpty()) refusals++ // shown on the fields
+        else errors = onChange(form.toSettings()).map { it.toMessageRes() }.distinct()
     }
 
     // The gradient is drawn by the app root: no background here.
@@ -55,7 +57,7 @@ fun SettingsScreen(settings: Settings, onChange: (Settings) -> List<GameError>, 
                 stringResource(R.string.settings_screen_starting_stack, formatStack(settings.startingStack)),
                 modifier = Modifier.padding(bottom = 8.dp), color = InkSoft, fontSize = 14.sp,
             )
-            SettingsFields(form, showStartingStack = false)
+            SettingsFields(form, showStartingStack = false, refusals = refusals)
         }
         Column(Modifier.padding(horizontal = 20.dp)) {
             ErrorLines(errors)

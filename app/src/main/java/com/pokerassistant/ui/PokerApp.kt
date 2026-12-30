@@ -1,5 +1,6 @@
 package com.pokerassistant.ui
 
+import android.media.RingtoneManager
 import android.view.HapticFeedbackConstants
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
@@ -39,10 +40,13 @@ import com.pokerassistant.data.SavedSetup
 import com.pokerassistant.data.SetupStore
 import com.pokerassistant.domain.Game
 import com.pokerassistant.domain.GameError
+import com.pokerassistant.domain.GameSummary
 import com.pokerassistant.domain.Settings
 import com.pokerassistant.domain.activePlayers
 import com.pokerassistant.domain.levelAt
 import com.pokerassistant.domain.levelIndexAt
+import com.pokerassistant.domain.msUntilNextLevel
+import com.pokerassistant.domain.summary
 import com.pokerassistant.domain.winner
 import com.pokerassistant.share.FetchResult
 import com.pokerassistant.share.GameHost
@@ -55,6 +59,7 @@ import com.pokerassistant.share.sendReport
 import com.pokerassistant.ui.components.GlassCard
 import com.pokerassistant.ui.game.GameOverScreen
 import com.pokerassistant.ui.game.GameScreen
+import com.pokerassistant.ui.game.SidePotsScreen
 import com.pokerassistant.ui.hand.HandResultScreen
 import com.pokerassistant.ui.manage.PlayersScreen
 import com.pokerassistant.ui.manage.SettingsScreen
@@ -80,9 +85,10 @@ sealed interface Screen {
     data object Chips : Screen
     data object Share : Screen
     data object Join : Screen
+    data object SidePots : Screen
 }
 
-private val NoGameNeeded = setOf(Screen.Rules, Screen.Chips, Screen.Join)
+private val NoGameNeeded = setOf(Screen.Rules, Screen.Chips, Screen.Join, Screen.SidePots)
 private const val REFRESH_MS = 2000L
 
 /**
@@ -106,6 +112,7 @@ fun PokerApp(viewModel: GameViewModel, onHaptic: (() -> Unit)? = null) {
     var joined by remember { mutableStateOf<JoinResult.Joined?>(null) }
     var joinedGame by remember { mutableStateOf<Game?>(null) }
     var joinedReports by remember { mutableStateOf(emptyList<HandReport>()) }
+    var joinedSummary by remember { mutableStateOf<GameSummary?>(null) }
     var joinedAs by remember { mutableStateOf<Long?>(null) } // player the guest said they are
     var joinedLost by remember { mutableStateOf(false) }
     var joinError by remember { mutableStateOf<Int?>(null) }
@@ -116,6 +123,7 @@ fun PokerApp(viewModel: GameViewModel, onHaptic: (() -> Unit)? = null) {
                 is FetchResult.Ok -> {
                     joinedGame = result.game
                     joinedReports = result.reports
+                    joinedSummary = result.summary
                     if (result.game?.players?.none { it.id == joinedAs } != false) joinedAs = null
                     joinedLost = false
                 }
@@ -127,6 +135,14 @@ fun PokerApp(viewModel: GameViewModel, onHaptic: (() -> Unit)? = null) {
             }
             delay(REFRESH_MS)
         }
+    }
+    // Timed levels: a sound when the blinds are about to rise, on whatever screen the host is.
+    LaunchedEffect(game?.levelStartedAt, game?.pausedAt, game?.settings?.minutesPerLevel, game?.winner == null) {
+        val timedGame = game?.takeIf { it.winner == null && it.pausedAt == 0L } ?: return@LaunchedEffect
+        val left = timedGame.msUntilNextLevel(System.currentTimeMillis())?.takeIf { it > 0 } ?: return@LaunchedEffect
+        delay(left)
+        val sound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+        if (sound != null) RingtoneManager.getRingtone(view.context, sound)?.play()
     }
     // Kept here so the setup form survives a visit to the rules, and starts from the previous game's players and settings.
     // Saved at every edit, so it also survives closing the app.
@@ -169,12 +185,16 @@ fun PokerApp(viewModel: GameViewModel, onHaptic: (() -> Unit)? = null) {
         Box(Modifier.fillMaxSize().safeDrawingPadding()) {
             when {
                 shown == Screen.Rules -> RulesScreen(onBack = backToGame)
+                shown == Screen.SidePots -> SidePotsScreen(
+                    (if (joined != null) joinedGame else current)?.activePlayers().orEmpty(), onBack = backToGame,
+                )
                 shown == Screen.Join -> if (joined == null) {
                     JoinScreen(
                         joinError, join = { code, address -> joinGame(view.context, code, address) },
                         onJoined = {
                             joinedGame = null
                             joinedReports = emptyList()
+                            joinedSummary = null
                             joinedAs = null
                             joinedLost = false
                             joinError = null
@@ -194,6 +214,7 @@ fun PokerApp(viewModel: GameViewModel, onHaptic: (() -> Unit)? = null) {
                                 if (it == SendResult.SENT) joinedReports = joinedReports.filter { r -> r.player != report.player } + report
                             }
                         },
+                        onOpenPots = { go(Screen.SidePots) }, summary = joinedSummary,
                     )
                 }
                 shown == Screen.Share -> ShareScreen(
@@ -206,6 +227,7 @@ fun PokerApp(viewModel: GameViewModel, onHaptic: (() -> Unit)? = null) {
                         go(Screen.Setup)
                     },
                     onBack = { go(Screen.Setup) },
+                    rebuys = setupForm.rebuysToPlan(setupNames.size), onRebuysChange = { setupForm.rebuys = it },
                 )
                 current == null || shown == Screen.Setup -> SetupScreen({ go(Screen.Rules) }, { go(Screen.Chips) }, { go(Screen.Join) }, setupNames, setupForm) { names, settings ->
                     viewModel.startNewGame(names, settings).also { if (it.isEmpty()) go(Screen.Game) }
@@ -229,6 +251,7 @@ fun PokerApp(viewModel: GameViewModel, onHaptic: (() -> Unit)? = null) {
                 )
                 shown == Screen.Players -> PlayersScreen(
                     current, viewModel::addPlayer, viewModel::setPlayerStatus, viewModel::setStack, viewModel::movePlayer, onBack = { go(Screen.Game) },
+                    onRebuy = viewModel::rebuy,
                 )
                 shown == Screen.Settings -> Column {
                     Box(Modifier.weight(1f)) {
@@ -243,6 +266,7 @@ fun PokerApp(viewModel: GameViewModel, onHaptic: (() -> Unit)? = null) {
                 winner != null -> GameOverScreen(
                     winner, onUndo = if (current.history.isEmpty()) null else ({ confirmUndo = true }),
                     onNewGame = { confirmNewGame = true }, onOpenPlayers = { go(Screen.Players) }, levelIndex = levelIndex,
+                    summary = remember(current) { current.summary() },
                 )
                 else -> {
                     val canAdvance = current.activePlayers().size >= 2 && winner == null
@@ -263,6 +287,9 @@ fun PokerApp(viewModel: GameViewModel, onHaptic: (() -> Unit)? = null) {
                                 onShare = { go(Screen.Share) },
                                 shareCode = shareInfo?.code,
                                 reportCount = reports.values.count { it.hand == current.handNumber },
+                                onOpenPots = { go(Screen.SidePots) },
+                                onPause = { viewModel.togglePause() },
+                                onRebuy = { id -> error = viewModel.rebuy(id).firstOrNull()?.toMessageRes() },
                             )
                         }
                     }

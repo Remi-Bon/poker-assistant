@@ -57,8 +57,8 @@ private fun FlowStepRow(index: Int, step: FlowStep, last: Boolean) {
         }
         GlassCard(Modifier.weight(1f).padding(bottom = if (last) 0.dp else 10.dp).testTag("flow-step-$index")) {
             Column(Modifier.padding(start = 12.dp, top = 10.dp, end = 12.dp, bottom = 12.dp)) {
-                Text(stringResource(step.title), color = Ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                step.lines.forEach { Text(stringResource(it), Modifier.padding(top = 3.dp), color = InkSoft, fontSize = 12.sp) }
+                Text(stringResource(step.title), color = Ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                step.lines.forEach { Text(stringResource(it), Modifier.padding(top = 3.dp), color = InkSoft, fontSize = 14.sp) }
                 Row(Modifier.padding(top = 9.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     if (step.holeCards) {
                         repeat(2) { PlayingCard(null, size = CardSize.Small, levelIndex = BackLevelIndex) }

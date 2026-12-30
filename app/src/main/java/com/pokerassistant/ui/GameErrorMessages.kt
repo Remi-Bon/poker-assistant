@@ -26,4 +26,5 @@ fun GameError.toMessageRes(): Int = when (this) {
     GameError.STACK_NOT_POSITIVE -> R.string.error_stack_not_positive
     GameError.HANDS_PER_LEVEL_NOT_POSITIVE -> R.string.error_hands_per_level_not_positive
     GameError.LEVELS_EMPTY -> R.string.error_levels_empty
+    GameError.REBUY_NOT_ALLOWED -> R.string.error_rebuy_not_allowed
 }

@@ -26,6 +26,9 @@
   #report label { display: block; margin-top: 10px; } #report h2 { font-size: 18px; margin: 0; }
   button:disabled { opacity: .5; }
   button { width: 100%; margin-top: 12px; padding: 16px; font: 600 17px system-ui; color: #fff; background: var(--ink); border: 0; border-radius: 30px; }
+  summary { font-weight: 600; min-height: 32px; cursor: pointer; }
+  .bet { display: flex; align-items: end; gap: 12px; margin-top: 10px; } .bet label { flex: 1; } .bet label + label { flex: none; padding-bottom: 12px; }
+  .bet input[type=checkbox] { width: 22px; height: 22px; vertical-align: middle; accent-color: var(--ink); }
   .error { color: #7a1010; font-weight: 600; min-height: 1.4em; margin: 10px 0 0; }
 </style>
 </head>
@@ -39,7 +42,7 @@
   </form>
   <p class="error" id="message" role="status"></p>
   <section id="game" hidden>
-    <div id="winner" class="card" hidden><div class="small" id="winnerLabel"></div><h1 id="winnerName"></h1></div>
+    <div id="winner" class="card" hidden><div class="small" id="winnerLabel"></div><h1 id="winnerName"></h1><div id="summary"></div></div>
     <div id="table">
       <div class="small" id="header"></div>
       <div class="blinds" id="blinds"></div>
@@ -49,6 +52,12 @@
       <p id="first"></p>
     </div>
     <div id="players"></div>
+    <details id="pots" class="card">
+      <summary id="potsTitle"></summary>
+      <p id="potsHint"></p>
+      <div id="bets"></div>
+      <div id="potsResult" role="status"></div>
+    </details>
     <form id="report" class="card">
       <h2 id="reportTitle"></h2>
       <p id="sent" role="status"></p>
@@ -78,6 +87,14 @@ const T = fr ? {
   wonHint: 'Gagné = jetons pris aux autres, sans compter ta propre mise. Ex. : pot de 300 dont 100 à toi, gain de 200.',
   sent: r => `Envoyé : ${r.won ? 'gagné ' + num(r.amount) : r.amount ? 'payé ' + num(r.amount) : 'rien payé'}. L’hôte doit encore valider la main.`,
   refused: 'Refusé : la main est finie, ou le montant dépasse ton tapis.', noAnswer: 'L’hôte ne répond pas. Réessaie.', missing: 'Choisis un joueur et un montant.',
+  nextIn: (m, a, b) => m ? `Prochain niveau dans ${m} min · ${a} / ${b}` : `Blinds à ${a} / ${b} dès la main suivante`, paused: 'En pause',
+  pots: 'Pots annexes', potsHint: 'Tout ce que chaque joueur a misé pendant cette main, blind comprise. Coche ceux qui se sont couchés.',
+  folded: 'Couché', mainPot: 'Pot principal', sidePot: i => `Pot annexe ${i}`, between: n => `À gagner par : ${n}`,
+  refund: (n, a) => `${n} reprend ${a} (mise non suivie)`,
+  hands: n => `${n} ${n > 1 ? 'mains jouées' : 'main jouée'}`, handsWon: n => `${n} ${n > 1 ? 'mains gagnées' : 'main gagnée'}`,
+  rebuys: n => `${n} ${n > 1 ? 'recaves' : 'recave'}`, biggestWin: r => `Plus gros gain : ${r.name}, ${num(r.amount)} (main ${r.hand})`,
+  biggestLoss: r => `Plus grosse perte : ${r.name}, ${num(r.amount)} (main ${r.hand})`,
+  noStats: n => `Pas de statistiques : ${n} ${n > 1 ? 'mains' : 'main'} sans résultat.`,
   dealer: 'Dealer', small: 'Petite blind', big: 'Grosse blind', ABSENT: 'absent', ELIMINATED: 'éliminé',
 } : {
   title: 'Join the game', code: '4-digit code shown on the host’s phone', go: 'Join',
@@ -93,13 +110,21 @@ const T = fr ? {
   wonHint: 'Won = chips taken from the others, not counting your own bet. E.g. a pot of 300 including 100 of yours: 200 won.',
   sent: r => `Sent: ${r.won ? 'won ' + num(r.amount) : r.amount ? 'paid ' + num(r.amount) : 'paid nothing'}. The host still has to confirm the hand.`,
   refused: 'Refused: the hand is over, or the amount is more than your stack.', noAnswer: 'The host does not answer. Try again.', missing: 'Choose a player and an amount.',
+  nextIn: (m, a, b) => m ? `Next level in ${m} min · ${a} / ${b}` : `Blinds go up to ${a} / ${b} on the next hand`, paused: 'Paused',
+  pots: 'Side pots', potsHint: 'Everything each player put in during this hand, blind included. Tick those who folded.',
+  folded: 'Folded', mainPot: 'Main pot', sidePot: i => `Side pot ${i}`, between: n => `To win: ${n}`,
+  refund: (n, a) => `${n} takes back ${a} (nobody called it)`,
+  hands: n => `${n} ${n > 1 ? 'hands' : 'hand'} played`, handsWon: n => `${n} ${n > 1 ? 'hands' : 'hand'} won`,
+  rebuys: n => `${n} ${n > 1 ? 'rebuys' : 'rebuy'}`, biggestWin: r => `Biggest win: ${r.name}, ${num(r.amount)} (hand ${r.hand})`,
+  biggestLoss: r => `Biggest loss: ${r.name}, ${num(r.amount)} (hand ${r.hand})`,
+  noStats: n => `No statistics: ${n} ${n > 1 ? 'hands have' : 'hand has'} no result.`,
   dealer: 'Dealer', small: 'Small blind', big: 'Big blind', ABSENT: 'absent', ELIMINATED: 'eliminated',
 };
 const $ = id => document.getElementById(id);
 const num = n => n.toLocaleString(fr ? 'fr-FR' : 'en-US');
 $('title').textContent = T.title; $('codeLabel').textContent = T.code; $('go').textContent = T.go;
 $('reportTitle').textContent = T.report; $('whoLabel').textContent = T.who; $('kindLabel').textContent = T.kind;
-$('amountLabel').textContent = T.amount;
+$('amountLabel').textContent = T.amount; $('potsTitle').textContent = T.pots; $('potsHint').textContent = T.potsHint;
 for (const o of $('kind').options) o.textContent = T[o.value];
 $('blindsLabel').textContent = T.blinds; $('winnerLabel').textContent = T.winner;
 
@@ -126,6 +151,66 @@ function showReport(v, reports) {
   const mine = reports.find(r => String(r.player) === $('who').value);
   $('sent').textContent = mine ? T.sent(mine) : '';
   $('send').textContent = mine ? T.resend : T.send;
+}
+
+function line(text, tag = 'p') { const e = document.createElement(tag); e.textContent = text; return e; }
+
+/** Same rules as splitPots in SidePots.kt. */
+function splitPots(bets) {
+  const placed = bets.filter(b => b.amount > 0).sort((a, b) => b.amount - a.amount);
+  if (!placed.some(b => !b.folded)) return { pots: [], refund: 0 };
+  const top = placed[0], refund = top.folded ? 0 : top.amount - (placed[1] ? placed[1].amount : 0);
+  const called = bets.map(b => b === top ? { ...b, amount: b.amount - refund } : b);
+  const steps = [...new Set(called.filter(b => !b.folded && b.amount > 0).map(b => b.amount))].sort((a, b) => a - b);
+  let from = 0;
+  const pots = steps.map((step, i) => {
+    const to = i === steps.length - 1 ? Infinity : step;
+    const amount = called.reduce((sum, b) => sum + Math.min(b.amount, to) - Math.min(b.amount, from), 0);
+    from = step;
+    return { amount, names: called.filter(b => !b.folded && b.amount >= step).map(b => b.name) };
+  });
+  return { pots, refund, refundTo: top.name };
+}
+
+let betNames = '';
+
+/** The fields are only rebuilt when the players change, so a refresh never erases what is being typed. */
+function showPots(v) {
+  $('pots').hidden = !!v.winner;
+  const active = v.players.filter(p => p.status === 'ACTIVE');
+  const key = JSON.stringify(active.map(p => [p.id, p.name]));
+  if (key === betNames) return;
+  betNames = key;
+  $('bets').replaceChildren(...active.map(p => {
+    const row = line('', 'div'), bet = line(p.name, 'label'), fold = line(T.folded + ' ', 'label');
+    const amount = document.createElement('input'), folded = document.createElement('input');
+    row.className = 'bet'; row.dataset.name = p.name;
+    amount.inputMode = 'numeric'; amount.maxLength = 12; amount.autocomplete = 'off'; folded.type = 'checkbox';
+    bet.append(amount); fold.append(folded); row.append(bet, fold);
+    return row;
+  }));
+  countPots();
+}
+
+function countPots() {
+  const { pots, refund, refundTo } = splitPots([...$('bets').children].map(row => {
+    const [amount, folded] = row.querySelectorAll('input');
+    return { name: row.dataset.name, amount: Number(amount.value.replace(/\D/g, '')), folded: folded.checked };
+  }));
+  $('potsResult').replaceChildren(
+    ...pots.flatMap((p, i) => [line(`${i ? T.sidePot(i) : T.mainPot} : ${num(p.amount)}`, 'h3'), line(T.between(p.names.join(', ')))]),
+    ...(refund ? [line(T.refund(refundTo, num(refund)))] : []),
+  );
+}
+
+function showSummary(s) {
+  $('summary').replaceChildren(...(!s ? [] : [
+    line(T.hands(s.hands), 'h3'),
+    ...s.ranking.map((p, i) => line([`${i + 1}. ${p.name}`, p.handsWon !== null && T.handsWon(p.handsWon), p.rebuys && T.rebuys(p.rebuys)].filter(Boolean).join(' · '))),
+    ...(s.biggestWin ? [line(T.biggestWin(s.biggestWin))] : []),
+    ...(s.biggestLoss ? [line(T.biggestLoss(s.biggestLoss))] : []),
+    ...(s.missingResults ? [line(T.noStats(s.missingResults))] : []),
+  ]));
 }
 
 async function sendReport(e) {
@@ -156,7 +241,13 @@ function show(v) {
   $('blinds').textContent = `${num(v.blinds.smallBlind)} / ${num(v.blinds.bigBlind)}`;
   $('min').textContent = T.min(num(v.blinds.bigBlind), num(v.blinds.bigBlind * 2));
   $('next').hidden = !v.nextBlinds;
-  if (v.nextBlinds) $('next').textContent = T.next(v.handsLeft, num(v.nextBlinds.smallBlind), num(v.nextBlinds.bigBlind));
+  if (v.nextBlinds) {
+    const small = num(v.nextBlinds.smallBlind), big = num(v.nextBlinds.bigBlind);
+    $('next').textContent = (v.paused ? T.paused + ' · ' : '') +
+      (v.msLeft === null ? T.next(v.handsLeft, small, big) : T.nextIn(Math.ceil(v.msLeft / 60000), small, big));
+  }
+  showSummary(v.summary);
+  showPots(v);
   $('first').textContent = v.firstPreFlop ? T.first(v) : '';
   $('players').replaceChildren(...v.players.map(p => {
     const row = document.createElement('div');
@@ -194,6 +285,7 @@ async function refresh() {
   timer = setTimeout(refresh, 2000);
 }
 
+$('bets').addEventListener('input', countPots);
 $('kind').addEventListener('change', showKind);
 $('who').addEventListener('change', () => { sessionStorage.setItem('me', $('who').value); refresh(); });
 $('report').addEventListener('submit', sendReport);

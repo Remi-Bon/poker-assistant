@@ -1,6 +1,7 @@
 package com.pokerassistant.share
 
 import com.pokerassistant.domain.Game
+import com.pokerassistant.domain.GameSummary
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
@@ -26,7 +27,7 @@ data class HostAddress(val ip: String, val port: Int) {
 
 sealed interface FetchResult {
     /** [game] is null while the host is still setting up a game. */
-    data class Ok(val game: Game?, val reports: List<HandReport> = emptyList()) : FetchResult
+    data class Ok(val game: Game?, val reports: List<HandReport> = emptyList(), val summary: GameSummary? = null) : FetchResult
     data object WrongCode : FetchResult
     data object TooManyTries : FetchResult
     data object Unreachable : FetchResult
@@ -65,7 +66,7 @@ suspend fun fetchGame(host: HostAddress, code: String): FetchResult = withContex
         try {
             when (connection.responseCode) {
                 200 -> shareJson.decodeFromString<SharedGame>(connection.inputStream.bufferedReader().readText())
-                    .let { FetchResult.Ok(it.game, it.reports) }
+                    .let { FetchResult.Ok(it.gameAt(System.currentTimeMillis()), it.reports, it.view?.summary) }
                 403 -> FetchResult.WrongCode
                 429 -> FetchResult.TooManyTries
                 else -> FetchResult.Unreachable

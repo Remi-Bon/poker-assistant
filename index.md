@@ -23,6 +23,10 @@ Ce fichier sert à trouver le bon fichier sans tout lire. Consulter la section �
 | Écran de création de partie | `ui/setup/SetupScreen.kt` |
 | Calculateur de cave (mallette de jetons) | `domain/ChipPlan.kt` (calcul), `ui/setup/ChipsScreen.kt`, `data/ChipCaseStore.kt` (contenu de la mallette) |
 | Réutiliser ou créer un composant visuel (carte à jouer, bouton, champ, avatar, pile de jetons) | `ui/components/` |
+| Recaves (demi-tapis, attente d'un tour de table, nombre et niveau limites) | `rebuy`, `handsBeforeRebuy`, `rebuyStack` dans `domain/GameEngine.kt` ; jetons réservés dans `domain/ChipPlan.kt` |
+| Blinds au temps (horloge, pause) | `msUntilNextLevel`, `togglePause`, `advanceClock` dans `domain/BlindSchedule.kt` ; son dans `ui/PokerApp.kt` |
+| Pots annexes | `domain/SidePots.kt`, `ui/game/SidePotsScreen.kt` ; même calcul recopié en JavaScript dans `res/raw/viewer.html` : garder les deux identiques |
+| Classement et statistiques de fin | `domain/GameSummary.kt`, `ui/game/GameOverScreen.kt` |
 | Partage de la partie entre téléphones (Wi-Fi local) | `share/` ; page des navigateurs : `res/raw/viewer.html` ; écrans : `ui/share/` |
 | Couleurs, polices, dégradé selon le niveau de blinds | `ui/theme/Theme.kt`, `ui/theme/BlindGradient.kt` |
 | Politique de confidentialité | `docs/privacy-policy.md` (à héberger pour le Play Store) et `privacy_text` dans les deux `strings.xml` : les garder identiques |
@@ -40,7 +44,7 @@ data/    sauvegarde JSON
 - **`domain/`** : aucune dépendance Android. Toutes les fonctions prennent un `Game` immuable et retournent un `Outcome` (`Ok(game)` ou `Rejected(errors)`), jamais d'exception pour une règle de jeu. L'historique (`Game.history`) contient les états précédents et sert à l'annulation.
 - **`data/`** : `GameStore` lit/écrit un `Game` en JSON (kotlinx.serialization), écriture atomique via fichier `.tmp`. Un fichier illisible donne `null`, jamais un crash.
 - **`ui/`** : `GameViewModel` détient l'unique `StateFlow<Game?>`. Chaque action retourne la liste d'erreurs de domaine (vide = succès) et sauvegarde immédiatement en cas de succès.
-- Pas d'injection de dépendances ni de navigation library : `PokerApp` garde l'écran courant dans un `Screen` (`Setup`, `Game`, `HandResult`, `Players`, `Settings`, `Rules`, `Chips`, `Share`, `Join`). Sans partie en cours, tout écran sauf `Rules`, `Chips` et `Join` retombe sur `Setup`.
+- Pas d'injection de dépendances ni de navigation library : `PokerApp` garde l'écran courant dans un `Screen` (`Setup`, `Game`, `HandResult`, `Players`, `Settings`, `Rules`, `Chips`, `Share`, `Join`, `SidePots`). Sans partie en cours, tout écran sauf `Rules`, `Chips`, `Join` et `SidePots` retombe sur `Setup`.
 
 ## Carte des fichiers
 

@@ -243,7 +243,10 @@ class HandResultScreenTest {
     @Test
     fun skipCallsOnSkip() {
         show()
-        rule.onNodeWithText("Passer").performClick()
+        rule.onNodeWithText("Sans résultat").performClick()
+        rule.onNodeWithText("Saisir le résultat").performClick() // keeps the hand open
+        rule.onNodeWithText("Sans résultat").performClick()
+        rule.onNodeWithText("Terminer la main").performClick()
         assertEquals(1, skips)
     }
 

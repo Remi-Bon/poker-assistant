@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
@@ -27,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -45,6 +47,7 @@ import com.pokerassistant.domain.Game
 import com.pokerassistant.domain.GameError
 import com.pokerassistant.domain.Player
 import com.pokerassistant.domain.PlayerStatus
+import com.pokerassistant.domain.handsBeforeRebuy
 import com.pokerassistant.ui.components.fadingVerticalScroll
 import com.pokerassistant.domain.winner
 import com.pokerassistant.ui.DialogContainer
@@ -54,7 +57,6 @@ import com.pokerassistant.ui.components.GlassCard
 import com.pokerassistant.ui.components.PlayerAvatar
 import com.pokerassistant.ui.components.PrimaryButton
 import com.pokerassistant.ui.components.ScreenTitle
-import com.pokerassistant.ui.components.dim
 import com.pokerassistant.ui.components.formatStack
 import com.pokerassistant.ui.components.GlassTextField
 import com.pokerassistant.ui.setup.RowButton
@@ -68,6 +70,7 @@ import com.pokerassistant.ui.theme.OnInk
 import com.pokerassistant.ui.toMessageRes
 
 private const val MAX_NAME_LENGTH = 16
+private val NameErrors = listOf(R.string.error_name_blank, R.string.error_name_duplicate, R.string.error_name_too_long)
 
 // The status and stack pills line up under the name: row start padding + avatar + gap.
 private val RowStartPadding = 12.dp
@@ -86,6 +89,7 @@ fun PlayersScreen(
     onSetStack: (Long, Long) -> List<GameError>,
     onMove: (Long, Int) -> List<GameError>,
     onBack: () -> Unit,
+    onRebuy: (Long) -> List<GameError> = { emptyList() },
 ) {
     var errors by remember { mutableStateOf(emptyList<Int>()) }
     var stackEdited by remember { mutableStateOf<Player?>(null) } // player whose stack dialog is open
@@ -108,9 +112,11 @@ fun PlayersScreen(
                     onToggle = { run(onSetStatus(player.id, it)) },
                     onEditStack = { stackEdited = player },
                     onMove = { run(onMove(player.id, i + it)) },
+                    rebuysEnabled = game.settings.rebuysEnabled, rebuyWait = game.handsBeforeRebuy(player),
+                    onRebuy = { run(onRebuy(player.id)) },
                 )
             }
-            AddPlayerForm(game) { name, after, stack -> run(onAdd(name, after, stack)) }
+            AddPlayerForm(game, errors) { name, after, stack -> run(onAdd(name, after, stack)) }
         }
         Column(Modifier.padding(horizontal = 20.dp)) {
             ErrorLines(errors)
@@ -156,10 +162,12 @@ private fun RowPill(@StringRes label: Int, @StringRes description: Int, name: St
     GlassButton(stringResource(label), onClick, Modifier.semantics { contentDescription = text }, enabled)
 }
 
+/** With [rebuysEnabled], an eliminated player comes back by the rules only: [rebuyWait] is `Game.handsBeforeRebuy`. */
 @Composable
 private fun PlayerRow(
     player: Player, canMoveUp: Boolean, canMoveDown: Boolean, chipTracking: Boolean, canEliminate: Boolean,
     onToggle: (PlayerStatus) -> Unit, onEditStack: () -> Unit, onMove: (Int) -> Unit,
+    rebuysEnabled: Boolean, rebuyWait: Int?, onRebuy: () -> Unit,
 ) {
     val eliminated = player.status == PlayerStatus.ELIMINATED
     val stack = formatStack(player.stack)
@@ -167,7 +175,14 @@ private fun PlayerRow(
         PlayerStatus.ACTIVE -> stack
         PlayerStatus.ABSENT -> stringResource(R.string.players_stack_status, stack, stringResource(R.string.players_status_absent))
         PlayerStatus.ELIMINATED ->
-            stringResource(R.string.players_stack_status, stack, stringResource(R.string.players_status_eliminated))
+            stringResource(
+                R.string.players_stack_status, stack,
+                when {
+                    !rebuysEnabled || rebuyWait == 0 -> stringResource(R.string.players_status_eliminated)
+                    rebuyWait == null -> stringResource(R.string.players_no_rebuy)
+                    else -> pluralStringResource(R.plurals.players_rebuy_wait, rebuyWait, rebuyWait)
+                },
+            )
     }
     GlassCard(Modifier.fillMaxWidth()) {
         Row(
@@ -175,17 +190,16 @@ private fun PlayerRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // One accessibility node per player (name, stack, status; the decorative initial is cleared). Absent and eliminated players
-            // dim the avatar and the name only: the status word must stay readable.
-            val dim = if (player.status == PlayerStatus.ACTIVE) Modifier else Modifier.dim()
+            // dim the avatar only: the text must stay readable.
             Row(Modifier.weight(1f).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
                 PlayerAvatar(player, AvatarSize, Modifier.clearAndSetSemantics {}, dimmed = player.status != PlayerStatus.ACTIVE)
                 Column(Modifier.weight(1f).padding(start = AvatarGap)) {
                     Text(
-                        player.name, modifier = dim, color = Ink, fontSize = 16.sp, fontWeight = FontWeight.Medium,
+                        player.name, color = Ink, fontSize = 16.sp, fontWeight = FontWeight.Medium,
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
                         textDecoration = if (eliminated) TextDecoration.LineThrough else null,
                     )
-                    Text(detail, color = InkSoft, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(detail, color = InkSoft, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
             RowButton(R.string.setup_move_up, R.string.setup_move_up_glyph, player.name, canMoveUp) { onMove(-1) }
@@ -206,7 +220,11 @@ private fun PlayerRow(
                 }
                 PlayerStatus.ELIMINATED -> Unit
             }
+            if (eliminated && rebuysEnabled) {
+                RowPill(R.string.players_rebuy, R.string.players_rebuy_description, player.name, rebuyWait == 0, onRebuy)
+            }
             when {
+                chipTracking && eliminated && rebuysEnabled -> Unit
                 chipTracking && eliminated ->
                     RowPill(R.string.players_rebuy, R.string.players_rebuy_description, player.name, onClick = onEditStack)
                 chipTracking ->
@@ -223,7 +241,7 @@ private fun PlayerRow(
 }
 
 @Composable
-private fun AddPlayerForm(game: Game, onAdd: (name: String, afterPlayerId: Long, stack: Long) -> Boolean) {
+private fun AddPlayerForm(game: Game, errors: List<Int>, onAdd: (name: String, afterPlayerId: Long, stack: Long) -> Boolean) {
     val startingStack = game.settings.startingStack.toString()
     var name by remember { mutableStateOf("") }
     var stack by remember(startingStack) { mutableStateOf(startingStack) }
@@ -235,11 +253,12 @@ private fun AddPlayerForm(game: Game, onAdd: (name: String, afterPlayerId: Long,
             Text(stringResource(R.string.players_add_title), color = Ink, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
             GlassTextField(
                 name, { name = it.take(MAX_NAME_LENGTH) }, stringResource(R.string.players_add_name),
-                Modifier.fillMaxWidth().testTag("add-name"),
+                Modifier.fillMaxWidth().testTag("add-name"), isError = errors.any { it in NameErrors },
             )
             GlassTextField(
                 stack, { stack = digitsOnly(it) }, stringResource(R.string.players_add_stack),
                 Modifier.fillMaxWidth().testTag("add-stack"), KeyboardOptions(keyboardType = KeyboardType.Number),
+                isError = R.string.error_stack_not_positive in errors,
             )
             Text(stringResource(R.string.players_add_after), color = InkSoft, fontSize = 14.sp)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -251,7 +270,7 @@ private fun AddPlayerForm(game: Game, onAdd: (name: String, afterPlayerId: Long,
                             .background(if (selected) Ink else GlassFill, CircleShape)
                             .border(1.dp, if (selected) Ink else GlassBorder, CircleShape)
                             .selectable(selected, role = Role.RadioButton, onClick = { after = player.id })
-                            .padding(horizontal = 16.dp, vertical = 12.dp)
+                            .padding(horizontal = 16.dp).wrapContentHeight()
                             .testTag("after-${player.id}"),
                         color = if (selected) OnInk else Ink, fontSize = 14.sp,
                     )

@@ -1,6 +1,7 @@
 package com.pokerassistant.ui.setup
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -8,6 +9,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
@@ -17,8 +20,10 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,6 +47,8 @@ import com.pokerassistant.ui.theme.OnInk
 
 private const val DEFAULT_BIG_BLIND = 20L
 private const val LEVEL_COUNT = 12
+private const val DEFAULT_MINUTES = 15
+private const val MAX_PLANNED_REBUYS = 1000 // more never fits a case anyway
 
 /**
  * Editable text/boolean state behind [SettingsFields]. [from] fills it from existing settings; [toSettings] gives
@@ -52,17 +59,26 @@ class SettingsFormState private constructor(private val initial: Settings) {
     var chipTracking by mutableStateOf(initial.chipTrackingEnabled)
     var mode by mutableStateOf(BlindMode.of(initial))
     var handsPerLevel by mutableStateOf(initial.handsPerLevel.toString())
+    /** Levels last [minutesPerLevel] instead of [handsPerLevel]. */
+    var timed by mutableStateOf(initial.minutesPerLevel > 0)
+    var minutesPerLevel by mutableStateOf((initial.minutesPerLevel.takeIf { it > 0 } ?: DEFAULT_MINUTES).toString())
+    var rebuys by mutableStateOf(initial.rebuysEnabled)
+    var rebuysPerPlayer by mutableStateOf(initial.rebuysPerPlayer.toString())
+    var lastRebuyLevel by mutableStateOf(initial.lastRebuyLevel.toString())
     var increment by mutableStateOf((initial.fixedIncrement.takeIf { it > 0 } ?: initialBigBlind()).toString())
     var startBigBlind by mutableStateOf(initialBigBlind().toString())
 
     private fun initialBigBlind() = initial.levels.firstOrNull()?.bigBlind ?: DEFAULT_BIG_BLIND
 
-    /** String resources of the fields that cannot be used; "hands per level" is not checked while the mode is [BlindMode.OFF]. */
+    /** String resources of the fields that cannot be used; a field that is not shown is not checked. */
     fun errors(showStartingStack: Boolean): List<Int> = listOfNotNull(
         R.string.error_stack_not_positive.takeIf { showStartingStack && positive(startingStack) == null },
-        R.string.error_hands_per_level_not_positive.takeIf { mode != BlindMode.OFF && positive(handsPerLevel) == null },
+        R.string.error_hands_per_level_not_positive.takeIf { mode != BlindMode.OFF && !timed && positive(handsPerLevel) == null },
+        R.string.error_minutes_per_level_not_positive.takeIf { mode != BlindMode.OFF && timed && positive(minutesPerLevel) == null },
         R.string.error_increment_not_positive.takeIf { mode == BlindMode.FIXED && positive(increment) == null },
         R.string.error_big_blind_not_positive.takeIf { positive(startBigBlind) == null },
+        R.string.error_rebuys_not_positive.takeIf { rebuys && positive(rebuysPerPlayer) == null },
+        R.string.error_last_rebuy_level_not_positive.takeIf { rebuys && mode != BlindMode.OFF && positive(lastRebuyLevel) == null },
     )
 
     /** Meant for a form whose [errors] is empty; an unusable field falls back to its initial value. */
@@ -72,13 +88,17 @@ class SettingsFormState private constructor(private val initial: Settings) {
             startingStack = positive(startingStack) ?: initial.startingStack,
             chipTrackingEnabled = chipTracking,
             escalationEnabled = mode != BlindMode.OFF,
-            handsPerLevel = positive(handsPerLevel)?.coerceAtMost(Int.MAX_VALUE.toLong())?.toInt() ?: initial.handsPerLevel,
+            handsPerLevel = positiveInt(handsPerLevel) ?: initial.handsPerLevel,
             levels = when (bigBlind) {
                 null, initialBigBlind() -> initial.levels.ifEmpty { BlindLevels.generate(DEFAULT_BIG_BLIND, LEVEL_COUNT) }
                 else -> BlindLevels.generate(bigBlind, LEVEL_COUNT, initial.growth)
             },
             growth = initial.growth,
             fixedIncrement = if (mode == BlindMode.FIXED) positive(increment) ?: initial.fixedIncrement else 0,
+            minutesPerLevel = if (timed) positiveInt(minutesPerLevel) ?: DEFAULT_MINUTES else 0,
+            rebuysEnabled = rebuys,
+            rebuysPerPlayer = positiveInt(rebuysPerPlayer) ?: initial.rebuysPerPlayer,
+            lastRebuyLevel = positiveInt(lastRebuyLevel) ?: initial.lastRebuyLevel,
         )
     }
 
@@ -89,6 +109,12 @@ class SettingsFormState private constructor(private val initial: Settings) {
         mode = BlindMode.FIXED
         increment = plan.increment.toString()
     }
+
+    /** Half stacks to keep in the case: everybody but the last player standing may use all their rebuys. */
+    fun rebuysToPlan(players: Int): Int =
+        if (rebuys) (players - 1) * (positiveInt(rebuysPerPlayer) ?: initial.rebuysPerPlayer).coerceAtMost(MAX_PLANNED_REBUYS) else 0
+
+    private fun positiveInt(text: String) = positive(text)?.coerceAtMost(Int.MAX_VALUE.toLong())?.toInt()
 
     private fun positive(text: String) = text.toLongOrNull()?.takeIf { it > 0 }
 
@@ -110,58 +136,97 @@ enum class BlindMode(@StringRes val label: Int) {
     }
 }
 
-/** Chip tracking switch and blind mode selector, plus the starting stack when [showStartingStack] is set. */
+/** Chip tracking switch, blind mode and rebuys, plus the starting stack when [showStartingStack] is set.
+ * [refusals] = how many times the form was refused: each one scrolls to the first field to fix. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun SettingsFields(state: SettingsFormState, showStartingStack: Boolean, modifier: Modifier = Modifier) {
+fun SettingsFields(state: SettingsFormState, showStartingStack: Boolean, modifier: Modifier = Modifier, refusals: Int = 0) {
+    // Once refused, each unusable field shows its message until it is fixed.
+    val errors = if (refusals > 0) state.errors(showStartingStack) else emptyList()
+
+    @Composable
+    fun NumberField(@StringRes label: Int, value: String, tag: String, @StringRes error: Int, onChange: (String) -> Unit) {
+        val shown = error in errors
+        val requester = remember { BringIntoViewRequester() }
+        LaunchedEffect(refusals) { if (error == errors.firstOrNull()) requester.bringIntoView() }
+        Box(Modifier.bringIntoViewRequester(requester)) {
+            GlassTextField(
+                value, onChange, stringResource(label), Modifier.fillMaxWidth().testTag(tag),
+                KeyboardOptions(keyboardType = KeyboardType.Number), if (shown) stringResource(error) else null,
+            )
+        }
+    }
+
+
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (showStartingStack) {
-            NumberField(R.string.settings_starting_stack, state.startingStack, "starting-stack") {
+            NumberField(R.string.settings_starting_stack, state.startingStack, "starting-stack", R.string.error_stack_not_positive) {
                 state.startingStack = digitsOnly(it)
             }
         }
         SwitchRow(R.string.settings_chip_tracking, state.chipTracking) { state.chipTracking = it }
-        ModeSelector(state.mode) { state.mode = it }
+        Segments(
+            R.string.settings_escalation, BlindMode.values().toList(), state.mode, { it.label }, { "blind-mode-${it.name.lowercase()}" },
+        ) { state.mode = it }
         if (state.mode != BlindMode.OFF) {
-            NumberField(R.string.settings_hands_per_level, state.handsPerLevel, "hands-per-level") {
+            Segments(
+                R.string.settings_level_unit, listOf(false, true), state.timed,
+                { if (it) R.string.settings_unit_minutes else R.string.settings_unit_hands },
+                { if (it) "level-unit-minutes" else "level-unit-hands" },
+            ) { state.timed = it }
+        }
+        if (state.mode != BlindMode.OFF && state.timed) {
+            NumberField(R.string.settings_minutes_per_level, state.minutesPerLevel, "minutes-per-level", R.string.error_minutes_per_level_not_positive) {
+                state.minutesPerLevel = digitsOnly(it)
+            }
+        }
+        if (state.mode != BlindMode.OFF && !state.timed) {
+            NumberField(R.string.settings_hands_per_level, state.handsPerLevel, "hands-per-level", R.string.error_hands_per_level_not_positive) {
                 state.handsPerLevel = digitsOnly(it)
             }
         }
         if (state.mode == BlindMode.FIXED) {
-            NumberField(R.string.settings_fixed_increment, state.increment, "fixed-increment") {
+            NumberField(R.string.settings_fixed_increment, state.increment, "fixed-increment", R.string.error_increment_not_positive) {
                 state.increment = digitsOnly(it)
             }
         }
-        NumberField(R.string.settings_start_big_blind, state.startBigBlind, "start-big-blind") {
+        NumberField(R.string.settings_start_big_blind, state.startBigBlind, "start-big-blind", R.string.error_big_blind_not_positive) {
             state.startBigBlind = digitsOnly(it)
+        }
+        SwitchRow(R.string.settings_rebuys, state.rebuys) { state.rebuys = it }
+        if (state.rebuys) {
+            Text(stringResource(R.string.settings_rebuys_hint), color = InkSoft, fontSize = 14.sp)
+            if (showStartingStack) Text(stringResource(R.string.settings_rebuys_case_hint), color = InkSoft, fontSize = 14.sp)
+            NumberField(R.string.settings_rebuys_per_player, state.rebuysPerPlayer, "rebuys-per-player", R.string.error_rebuys_not_positive) {
+                state.rebuysPerPlayer = digitsOnly(it)
+            }
+            if (state.mode != BlindMode.OFF) {
+                NumberField(R.string.settings_last_rebuy_level, state.lastRebuyLevel, "last-rebuy-level", R.string.error_last_rebuy_level_not_positive) {
+                    state.lastRebuyLevel = digitsOnly(it)
+                }
+            }
         }
     }
 }
 
+/** Radio-style segments under a title; each is one accessibility node with its selected state. */
 @Composable
-private fun NumberField(@StringRes label: Int, value: String, tag: String, onChange: (String) -> Unit) {
-    GlassTextField(
-        value, onChange, stringResource(label),
-        Modifier.fillMaxWidth().testTag(tag),
-        KeyboardOptions(keyboardType = KeyboardType.Number),
-    )
-}
-
-/** Three radio-style segments under the "blind escalation" title; each is one accessibility node with its selected state. */
-@Composable
-private fun ModeSelector(selected: BlindMode, onSelect: (BlindMode) -> Unit) {
+private fun <T> Segments(
+    @StringRes title: Int, options: List<T>, selected: T, label: (T) -> Int, tag: (T) -> String, onSelect: (T) -> Unit,
+) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(stringResource(R.string.settings_escalation), color = Ink, fontSize = 16.sp)
+        Text(stringResource(title), color = Ink, fontSize = 16.sp)
         Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            BlindMode.values().forEach { mode ->
-                val on = mode == selected
+            options.forEach { option ->
+                val on = option == selected
                 Box(
                     Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp))
                         .background(if (on) Ink else GlassFill)
-                        .selectable(on, role = Role.RadioButton, onClick = { onSelect(mode) })
-                        .testTag("blind-mode-${mode.name.lowercase()}"),
+                        .selectable(on, role = Role.RadioButton, onClick = { onSelect(option) })
+                        .testTag(tag(option)),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(stringResource(mode.label), color = if (on) OnInk else Ink, fontSize = 16.sp)
+                    Text(stringResource(label(option)), color = if (on) OnInk else Ink, fontSize = 16.sp)
                 }
             }
         }
@@ -170,7 +235,7 @@ private fun ModeSelector(selected: BlindMode, onSelect: (BlindMode) -> Unit) {
 
 /** The whole row is the switch: one accessibility node with the label and the checked state. */
 @Composable
-private fun SwitchRow(@StringRes label: Int, checked: Boolean, onChange: (Boolean) -> Unit) {
+internal fun SwitchRow(@StringRes label: Int, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(checked, role = Role.Switch, onValueChange = onChange),
         verticalAlignment = Alignment.CenterVertically,

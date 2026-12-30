@@ -113,7 +113,8 @@ class PokerAppTest {
         assertEquals(0, ticks)
 
         rule.onNodeWithText("Main suivante").performClick()
-        rule.onNodeWithText("Passer").performClick()
+        rule.onNodeWithText("Sans résultat").performClick()
+        rule.onNodeWithText("Terminer la main").performClick()
         rule.onNodeWithText("MAIN 2 · NIVEAU 1").assertExists()
         assertEquals(2, vm.game.value!!.handNumber)
         assertEquals(1, ticks)

@@ -32,6 +32,14 @@ class ChipPlanTest {
     }
 
     @Test
+    fun addedValuesAreDealtAndZeroesIgnored() {
+        val plan = chipPlan(mapOf(1 to 0, 25 to 0, 100 to 100, 500 to 100, 1000 to 50, 5000 to 50), 5)!!
+        assertEquals(100L, plan.smallBlind)
+        assertTrue(plan.chips.getValue(5000) > 0)
+        assertTrue(chipPlan(mapOf(999_998 to 100, 999_999 to 100), 2, 1) != null) // no huge table, no overflow
+    }
+
+    @Test
     fun emptyOrTooSmallCaseGivesNothing() {
         assertNull(chipPlan(emptyMap(), 6))
         assertNull(chipPlan(mapOf(5 to 5, 100 to 3), 6))

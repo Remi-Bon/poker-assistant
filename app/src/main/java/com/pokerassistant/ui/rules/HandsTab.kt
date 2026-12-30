@@ -32,9 +32,9 @@ fun HandsTab() {
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.Top,
                     ) {
-                        Text("${i + 1}", Modifier.widthIn(min = 14.dp), color = Ink, fontSize = 11.sp)
-                        Text(stringResource(hand.name), color = Ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                        Text(stringResource(hand.definition), Modifier.weight(1f), color = InkSoft, fontSize = 10.5.sp, textAlign = TextAlign.End)
+                        Text("${i + 1}", Modifier.widthIn(min = 14.dp), color = Ink, fontSize = 14.sp)
+                        Text(stringResource(hand.name), color = Ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(hand.definition), Modifier.weight(1f), color = InkSoft, fontSize = 13.sp, textAlign = TextAlign.End)
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         hand.cards.forEachIndexed { k, face -> PlayingCard(face, dimmed = k >= hand.counted) }
