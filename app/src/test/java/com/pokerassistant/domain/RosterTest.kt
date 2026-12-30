@@ -105,6 +105,43 @@ class RosterTest {
     }
 
     @Test
+    fun withoutChipTrackingEliminationIsManualAndReversible() {
+        val g = (newGame(listOf("A", "B"), Settings(chipTrackingEnabled = false)) as Outcome.Ok).game
+        val over = g.setPlayerStatus(g.idOf("B"), PlayerStatus.ELIMINATED).ok()
+        assertEquals("A", over.winner?.name)
+        assertEquals(Outcome.Rejected(listOf(GameError.GAME_OVER)), over.setPlayerStatus(g.idOf("A"), PlayerStatus.ELIMINATED))
+        assertEquals(g, over.setPlayerStatus(g.idOf("B"), PlayerStatus.ACTIVE).ok())
+        // Busted while chips were tracked: comes back with chips, or the next hand would eliminate them again.
+        val busted = over.copy(players = over.players.map { if (it.name == "B") it.copy(stack = 0) else it })
+        val back = busted.setPlayerStatus(g.idOf("B"), PlayerStatus.ACTIVE).ok()
+        assertEquals(PlayerStatus.ACTIVE, back.finishHand().ok().players[1].status)
+    }
+
+    @Test
+    fun setStackCorrectsAndRebuyReopensAFinishedGameOnTheNextHand() {
+        val g = game("A", "B")
+        val (a, b) = g.players
+        assertEquals(700L, g.setStack(a.id, 700).ok().players[0].stack)
+        assertEquals(Outcome.Rejected(listOf(GameError.STACK_NOT_POSITIVE)), g.setStack(a.id, 0))
+        assertEquals(Outcome.Rejected(listOf(GameError.UNKNOWN_PLAYER)), g.setStack(99, 10))
+        val over = g.finishHand(HandResult(mapOf(a.id to 1000L), mapOf(b.id to 1000L))).ok()
+        assertEquals(2, over.setStack(a.id, 1500).ok().players.count { it.id == a.id || it.status == PlayerStatus.ELIMINATED })
+        val again = over.setStack(b.id, 500).ok()
+        assertEquals(b.copy(stack = 500), again.players[1])
+        assertEquals(2, again.handNumber)
+        assertEquals("B", again.nameOf(again.roles.dealerId))
+    }
+
+    @Test
+    fun firstToActFollowsTheBlinds() {
+        fun Game.first() = firstToAct()!!.let { it.preFlop.name to it.postFlop.name }
+        assertEquals("D" to "B", game("A", "B", "C", "D").first())
+        assertEquals("A" to "B", game("A", "B", "C").first())
+        assertEquals("A" to "B", game("A", "B").first()) // heads-up: the dealer starts, then the big blind
+        assertEquals("A" to "B", game("A", "B", "C", "D").withStatus("D", PlayerStatus.ABSENT).first())
+    }
+
+    @Test
     fun movedDealerKeepsDealerRoleThisHandThenNextDealerFollowsNewSeat() {
         val g = game("A", "B", "C", "D").finishHand().ok() // dealer B
         val moved = g.movePlayer(g.idOf("B"), toIndex = 3).ok()

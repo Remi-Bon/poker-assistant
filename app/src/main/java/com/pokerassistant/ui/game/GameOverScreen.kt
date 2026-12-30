@@ -1,5 +1,6 @@
 package com.pokerassistant.ui.game
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,10 +36,10 @@ import com.pokerassistant.ui.theme.InkSoft
 
 /**
  * Shown instead of the game screen once a single player is left. [levelIndex] is the blind level the game ended on
- * (it sets the colour and height of the chip tower).
+ * (it sets the colour and height of the chip tower). A null action is not shown.
  */
 @Composable
-fun GameOverScreen(winner: Player, onUndo: () -> Unit, onNewGame: () -> Unit, levelIndex: Int = 0) {
+fun GameOverScreen(winner: Player, onUndo: (() -> Unit)?, onNewGame: (() -> Unit)?, onOpenPlayers: (() -> Unit)? = null, levelIndex: Int = 0) {
     // The gradient is drawn by the app root: no background here.
     Column(
         Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 20.dp),
@@ -65,11 +66,18 @@ fun GameOverScreen(winner: Player, onUndo: () -> Unit, onNewGame: () -> Unit, le
                 ChipStack(levelIndex, Modifier.padding(top = 14.dp).width(120.dp), trimTop = true)
             }
         }
-        PrimaryButton(stringResource(R.string.new_game), onNewGame, Modifier.fillMaxWidth())
-        TextButton(
-            onUndo,
-            Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 22.dp).heightIn(min = 48.dp),
-            colors = ButtonDefaults.textButtonColors(contentColor = InkSoft),
-        ) { Text(stringResource(R.string.game_over_undo), fontSize = 15.sp, fontWeight = FontWeight.Medium) }
+        if (onNewGame != null) PrimaryButton(stringResource(R.string.new_game), onNewGame, Modifier.fillMaxWidth())
+        Column(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 22.dp)) {
+            if (onUndo != null) SecondaryAction(R.string.game_over_undo, onUndo)
+            if (onOpenPlayers != null) SecondaryAction(R.string.game_action_players, onOpenPlayers) // a rebuy or a reinstated player reopens the game
+        }
     }
+}
+
+@Composable
+private fun SecondaryAction(@StringRes label: Int, onClick: () -> Unit) {
+    TextButton(
+        onClick, Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        colors = ButtonDefaults.textButtonColors(contentColor = InkSoft),
+    ) { Text(stringResource(label), fontSize = 15.sp, fontWeight = FontWeight.Medium) }
 }

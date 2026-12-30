@@ -1,5 +1,6 @@
 package com.pokerassistant.ui.manage
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
@@ -15,7 +16,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,6 +46,9 @@ import com.pokerassistant.domain.GameError
 import com.pokerassistant.domain.Player
 import com.pokerassistant.domain.PlayerStatus
 import com.pokerassistant.ui.components.fadingVerticalScroll
+import com.pokerassistant.domain.winner
+import com.pokerassistant.ui.DialogContainer
+import com.pokerassistant.ui.InkButton
 import com.pokerassistant.ui.components.GlassButton
 import com.pokerassistant.ui.components.GlassCard
 import com.pokerassistant.ui.components.PlayerAvatar
@@ -63,7 +69,7 @@ import com.pokerassistant.ui.toMessageRes
 
 private const val MAX_NAME_LENGTH = 16
 
-// The Absent / Present pill lines up under the name: row start padding + avatar + gap.
+// The status and stack pills line up under the name: row start padding + avatar + gap.
 private val RowStartPadding = 12.dp
 private val AvatarSize = 36.dp
 private val AvatarGap = 10.dp
@@ -77,10 +83,12 @@ fun PlayersScreen(
     game: Game,
     onAdd: (name: String, afterPlayerId: Long, stack: Long) -> List<GameError>,
     onSetStatus: (Long, PlayerStatus) -> List<GameError>,
+    onSetStack: (Long, Long) -> List<GameError>,
     onMove: (Long, Int) -> List<GameError>,
     onBack: () -> Unit,
 ) {
     var errors by remember { mutableStateOf(emptyList<Int>()) }
+    var stackEdited by remember { mutableStateOf<Player?>(null) } // player whose stack dialog is open
     fun run(result: List<GameError>) = result.also { errors = it.map { e -> e.toMessageRes() }.distinct() }.isEmpty()
 
     // The gradient is drawn by the app root: no background here.
@@ -96,7 +104,9 @@ fun PlayersScreen(
             game.players.forEachIndexed { i, player ->
                 PlayerRow(
                     player, canMoveUp = i > 0, canMoveDown = i < game.players.lastIndex,
+                    chipTracking = game.settings.chipTrackingEnabled, canEliminate = game.winner == null,
                     onToggle = { run(onSetStatus(player.id, it)) },
+                    onEditStack = { stackEdited = player },
                     onMove = { run(onMove(player.id, i + it)) },
                 )
             }
@@ -107,11 +117,49 @@ fun PlayersScreen(
             BackButton(onBack)
         }
     }
+    stackEdited?.let { player ->
+        StackDialog(
+            player, game.settings.startingStack, onDismiss = { stackEdited = null },
+            onConfirm = { stackEdited = null; run(onSetStack(player.id, it)) },
+        )
+    }
+}
+
+/** New stack of [player]; an eliminated player is offered [startingStack] again. */
+@Composable
+private fun StackDialog(player: Player, startingStack: Long, onDismiss: () -> Unit, onConfirm: (Long) -> Unit) {
+    val rebuy = player.status == PlayerStatus.ELIMINATED
+    var text by remember { mutableStateOf((if (rebuy) startingStack else player.stack).toString()) }
+    val stack = text.toLongOrNull()?.takeIf { it > 0 }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(if (rebuy) R.string.players_rebuy_description else R.string.players_edit_stack_description, player.name)) },
+        text = {
+            GlassTextField(
+                text, { text = digitsOnly(it) }, stringResource(R.string.players_add_stack),
+                Modifier.fillMaxWidth().testTag("edit-stack"), KeyboardOptions(keyboardType = KeyboardType.Number),
+            )
+        },
+        confirmButton = {
+            TextButton({ stack?.let(onConfirm) }, enabled = stack != null, colors = InkButton) { Text(stringResource(R.string.settings_save)) }
+        },
+        dismissButton = { TextButton(onDismiss, colors = InkButton) { Text(stringResource(R.string.hand_cancel)) } },
+        containerColor = DialogContainer,
+        titleContentColor = Ink,
+    )
+}
+
+/** Small pill of a player row; [description] names the player for TalkBack. */
+@Composable
+private fun RowPill(@StringRes label: Int, @StringRes description: Int, name: String, enabled: Boolean = true, onClick: () -> Unit) {
+    val text = stringResource(description, name)
+    GlassButton(stringResource(label), onClick, Modifier.semantics { contentDescription = text }, enabled)
 }
 
 @Composable
 private fun PlayerRow(
-    player: Player, canMoveUp: Boolean, canMoveDown: Boolean, onToggle: (PlayerStatus) -> Unit, onMove: (Int) -> Unit,
+    player: Player, canMoveUp: Boolean, canMoveDown: Boolean, chipTracking: Boolean, canEliminate: Boolean,
+    onToggle: (PlayerStatus) -> Unit, onEditStack: () -> Unit, onMove: (Int) -> Unit,
 ) {
     val eliminated = player.status == PlayerStatus.ELIMINATED
     val stack = formatStack(player.stack)
@@ -143,17 +191,33 @@ private fun PlayerRow(
             RowButton(R.string.setup_move_up, R.string.setup_move_up_glyph, player.name, canMoveUp) { onMove(-1) }
             RowButton(R.string.setup_move_down, R.string.setup_move_down_glyph, player.name, canMoveDown) { onMove(1) }
         }
-        // Second line: the Absent / Present pill, so that long names and stacks keep the width of the first line.
-        if (!eliminated) {
-            val absent = player.status == PlayerStatus.ABSENT
-            val description = stringResource(
-                if (absent) R.string.players_set_present_description else R.string.players_set_absent_description, player.name,
-            )
-            GlassButton(
-                stringResource(if (absent) R.string.players_set_present else R.string.players_set_absent),
-                { onToggle(if (absent) PlayerStatus.ACTIVE else PlayerStatus.ABSENT) },
-                Modifier.padding(start = RowStartPadding + AvatarSize + AvatarGap, bottom = 10.dp).semantics { contentDescription = description },
-            )
+        // Second line: the pills, so that long names and stacks keep the width of the first line.
+        // Tracked chips decide who is out (rebuy to come back); without them it is set by hand.
+        Row(
+            Modifier.padding(start = RowStartPadding + AvatarSize + AvatarGap, bottom = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            when (player.status) {
+                PlayerStatus.ACTIVE -> RowPill(R.string.players_set_absent, R.string.players_set_absent_description, player.name) {
+                    onToggle(PlayerStatus.ABSENT)
+                }
+                PlayerStatus.ABSENT -> RowPill(R.string.players_set_present, R.string.players_set_present_description, player.name) {
+                    onToggle(PlayerStatus.ACTIVE)
+                }
+                PlayerStatus.ELIMINATED -> Unit
+            }
+            when {
+                chipTracking && eliminated ->
+                    RowPill(R.string.players_rebuy, R.string.players_rebuy_description, player.name, onClick = onEditStack)
+                chipTracking ->
+                    RowPill(R.string.players_add_stack, R.string.players_edit_stack_description, player.name, onClick = onEditStack)
+                eliminated -> RowPill(R.string.players_reinstate, R.string.players_reinstate_description, player.name) {
+                    onToggle(PlayerStatus.ACTIVE)
+                }
+                else -> RowPill(R.string.players_eliminate, R.string.players_eliminate_description, player.name, canEliminate) {
+                    onToggle(PlayerStatus.ELIMINATED)
+                }
+            }
         }
     }
 }

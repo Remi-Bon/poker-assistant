@@ -2,6 +2,7 @@ package com.pokerassistant.ui
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.hasText
@@ -12,6 +13,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import com.pokerassistant.data.GameStore
+import com.pokerassistant.data.SavedSetup
+import com.pokerassistant.data.SetupStore
 import com.pokerassistant.domain.HandResult
 import com.pokerassistant.domain.PlayerStatus
 import com.pokerassistant.domain.Settings
@@ -114,6 +117,109 @@ class PokerAppTest {
         rule.onNodeWithText("MAIN 2 · NIVEAU 1").assertExists()
         assertEquals(2, vm.game.value!!.handNumber)
         assertEquals(1, ticks)
+    }
+
+    @Test
+    fun typedNamesSurviveAVisitToTheRules() {
+        show(viewModel())
+        rule.onNodeWithTag("name-0").performScrollTo().performTextInput("Léa")
+        rule.onNodeWithText("Juste voir les règles").performClick()
+        rule.onNodeWithText("Retour").performClick()
+        rule.onNodeWithTag("name-0").assertTextContains("Léa")
+    }
+
+    @Test
+    fun newGameStartsFromThePreviousPlayersAndSettings() {
+        val vm = started(settings = Settings(startingStack = 2500, handsPerLevel = 5))
+        show(vm)
+        rule.onNodeWithText("Réglages").performClick()
+        rule.onNodeWithText("Nouvelle partie").performClick()
+        rule.onNodeWithText("Remplacer").performClick()
+        listOf("Léa", "Tom", "Sam").forEachIndexed { i, n -> rule.onNodeWithTag("name-$i").assertTextContains(n) }
+        rule.onNodeWithText("Commencer").performClick()
+        val game = vm.game.value!!
+        assertEquals(listOf("Léa", "Tom", "Sam"), game.players.map { it.name })
+        assertEquals(2500L, game.settings.startingStack)
+        assertEquals(5, game.settings.handsPerLevel)
+    }
+
+    @Test
+    fun systemBackOnPayersReturnsToWinners() {
+        show(started())
+        rule.onNodeWithText("Main suivante").performClick()
+        rule.onNodeWithText("Léa").performClick()
+        rule.onNodeWithTag("gain-1").performTextInput("200")
+        rule.onNodeWithText("Suivant").performClick()
+        rule.onNodeWithText("Qui a payé ?").assertExists()
+        pressBack()
+        rule.onNodeWithText("Qui a gagné ?").assertExists()
+        rule.onNodeWithTag("gain-1").assertTextContains("200")
+        pressBack()
+        assertOnGameScreen()
+    }
+
+    @Test
+    fun rebuyFromTheGameOverScreenReopensTheGame() {
+        val vm = started(names = listOf("Léa", "Tom"))
+        show(vm)
+        rule.runOnIdle { vm.finishHand(HandResult(mapOf(1L to 1000L), mapOf(2L to 1000L))) }
+        rule.onNodeWithText("Joueurs").performClick()
+        rule.onNodeWithText("Recave").performScrollTo().performClick()
+        rule.onNodeWithText("Enregistrer").performClick()
+        rule.onNodeWithText("Retour").performClick()
+        rule.onNodeWithText("MAIN 2 · NIVEAU 1").assertExists()
+    }
+
+    @Test
+    fun chipCaseFillsTheSettingsAndIsRemembered() {
+        val vm = viewModel()
+        show(vm)
+        rule.onNodeWithText("Calculer la cave avec ma mallette").performScrollTo().performClick()
+        rule.onNodeWithText("Pas assez de jetons pour 2 joueurs.").assertExists()
+        rule.onNodeWithText("Utiliser ces réglages").assertIsNotEnabled()
+        listOf(5, 25, 100).forEach { rule.onNodeWithTag("chips-$it").performScrollTo().performTextInput("100") }
+        rule.onNodeWithText("Tapis de départ : 1\u00A0000").assertExists()
+        rule.onNodeWithText("Utiliser ces réglages").performClick()
+        rule.onNodeWithTag("starting-stack").assertTextContains("1000")
+        rule.onNodeWithTag("start-big-blind").assertTextContains("10")
+        rule.onNodeWithTag("fixed-increment").assertTextContains("10")
+        rule.onNodeWithText("Calculer la cave avec ma mallette").performScrollTo().performClick()
+        rule.onNodeWithTag("chips-25").assertTextContains("100")
+        pressBack()
+        rule.onNodeWithText("Commencer").assertExists()
+    }
+
+    @Test
+    fun typedNamesAndSettingsAreSavedAtOnce() {
+        show(viewModel())
+        rule.onNodeWithTag("name-0").performScrollTo().performTextInput("Léa")
+        rule.onNodeWithText("Suivi des jetons").performScrollTo().performClick()
+        rule.waitForIdle()
+        val saved = SetupStore(rule.activity).load()!!
+        assertEquals(listOf("Léa", ""), saved.names)
+        assertEquals(false, saved.settings.chipTrackingEnabled)
+    }
+
+    @Test
+    fun reopenedAppShowsTheSavedNamesAndSettings() {
+        SetupStore(rule.activity).save(SavedSetup(listOf("Léa", "Tom", "Sam"), Settings(startingStack = 2500)))
+        show(viewModel())
+        listOf("Léa", "Tom", "Sam").forEachIndexed { i, n -> rule.onNodeWithTag("name-$i").assertTextContains(n) }
+        rule.onNodeWithTag("starting-stack").assertTextContains("2500")
+    }
+
+    @Test
+    fun postedBlindsAreAlreadyCountedAsPaid() {
+        val vm = started() // Léa deals, Tom small blind 10, Sam big blind 20
+        show(vm)
+        rule.onNodeWithText("Main suivante").performClick()
+        rule.onNodeWithText("Léa").performClick()
+        rule.onNodeWithTag("gain-1").performTextInput("30")
+        rule.onNodeWithText("Suivant").performClick()
+        rule.onNodeWithTag("share-2").assertTextContains("10")
+        rule.onNodeWithTag("share-3").assertTextContains("20")
+        rule.onNodeWithText("Valider").performClick()
+        assertEquals(listOf(1030L, 990L, 980L), vm.game.value!!.players.map { it.stack })
     }
 
     @Test

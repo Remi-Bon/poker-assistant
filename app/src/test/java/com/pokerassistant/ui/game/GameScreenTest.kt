@@ -86,6 +86,18 @@ class GameScreenTest {
     }
 
     @Test
+    fun showsMinimumBetAndRaiseOfTheCurrentLevel() {
+        show(sampleGame(handNumber = 9)) // level 3: 100 / 200
+        rule.onNodeWithText("Mise min. 200 · relance pré-flop min. à 400").assertExists()
+    }
+
+    @Test
+    fun showsWhoActsFirst() {
+        show(sampleGame())
+        rule.onNodeWithText("Parle en premier : Inès avant le flop, Tom après").assertExists()
+    }
+
+    @Test
     fun nextLevelLineSaysOneHandInSingular() {
         show(sampleGame(handNumber = 8))
         rule.onNodeWithText("Prochain niveau dans 1 main · 100 / 200").assertExists()

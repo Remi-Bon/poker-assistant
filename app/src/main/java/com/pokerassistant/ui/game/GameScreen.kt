@@ -42,12 +42,14 @@ import androidx.compose.ui.unit.sp
 import com.pokerassistant.R
 import com.pokerassistant.domain.BlindLevel
 import com.pokerassistant.domain.Game
+import com.pokerassistant.domain.firstToAct
 import com.pokerassistant.domain.handsUntilNextLevel
 import com.pokerassistant.domain.levelAt
 import com.pokerassistant.domain.levelIndexAt
 import com.pokerassistant.domain.nextLevelAt
 import com.pokerassistant.ui.components.ChipStack
 import com.pokerassistant.ui.components.fadingVerticalScroll
+import com.pokerassistant.ui.components.GlassButton
 import com.pokerassistant.ui.components.GlassCard
 import com.pokerassistant.ui.components.formatStack
 import com.pokerassistant.ui.theme.GlassFill
@@ -55,32 +57,48 @@ import com.pokerassistant.ui.theme.Ink
 import com.pokerassistant.ui.theme.InkSoft
 import com.pokerassistant.ui.theme.OnInk
 
-/** The screen everyone at the table looks at. [onUndo] is null when there is nothing to undo. */
+/**
+ * The screen everyone at the table looks at. A null action is not shown (nothing to undo, or a guest who only watches).
+ * [shareCode] is the code guests type, null while the game is not shared; [reportCount] = players who announced their result.
+ */
 @Composable
 fun GameScreen(
     game: Game,
     canAdvance: Boolean,
-    onNextHand: () -> Unit,
+    onNextHand: (() -> Unit)?,
     onOpenRules: () -> Unit,
-    onOpenPlayers: () -> Unit,
-    onOpenSettings: () -> Unit,
+    onOpenPlayers: (() -> Unit)?,
+    onOpenSettings: (() -> Unit)?,
     onUndo: (() -> Unit)?,
+    onShare: (() -> Unit)? = null,
+    shareCode: String? = null,
+    reportCount: Int = 0,
 ) {
     Column(Modifier.fillMaxSize().safeDrawingPadding()) {
         Column(
             Modifier.weight(1f).fadingVerticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
         ) {
             BlindsHeader(game)
+            MinBets(game)
             NextLevelCard(game)
             Spacer(Modifier.height(14.dp))
             RoleCards(game)
+            FirstToActLine(game)
             Text(
                 stringResource(R.string.game_order_title), Modifier.padding(top = 14.dp, bottom = 8.dp),
                 color = InkSoft, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.14.em,
             )
             OrderStrip(game)
+            if (onShare != null) {
+                val label = when {
+                    shareCode == null -> stringResource(R.string.game_share)
+                    reportCount == 0 -> stringResource(R.string.game_shared, shareCode)
+                    else -> stringResource(R.string.game_shared_reports, shareCode, reportCount)
+                }
+                GlassButton(label, onShare, Modifier.fillMaxWidth().padding(top = 14.dp))
+            }
         }
-        NextHandButton(canAdvance, onNextHand)
+        if (onNextHand != null) NextHandButton(canAdvance, onNextHand)
         ActionBar(onOpenRules, onOpenPlayers, onOpenSettings, onUndo)
     }
 }
@@ -134,6 +152,25 @@ private fun BigBlinds(text: String, modifier: Modifier) {
 
 private const val MinBigBlindSp = 14f
 
+@Composable
+private fun FirstToActLine(game: Game) {
+    val first = game.firstToAct() ?: return
+    Text(
+        stringResource(R.string.game_first_to_act, first.preFlop.name, first.postFlop.name),
+        Modifier.padding(start = 4.dp, top = 12.dp), color = Ink, fontSize = 13.sp,
+    )
+}
+
+/** Smallest opening bet (the big blind) and smallest total for the first pre-flop raise (twice the big blind). */
+@Composable
+private fun MinBets(game: Game) {
+    val bigBlind = game.settings.levelAt(game.handNumber).bigBlind
+    Text(
+        stringResource(R.string.game_min_bets, formatStack(bigBlind), formatStack(bigBlind * 2)),
+        Modifier.padding(start = 4.dp, top = 8.dp, bottom = 6.dp), color = Ink, fontSize = 13.sp,
+    )
+}
+
 private fun blindValues(level: BlindLevel) = arrayOf(formatStack(level.smallBlind), formatStack(level.bigBlind))
 
 @Composable
@@ -179,7 +216,7 @@ private fun NextHandButton(canAdvance: Boolean, onNextHand: () -> Unit) {
 }
 
 @Composable
-private fun ActionBar(onOpenRules: () -> Unit, onOpenPlayers: () -> Unit, onOpenSettings: () -> Unit, onUndo: (() -> Unit)?) {
+private fun ActionBar(onOpenRules: () -> Unit, onOpenPlayers: (() -> Unit)?, onOpenSettings: (() -> Unit)?, onUndo: (() -> Unit)?) {
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.SpaceAround,
@@ -187,8 +224,8 @@ private fun ActionBar(onOpenRules: () -> Unit, onOpenPlayers: () -> Unit, onOpen
     ) {
         if (onUndo != null) BarAction(R.string.game_action_undo, onUndo)
         BarAction(R.string.game_action_rules, onOpenRules)
-        BarAction(R.string.game_action_players, onOpenPlayers)
-        BarAction(R.string.game_action_settings, onOpenSettings)
+        if (onOpenPlayers != null) BarAction(R.string.game_action_players, onOpenPlayers)
+        if (onOpenSettings != null) BarAction(R.string.game_action_settings, onOpenSettings)
     }
 }
 

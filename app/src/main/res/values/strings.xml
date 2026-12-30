@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Poker Assistant</string>
+    <string name="app_name" translatable="false">Poker Assistant</string>
     <string name="role_dealer_caption">DEALER</string>
     <string name="role_small_blind_caption">SMALL BLIND</string>
     <string name="role_big_blind_caption">BIG BLIND</string>
@@ -20,12 +20,18 @@
     <string name="game_action_settings">Settings</string>
     <string name="game_action_undo">Undo</string>
     <string name="game_blinds_label">SMALL · BIG BLIND</string>
+    <!-- %1$s is the big blind, %2$s twice the big blind (total bet, not the amount added). -->
+    <string name="game_min_bets">Min. bet %1$s · min. pre-flop raise to %2$s</string>
+    <string name="game_first_to_act">First to act: %1$s before the flop, %2$s after</string>
     <string name="game_order_title">ORDER AROUND THE TABLE</string>
 
     <string name="hand_winners_title">Who won?</string>
     <string name="hand_payers_title">Who paid?</string>
+    <string name="hand_gain_hint">Winnings = chips taken from the others, not counting their own bet. E.g. a pot of 300 including 100 bet by the winner: winnings of 200.</string>
     <string name="hand_gain_label">%1$s\'s winnings</string>
     <string name="hand_share_label">%1$s\'s share</string>
+    <string name="hand_blinds_hint">The blinds are already counted. Tap a player who bet more than their blind.</string>
+    <string name="hand_blind_only">Blind only</string>
     <string name="hand_total">Total won: %1$s</string>
     <string name="hand_remaining">Left to split: %1$s</string>
     <string name="hand_next">Next</string>
@@ -52,7 +58,7 @@
     <string name="error_cannot_change_eliminated">An eliminated player cannot be changed.</string>
     <string name="error_nothing_to_undo">There is nothing to undo.</string>
     <string name="error_starting_stack_locked">The starting stack can no longer be changed.</string>
-    <string name="error_stack_not_positive">The starting stack must be greater than 0.</string>
+    <string name="error_stack_not_positive">The stack must be greater than 0.</string>
     <string name="error_hands_per_level_not_positive">Hands per level must be greater than 0.</string>
     <string name="error_increment_not_positive">The big blind increase must be greater than 0.</string>
     <string name="error_levels_empty">At least one blind level is needed.</string>
@@ -68,12 +74,22 @@
     <string name="setup_remove_glyph" translatable="false">✕</string>
     <string name="setup_move_up_glyph" translatable="false">↑</string>
     <string name="setup_move_down_glyph" translatable="false">↓</string>
+    <string name="setup_chips">Work out the buy-in from my chip case</string>
     <string name="setup_start">Start</string>
     <string name="setup_rules_only">Just view the rules</string>
     <string name="setup_blank_title">Some names are empty</string>
     <string name="setup_blank_message">These players have no name: %1$s. Continue to keep these default names, or go back to enter names.</string>
     <string name="setup_blank_continue">Continue</string>
     <string name="setup_blank_edit">Enter names</string>
+
+    <string name="chips_title">My chip case</string>
+    <string name="chips_hint">Number of chips of each value in the case. Leave empty what you do not have.</string>
+    <string name="chips_of_value">Chips of %1$s</string>
+    <string name="chips_per_player">For each of the %1$d players</string>
+    <string name="chips_line">%1$d × %2$s</string>
+    <string name="chips_blinds">Blinds: %1$s / %2$s, then +%3$s on the big blind per level</string>
+    <string name="chips_not_enough">Not enough chips for %1$d players.</string>
+    <string name="chips_use">Use these settings</string>
 
     <string name="settings_starting_stack">Starting stack</string>
     <string name="settings_chip_tracking">Chip tracking</string>
@@ -95,6 +111,13 @@
     <string name="players_set_present">Present</string>
     <string name="players_set_absent_description">Mark %1$s absent</string>
     <string name="players_set_present_description">Mark %1$s present</string>
+    <string name="players_edit_stack_description">Edit %1$s\'s stack</string>
+    <string name="players_rebuy">Rebuy</string>
+    <string name="players_rebuy_description">Rebuy for %1$s</string>
+    <string name="players_eliminate">Eliminate</string>
+    <string name="players_eliminate_description">Eliminate %1$s</string>
+    <string name="players_reinstate">Reinstate</string>
+    <string name="players_reinstate_description">Reinstate %1$s</string>
     <string name="players_add_title">New player</string>
     <string name="players_add_name">Name</string>
     <string name="players_add_stack">Stack</string>
@@ -113,6 +136,56 @@
     <string name="new_game_confirm_title">Replace the current game?</string>
     <string name="new_game_confirm">Replace</string>
     <string name="new_game_dismiss">Keep</string>
+
+    <string name="game_share">Share / join</string>
+    <string name="game_shared">Game shared · code %1$s</string>
+    <string name="share_title">Share the game</string>
+    <string name="share_intro">The other players watch the game live on their phone, with a code. All phones must be on the same Wi-Fi, or on your hotspot.</string>
+    <string name="share_code_label">Game code</string>
+    <string name="share_with_app">With the app: \"Join a game\", then the code.</string>
+    <string name="share_with_browser">Without the app (iPhone…): open this address in the browser, then type the code.</string>
+    <string name="share_keep_open">Keep this app open on screen during the game.</string>
+    <string name="share_no_network">No local network. Connect to Wi-Fi or turn on your hotspot.</string>
+    <string name="share_start">Start sharing</string>
+    <string name="share_stop">Stop sharing</string>
+    <string name="share_join_other">Join someone else\'s game</string>
+    <string name="join_title">Join a game</string>
+    <string name="join_hint">The code is shown on the host\'s phone. The address is only needed if the game is not found.</string>
+    <string name="join_code">4-digit code</string>
+    <string name="join_address">Address (optional)</string>
+    <string name="join_button">Join</string>
+    <string name="join_searching">Searching…</string>
+    <string name="join_leave">Leave</string>
+    <string name="join_waiting">The host is setting up the game…</string>
+    <string name="join_lost">Connection lost, trying again…</string>
+    <string name="join_wrong_code">Wrong code.</string>
+    <string name="join_too_many_tries">Too many tries. Ask the host to restart sharing.</string>
+    <string name="join_not_found">Game not found. Check the Wi-Fi, or type the address shown on the host\'s phone.</string>
+    <string name="join_unreachable">No game at this address.</string>
+    <string name="join_bad_address">Invalid address. Example: 192.168.1.20:8080</string>
+
+    <string name="game_shared_reports">Code %1$s · results received: %2$d</string>
+    <string name="report_open">I won / paid</string>
+    <string name="report_correct">Change my result</string>
+    <string name="report_sent">Sent. The host still has to confirm the hand.</string>
+    <string name="report_won">Announced: won %1$s</string>
+    <string name="report_paid">Announced: paid %1$s</string>
+    <string name="report_nothing">Announced: paid nothing</string>
+    <string name="report_title">End of the hand</string>
+    <string name="report_who">Who are you?</string>
+    <string name="report_what">In this hand, I…</string>
+    <string name="report_kind_won">Won</string>
+    <string name="report_kind_paid">Paid</string>
+    <string name="report_kind_nothing">Paid nothing</string>
+    <string name="report_amount">Amount</string>
+    <string name="report_paid_hint">Paid = everything you put in the pot, blind included.</string>
+    <string name="report_send">Send to the host</string>
+    <string name="report_refused">Refused: the hand is over, or the amount is more than your stack.</string>
+    <string name="report_unreachable">The host does not answer. Try again.</string>
+
+    <string name="privacy_title">Privacy policy</string>
+    <string name="privacy_text">Poker Assistant collects no personal data. The app has no account, no ads and no analytics, and sends nothing to the developer.\n\nPlayer names, the game and your settings are stored on your phone. If Android backup is on, they may also be copied to your Google account. To delete them, clear the app\'s data or uninstall it.\n\nIf you share a game, player names, stacks and announced results are exchanged directly between phones on the same local network, without going through the internet. These exchanges are protected by a 4-digit code but are not encrypted. Nothing is shared until you start sharing.\n\nThe network permission is only used for this sharing.\n\nFor any question, use the contact address shown on the app\'s Play Store page.</string>
+    <string name="privacy_close">Close</string>
 
     <string name="rules_tab_hands">Hands</string>
     <string name="rules_tab_flow">Flow</string>
@@ -167,6 +240,11 @@
     <string name="raise_allin_1">All-in: bet the rest of your stack.</string>
     <string name="raise_allin_2">An all-in player can win from each opponent only the amount they bet themselves.</string>
 
+    <string name="hard_show_title">Showing your cards or not</string>
+    <string name="hard_show_1">Everyone folds except one player: they win the pot without showing their cards. Players who fold show nothing either.</string>
+    <string name="hard_show_2">After the river, if at least 2 players remain (even if everyone checked), it is the showdown: to win the pot, you must show both your cards.</string>
+    <string name="hard_show_3">When it is their turn to show, a beaten player may discard face down: they give up the pot.</string>
+    <string name="hard_show_4">All-in with no more betting possible: the players still in show their cards right away, before the rest of the board (tournament rule).</string>
     <string name="hard_tie_title">Tie</string>
     <string name="hard_tie_1">Tie: with equal hands, the pot is split equally.</string>
     <string name="hard_tie_2">An odd chip goes to the first winner to the left of the dealer.</string>

@@ -183,6 +183,10 @@ class RulesTest {
             "Un joueur all-in ne peut gagner, de chaque adversaire, que le montant qu'il a lui-même misé.",
         )
         val hard = listOf(
+            "Tout le monde se couche sauf un joueur : il gagne le pot sans montrer ses cartes. Ceux qui se couchent ne montrent rien non plus.",
+            "Après la river, s'il reste au moins 2 joueurs (même si tout le monde a checké), c'est l'abattage : pour gagner le pot, il faut montrer ses 2 cartes.",
+            "À son tour de montrer, un joueur battu peut jeter ses cartes face cachée : il renonce au pot.",
+            "All-in et plus aucune enchère possible : les joueurs encore en jeu montrent leurs cartes tout de suite, avant la fin du board (règle de tournoi).",
             "Égalité : à mains équivalentes, le pot est partagé à parts égales.",
             "S'il reste un jeton impair, il va au premier gagnant à gauche du donneur.",
             "Kicker : à rang égal, la plus haute carte restante départage.",

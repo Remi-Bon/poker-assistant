@@ -15,7 +15,11 @@ import com.pokerassistant.domain.GameError
 import com.pokerassistant.domain.HandResult
 import com.pokerassistant.domain.Player
 import com.pokerassistant.domain.PlayerStatus
+import com.pokerassistant.share.HandReport
 import com.pokerassistant.ui.theme.PokerTheme
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
@@ -34,11 +38,11 @@ class HandResultScreenTest {
     private var skips = 0
     private var cancels = 0
 
-    private fun show(list: List<Player> = players, errors: List<GameError> = emptyList()) {
+    private fun show(list: List<Player> = players, errors: List<GameError> = emptyList(), blinds: Map<Long, Long> = emptyMap(), reports: () -> Map<Long, HandReport> = { emptyMap() }) {
         rule.setContent {
             PokerTheme {
                 HandResultScreen(
-                    list, onValidate = { validated = it; errors }, onSkip = { skips++ }, onCancel = { cancels++ },
+                    list, onValidate = { validated = it; errors }, onSkip = { skips++ }, onCancel = { cancels++ }, blinds = blinds, reports = reports(),
                 )
             }
         }
@@ -77,6 +81,76 @@ class HandResultScreenTest {
         rule.onNodeWithText("À répartir : 0").assertExists()
         validate()
         assertEquals(HandResult(mapOf(1L to 300L), mapOf(2L to 150L, 3L to 150L)), validated)
+    }
+
+    private val four = players + Player(4, "Max", 1000)
+    private val blinds = mapOf(2L to 10L, 3L to 20L) // Tom small, Sam big
+
+    @Test
+    fun postedBlindsAreCountedAndTheRestIsSharedByTheOtherPayers() {
+        show(four, blinds = blinds)
+        winner("Léa", 1, "330")
+        next()
+        rule.onNodeWithText("À répartir : 300").assertExists()
+        tap("Max")
+        validate()
+        assertEquals(HandResult(mapOf(1L to 330L), mapOf(2L to 10L, 3L to 20L, 4L to 300L)), validated)
+    }
+
+    @Test
+    fun tappingABlindMakesItAnOrdinaryPayerThenRemovesIt() {
+        show(four, blinds = blinds)
+        winner("Léa", 1, "310")
+        next()
+        tap("Sam")
+        rule.onNodeWithTag("share-3").assertTextContains("300")
+        rule.onNodeWithTag("share-2").assertTextContains("10")
+        tap("Sam")
+        rule.onNodeWithTag("share-3").assertDoesNotExist()
+    }
+
+    @Test
+    fun winningBlindDoesNotPayAndASingleLoserPaysEverything() {
+        show(blinds = blinds)
+        winner("Sam", 3, "10")
+        next()
+        rule.onNodeWithTag("share-3").assertDoesNotExist()
+        rule.onNodeWithTag("share-2").assertTextContains("10")
+        rule.onNodeWithText("Retour").performClick()
+        winner("Léa", 1, "290")
+        next()
+        rule.onNodeWithTag("share-2").assertTextContains("300")
+    }
+
+    private fun report(id: Long, won: Boolean, amount: Long) = id to HandReport(1, id, won, amount)
+
+    @Test
+    fun reportsFillTheFormAndTheHostCompletesTheOthers() {
+        show(four, blinds = blinds, reports = { mapOf(report(1, true, 330), report(4, false, 200)) })
+        rule.onNodeWithText("Annonce : gagné 330").assertExists()
+        rule.onNodeWithTag("gain-1").assertTextContains("330")
+        next()
+        rule.onNodeWithTag("share-4").assertTextContains("200")
+        rule.onNodeWithTag("share-2").assertTextContains("10")
+        rule.onNodeWithText("À répartir : 100").assertExists()
+        tap("Sam") // the big blind has no phone and called
+        validate()
+        assertEquals(HandResult(mapOf(1L to 330L), mapOf(2L to 10L, 3L to 120L, 4L to 200L)), validated)
+    }
+
+    @Test
+    fun aCorrectedReportReplacesTheFirstAndKeepsWhatTheHostTypedForOthers() {
+        var reports by mutableStateOf(mapOf(report(2, true, 50)))
+        show(reports = { reports })
+        winner("Léa", 1, "300")
+        rule.runOnIdle { reports = mapOf(report(2, false, 300)) }
+        rule.onNodeWithTag("gain-2").assertDoesNotExist()
+        rule.onNodeWithTag("gain-1").assertTextContains("300")
+        next()
+        rule.onNodeWithTag("share-2").assertTextContains("300")
+        rule.runOnIdle { reports = mapOf(report(2, false, 0)) }
+        rule.onNodeWithTag("share-2").assertDoesNotExist()
+        assertEquals(null, validated)
     }
 
     @Test

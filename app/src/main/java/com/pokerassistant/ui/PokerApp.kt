@@ -15,11 +15,15 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -30,10 +34,24 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pokerassistant.R
+import com.pokerassistant.data.ChipCaseStore
+import com.pokerassistant.data.SavedSetup
+import com.pokerassistant.data.SetupStore
+import com.pokerassistant.domain.Game
 import com.pokerassistant.domain.GameError
+import com.pokerassistant.domain.Settings
 import com.pokerassistant.domain.activePlayers
+import com.pokerassistant.domain.levelAt
 import com.pokerassistant.domain.levelIndexAt
 import com.pokerassistant.domain.winner
+import com.pokerassistant.share.FetchResult
+import com.pokerassistant.share.GameHost
+import com.pokerassistant.share.HandReport
+import com.pokerassistant.share.JoinResult
+import com.pokerassistant.share.SendResult
+import com.pokerassistant.share.fetchGame
+import com.pokerassistant.share.joinGame
+import com.pokerassistant.share.sendReport
 import com.pokerassistant.ui.components.GlassCard
 import com.pokerassistant.ui.game.GameOverScreen
 import com.pokerassistant.ui.game.GameScreen
@@ -41,10 +59,16 @@ import com.pokerassistant.ui.hand.HandResultScreen
 import com.pokerassistant.ui.manage.PlayersScreen
 import com.pokerassistant.ui.manage.SettingsScreen
 import com.pokerassistant.ui.rules.RulesScreen
+import com.pokerassistant.ui.setup.ChipsScreen
+import com.pokerassistant.ui.setup.SettingsFormState
 import com.pokerassistant.ui.setup.SetupScreen
+import com.pokerassistant.ui.share.GuestScreen
+import com.pokerassistant.ui.share.JoinScreen
+import com.pokerassistant.ui.share.ShareScreen
 import com.pokerassistant.ui.theme.GradientBackground
 import com.pokerassistant.ui.theme.Ink
 import com.pokerassistant.ui.theme.InkSoft
+import kotlinx.coroutines.delay
 
 sealed interface Screen {
     data object Setup : Screen
@@ -53,7 +77,13 @@ sealed interface Screen {
     data object Players : Screen
     data object Settings : Screen
     data object Rules : Screen
+    data object Chips : Screen
+    data object Share : Screen
+    data object Join : Screen
 }
+
+private val NoGameNeeded = setOf(Screen.Rules, Screen.Chips, Screen.Join)
+private const val REFRESH_MS = 2000L
 
 /**
  * The whole app: one screen at a time, chosen by a plain state (no navigation library).
@@ -67,11 +97,58 @@ fun PokerApp(viewModel: GameViewModel, onHaptic: (() -> Unit)? = null) {
     var confirmNewGame by remember { mutableStateOf(false) }
     var confirmUndo by remember { mutableStateOf(false) }
     val view = LocalView.current
+    val host = remember { GameHost(view.context.applicationContext) { viewModel.game.value } }
+    DisposableEffect(Unit) { onDispose(host::stop) }
+    val shareInfo by host.info.collectAsState()
+    val reports by host.reports.collectAsState()
+    LaunchedEffect(game?.handNumber) { host.keepReportsOf(game?.handNumber) }
+    // Guest side: the game joined on another phone, refreshed while it is joined, whatever the screen.
+    var joined by remember { mutableStateOf<JoinResult.Joined?>(null) }
+    var joinedGame by remember { mutableStateOf<Game?>(null) }
+    var joinedReports by remember { mutableStateOf(emptyList<HandReport>()) }
+    var joinedAs by remember { mutableStateOf<Long?>(null) } // player the guest said they are
+    var joinedLost by remember { mutableStateOf(false) }
+    var joinError by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(joined) {
+        val from = joined ?: return@LaunchedEffect
+        while (true) {
+            when (val result = fetchGame(from.address, from.code)) {
+                is FetchResult.Ok -> {
+                    joinedGame = result.game
+                    joinedReports = result.reports
+                    if (result.game?.players?.none { it.id == joinedAs } != false) joinedAs = null
+                    joinedLost = false
+                }
+                FetchResult.Unreachable -> joinedLost = true
+                else -> { // sharing was restarted with another code
+                    joinError = R.string.join_wrong_code
+                    joined = null
+                }
+            }
+            delay(REFRESH_MS)
+        }
+    }
+    // Kept here so the setup form survives a visit to the rules, and starts from the previous game's players and settings.
+    // Saved at every edit, so it also survives closing the app.
+    val setupStore = remember { SetupStore(view.context) }
+    val savedSetup = remember { setupStore.load() }
+    val setupNames = remember { (savedSetup?.names ?: listOf("", "")).toMutableStateList() }
+    var setupForm by remember { mutableStateOf(SettingsFormState.from(savedSetup?.settings ?: Settings())) }
+    LaunchedEffect(Unit) {
+        snapshotFlow { SavedSetup(setupNames.toList(), setupForm.toSettings()) }.collect(setupStore::save)
+    }
+    val chipCase = remember { ChipCaseStore(view.context) }
     val tick: () -> Unit = onHaptic ?: { view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP); Unit }
 
     fun go(to: Screen) {
         error = null
         screen = to
+    }
+
+    fun leave() {
+        joined = null
+        joinError = null
+        go(Screen.Game)
     }
 
     fun finishWithoutResult() {
@@ -82,16 +159,55 @@ fun PokerApp(viewModel: GameViewModel, onHaptic: (() -> Unit)? = null) {
     }
 
     val current = game
-    val shown = if (current == null && screen != Screen.Rules) Screen.Setup else screen // rules are readable without a game
+    val shown = if (current == null && screen !in NoGameNeeded) Screen.Setup else screen
     val winner = current?.winner
-    BackHandler(enabled = shown != Screen.Game && shown != Screen.Setup) { go(Screen.Game) }
+    val backToGame = { go(if (joined != null) Screen.Join else Screen.Game) }
+    BackHandler(enabled = shown != Screen.Game && shown != Screen.Setup) { if (shown == Screen.Join) leave() else backToGame() }
 
-    val levelIndex = current?.let { it.settings.levelIndexAt(it.handNumber) } ?: 0
+    val levelIndex = (if (joined != null) joinedGame else current)?.let { it.settings.levelIndexAt(it.handNumber) } ?: 0
     GradientBackground(levelIndex) {
         Box(Modifier.fillMaxSize().safeDrawingPadding()) {
             when {
-                shown == Screen.Rules -> RulesScreen(onBack = { go(Screen.Game) })
-                current == null || shown == Screen.Setup -> SetupScreen(onOpenRules = { go(Screen.Rules) }) { names, settings ->
+                shown == Screen.Rules -> RulesScreen(onBack = backToGame)
+                shown == Screen.Join -> if (joined == null) {
+                    JoinScreen(
+                        joinError, join = { code, address -> joinGame(view.context, code, address) },
+                        onJoined = {
+                            joinedGame = null
+                            joinedReports = emptyList()
+                            joinedAs = null
+                            joinedLost = false
+                            joinError = null
+                            joined = it
+                        },
+                        onBack = ::leave,
+                    )
+                } else {
+                    GuestScreen(
+                        joinedGame, joinedLost, onOpenRules = { go(Screen.Rules) }, onLeave = ::leave,
+                        me = joinedAs, myReport = joinedReports.firstOrNull { it.player == joinedAs }, onPickMe = { joinedAs = it },
+                        send = { report ->
+                            val to = joined
+                            if (to == null) SendResult.UNREACHABLE
+                            else sendReport(to.address, to.code, report).also {
+                                // Shown at once; the next refresh brings the host's own list.
+                                if (it == SendResult.SENT) joinedReports = joinedReports.filter { r -> r.player != report.player } + report
+                            }
+                        },
+                    )
+                }
+                shown == Screen.Share -> ShareScreen(
+                    shareInfo, onStart = host::start, onStop = host::stop, onJoinOther = { go(Screen.Join) }, onBack = { go(Screen.Game) },
+                )
+                shown == Screen.Chips -> ChipsScreen(
+                    chipCase.load(), players = setupNames.size, onCaseChange = chipCase::save,
+                    onUse = {
+                        setupForm.use(it)
+                        go(Screen.Setup)
+                    },
+                    onBack = { go(Screen.Setup) },
+                )
+                current == null || shown == Screen.Setup -> SetupScreen({ go(Screen.Rules) }, { go(Screen.Chips) }, { go(Screen.Join) }, setupNames, setupForm) { names, settings ->
                     viewModel.startNewGame(names, settings).also { if (it.isEmpty()) go(Screen.Game) }
                 }
                 shown == Screen.HandResult -> HandResultScreen(
@@ -106,9 +222,13 @@ fun PokerApp(viewModel: GameViewModel, onHaptic: (() -> Unit)? = null) {
                     },
                     onSkip = ::finishWithoutResult,
                     onCancel = { go(Screen.Game) },
+                    reports = reports.filterValues { it.hand == current.handNumber },
+                    blinds = current.settings.levelAt(current.handNumber).let {
+                        mapOf(current.roles.smallBlindId to it.smallBlind, current.roles.bigBlindId to it.bigBlind)
+                    },
                 )
                 shown == Screen.Players -> PlayersScreen(
-                    current, viewModel::addPlayer, viewModel::setPlayerStatus, viewModel::movePlayer, onBack = { go(Screen.Game) },
+                    current, viewModel::addPlayer, viewModel::setPlayerStatus, viewModel::setStack, viewModel::movePlayer, onBack = { go(Screen.Game) },
                 )
                 shown == Screen.Settings -> Column {
                     Box(Modifier.weight(1f)) {
@@ -121,7 +241,8 @@ fun PokerApp(viewModel: GameViewModel, onHaptic: (() -> Unit)? = null) {
                     NewGameAction { confirmNewGame = true }
                 }
                 winner != null -> GameOverScreen(
-                    winner, onUndo = { confirmUndo = true }, onNewGame = { confirmNewGame = true }, levelIndex = levelIndex,
+                    winner, onUndo = if (current.history.isEmpty()) null else ({ confirmUndo = true }),
+                    onNewGame = { confirmNewGame = true }, onOpenPlayers = { go(Screen.Players) }, levelIndex = levelIndex,
                 )
                 else -> {
                     val canAdvance = current.activePlayers().size >= 2 && winner == null
@@ -139,6 +260,9 @@ fun PokerApp(viewModel: GameViewModel, onHaptic: (() -> Unit)? = null) {
                                 onOpenPlayers = { go(Screen.Players) },
                                 onOpenSettings = { go(Screen.Settings) },
                                 onUndo = if (current.history.isEmpty()) null else ({ confirmUndo = true }),
+                                onShare = { go(Screen.Share) },
+                                shareCode = shareInfo?.code,
+                                reportCount = reports.values.count { it.hand == current.handNumber },
                             )
                         }
                     }
@@ -173,6 +297,13 @@ fun PokerApp(viewModel: GameViewModel, onHaptic: (() -> Unit)? = null) {
             confirmButton = {
                 TextButton({
                     confirmNewGame = false
+                    viewModel.game.value?.let { old ->
+                        setupNames.clear()
+                        // An eliminated player may have come back under the same name: keep one.
+                        setupNames.addAll(old.players.map { it.name }.distinctBy { it.lowercase() })
+                        while (setupNames.size < 2) setupNames.add("")
+                        setupForm = SettingsFormState.from(old.settings)
+                    }
                     viewModel.abandonGame()
                     go(Screen.Setup)
                 }, colors = InkButton) { Text(stringResource(R.string.new_game_confirm)) }

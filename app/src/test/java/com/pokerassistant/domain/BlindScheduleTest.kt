@@ -103,4 +103,13 @@ class BlindScheduleTest {
         assertEquals(2, s.levelIndexAt(5))
         assertEquals(0, s.copy(escalationEnabled = false).levelIndexAt(10_000))
     }
+
+    @Test
+    fun extremeSettingsNeitherCrashNorOverflow() {
+        val huge = Settings(handsPerLevel = Int.MAX_VALUE)
+        (1..3).forEach { assertEquals(huge.levels[1], huge.nextLevelAt(it)) }
+        val fast = Settings(handsPerLevel = 1)
+        val bigs = (1..500).map { fast.levelAt(it).bigBlind }
+        assertEquals(bigs.sorted().distinct(), bigs)
+    }
 }

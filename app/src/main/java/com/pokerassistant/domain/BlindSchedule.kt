@@ -5,6 +5,9 @@ import kotlin.math.log10
 import kotlin.math.pow
 
 object BlindLevels {
+    /** Keeps very long games far from Long overflow. */
+    private const val MAX_RAW = 1e12
+
     /**
      * Big blind of rank i = start * growth^i, rounded (half up) to a step payable in chips: 10 below 100, else
      * 5 * 10^(digits - 2). Level 0 is exactly [startBigBlind]; never below 10; strictly increasing.
@@ -12,7 +15,7 @@ object BlindLevels {
     fun generate(startBigBlind: Long, count: Int, growth: Double = 1.5): List<BlindLevel> {
         var previous = 0L
         return List(count) { i ->
-            val raw = startBigBlind * growth.pow(i)
+            val raw = minOf(startBigBlind * growth.pow(i), MAX_RAW)
             val step = if (raw < 100) 10L else 5 * 10.0.pow(floor(log10(raw)).toInt() - 1).toLong()
             var big = if (i == 0) startBigBlind else maxOf(floor(raw / step + 0.5).toLong() * step, 10L)
             if (big <= previous) big = previous + step
@@ -24,14 +27,21 @@ object BlindLevels {
 
 /** Zero-based level rank played at [handNumber]; may exceed [Settings.levels]' last index (see [levelAt]). */
 fun Settings.levelIndexAt(handNumber: Int): Int =
-    if (escalationEnabled) (handNumber - 1) / handsPerLevel else 0
+    baseLevel + if (escalationEnabled) (handNumber - baseHand) / handsPerLevel else 0
 
 /**
  * Past the end of [Settings.levels] the blinds keep growing by the same 1.5x per level, so a game cannot stall on a
  * plateau. Requires [validate] to pass first (non-empty levels, positive handsPerLevel).
  */
-fun Settings.levelAt(handNumber: Int): BlindLevel {
-    val i = levelIndexAt(handNumber)
+fun Settings.levelAt(handNumber: Int): BlindLevel = blindsOfLevel(levelIndexAt(handNumber))
+
+private fun Settings.blindsOfLevel(i: Int): BlindLevel {
+    if (baseBigBlind > 0) {
+        val steps = i - baseLevel
+        if (fixedIncrement == 0L) return BlindLevels.generate(baseBigBlind, steps + 1, growth).last()
+        val big = baseBigBlind + steps * fixedIncrement
+        return BlindLevel(smallBlind = (big + 1) / 2, bigBlind = big)
+    }
     if (fixedIncrement > 0) {
         val big = levels.first().bigBlind + i * fixedIncrement
         return BlindLevel(smallBlind = (big + 1) / 2, bigBlind = big)
@@ -57,8 +67,26 @@ fun Settings.scaledToChips(playerCount: Int): Settings {
 
 /** Null only when escalation is off. */
 fun Settings.nextLevelAt(handNumber: Int): BlindLevel? =
-    if (escalationEnabled) levelAt(handNumber + handsPerLevel) else null
+    if (escalationEnabled) blindsOfLevel(levelIndexAt(handNumber) + 1) else null
 
 /** Null when escalation is off. Requires [validate] to pass first. */
 fun Settings.handsUntilNextLevel(handNumber: Int): Int? =
-    if (escalationEnabled) handsPerLevel - (handNumber - 1) % handsPerLevel else null
+    if (escalationEnabled) handsPerLevel - (handNumber - baseHand) % handsPerLevel else null
+
+/**
+ * These settings, replacing [old] during hand [handNumber]: the level and its blinds stay the ones being played, only
+ * what follows changes. A new first big blind is applied at once (as is when the blinds do not rise).
+ */
+internal fun Settings.continuing(old: Settings, handNumber: Int): Settings {
+    val sameStart = levels.first() == old.levels.first()
+    if (sameStart && escalationEnabled == old.escalationEnabled && handsPerLevel == old.handsPerLevel &&
+        fixedIncrement == old.fixedIncrement
+    ) return copy(baseHand = old.baseHand, baseLevel = old.baseLevel, baseBigBlind = old.baseBigBlind)
+    val levelStart = if (old.escalationEnabled) handNumber - (handNumber - old.baseHand) % old.handsPerLevel else handNumber
+    val levelsStillApply = old.baseBigBlind == 0L && fixedIncrement == old.fixedIncrement
+    return copy(
+        baseHand = maxOf(levelStart, handNumber - handsPerLevel + 1), // a shorter level ends after this hand at the earliest
+        baseLevel = if (sameStart || escalationEnabled) old.levelIndexAt(handNumber) else 0,
+        baseBigBlind = if (!sameStart || levelsStillApply) 0 else old.levelAt(handNumber).bigBlind,
+    )
+}

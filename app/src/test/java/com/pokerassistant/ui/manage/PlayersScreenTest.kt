@@ -47,15 +47,17 @@ class PlayersScreenTest {
     private val statusCalls = mutableListOf<Pair<Long, PlayerStatus>>()
     private val moveCalls = mutableListOf<Pair<Long, Int>>()
     private val addCalls = mutableListOf<Triple<String, Long, Long>>()
+    private val stackCalls = mutableListOf<Pair<Long, Long>>()
     private var backCalls = 0
 
-    private fun show(addErrors: List<GameError> = emptyList()) {
+    private fun show(addErrors: List<GameError> = emptyList(), game: Game = this.game) {
         rule.setContent {
             PokerTheme {
                 PlayersScreen(
                     game,
                     onAdd = { n, after, stack -> addCalls += Triple(n, after, stack); addErrors },
                     onSetStatus = { id, s -> statusCalls += id to s; emptyList() },
+                    onSetStack = { id, s -> stackCalls += id to s; emptyList() },
                     onMove = { id, i -> moveCalls += id to i; emptyList() },
                     onBack = { backCalls++ },
                 )
@@ -101,6 +103,30 @@ class PlayersScreenTest {
         show()
         rule.onNodeWithContentDescription("Marquer Bob absent").assertDoesNotExist()
         rule.onNodeWithContentDescription("Marquer Bob présent").assertDoesNotExist()
+    }
+
+    @Test
+    fun stackCanBeCorrectedAndEliminatedPlayerCanRebuy() {
+        show()
+        rule.onNodeWithContentDescription("Modifier le tapis de Léa").performScrollTo().performClick()
+        rule.onNodeWithTag("edit-stack").assertTextContains("1500")
+        rule.onNodeWithTag("edit-stack").performTextReplacement("0")
+        rule.onNodeWithText("Enregistrer").assertIsNotEnabled()
+        rule.onNodeWithTag("edit-stack").performTextReplacement("1700")
+        rule.onNodeWithText("Enregistrer").performClick()
+        rule.onNodeWithContentDescription("Recave de Bob").performScrollTo().performClick()
+        rule.onNodeWithText("Enregistrer").performClick()
+        assertEquals(listOf(1L to 1700L, 4L to 1000L), stackCalls)
+        rule.onNodeWithContentDescription("Éliminer Léa").assertDoesNotExist()
+    }
+
+    @Test
+    fun withoutChipTrackingPlayersAreEliminatedAndReinstatedByHand() {
+        show(game = game.copy(settings = game.settings.copy(chipTrackingEnabled = false)))
+        rule.onNodeWithContentDescription("Éliminer Léa").performScrollTo().performClick()
+        rule.onNodeWithContentDescription("Réintégrer Bob").performScrollTo().performClick()
+        assertEquals(listOf(1L to PlayerStatus.ELIMINATED, 4L to PlayerStatus.ACTIVE), statusCalls)
+        rule.onNodeWithContentDescription("Modifier le tapis de Léa").assertDoesNotExist()
     }
 
     @Test

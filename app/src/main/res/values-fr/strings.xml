@@ -19,12 +19,18 @@
     <string name="game_action_settings">Réglages</string>
     <string name="game_action_undo">Annuler</string>
     <string name="game_blinds_label">PETITE · GROSSE BLIND</string>
+    <!-- %1$s is the big blind, %2$s twice the big blind (total bet, not the amount added). -->
+    <string name="game_min_bets">Mise min. %1$s · relance pré-flop min. à %2$s</string>
+    <string name="game_first_to_act">Parle en premier : %1$s avant le flop, %2$s après</string>
     <string name="game_order_title">ORDRE AUTOUR DE LA TABLE</string>
 
     <string name="hand_winners_title">Qui a gagné ?</string>
     <string name="hand_payers_title">Qui a payé ?</string>
+    <string name="hand_gain_hint">Gain = jetons pris aux autres, sans compter sa propre mise. Ex. : pot de 300 dont 100 misés par le gagnant, gain de 200.</string>
     <string name="hand_gain_label">Gain de %1$s</string>
     <string name="hand_share_label">Part de %1$s</string>
+    <string name="hand_blinds_hint">Les blinds sont déjà comptées. Touche un joueur s\'il a misé plus que sa blind.</string>
+    <string name="hand_blind_only">Blind seulement</string>
     <string name="hand_total">Total gagné : %1$s</string>
     <string name="hand_remaining">À répartir : %1$s</string>
     <string name="hand_next">Suivant</string>
@@ -51,7 +57,7 @@
     <string name="error_cannot_change_eliminated">Un joueur éliminé ne peut pas être modifié.</string>
     <string name="error_nothing_to_undo">Il n\'y a rien à annuler.</string>
     <string name="error_starting_stack_locked">Le tapis de départ ne peut plus être modifié.</string>
-    <string name="error_stack_not_positive">Le tapis de départ doit être supérieur à 0.</string>
+    <string name="error_stack_not_positive">Le tapis doit être supérieur à 0.</string>
     <string name="error_hands_per_level_not_positive">Le nombre de mains par niveau doit être supérieur à 0.</string>
     <string name="error_increment_not_positive">La hausse de la grosse blind doit être supérieure à 0.</string>
     <string name="error_levels_empty">Il faut au moins un niveau de blinds.</string>
@@ -64,12 +70,22 @@
     <string name="setup_remove_player">Supprimer %1$s</string>
     <string name="setup_move_up">Monter %1$s</string>
     <string name="setup_move_down">Descendre %1$s</string>
+    <string name="setup_chips">Calculer la cave avec ma mallette</string>
     <string name="setup_start">Commencer</string>
     <string name="setup_rules_only">Juste voir les règles</string>
     <string name="setup_blank_title">Des noms sont vides</string>
     <string name="setup_blank_message">Ces joueurs n\'ont pas de nom : %1$s. Continuer garde ces noms par défaut, ou retourne saisir les noms.</string>
     <string name="setup_blank_continue">Continuer</string>
     <string name="setup_blank_edit">Saisir les noms</string>
+
+    <string name="chips_title">Ma mallette</string>
+    <string name="chips_hint">Nombre de jetons de chaque valeur dans la mallette. Laisse vide ce que tu n\'as pas.</string>
+    <string name="chips_of_value">Jetons de %1$s</string>
+    <string name="chips_per_player">Pour chacun des %1$d joueurs</string>
+    <string name="chips_line">%1$d × %2$s</string>
+    <string name="chips_blinds">Blinds : %1$s / %2$s, puis +%3$s à la grosse blind par niveau</string>
+    <string name="chips_not_enough">Pas assez de jetons pour %1$d joueurs.</string>
+    <string name="chips_use">Utiliser ces réglages</string>
 
     <string name="settings_starting_stack">Tapis de départ</string>
     <string name="settings_chip_tracking">Suivi des jetons</string>
@@ -91,6 +107,13 @@
     <string name="players_set_present">Présent</string>
     <string name="players_set_absent_description">Marquer %1$s absent</string>
     <string name="players_set_present_description">Marquer %1$s présent</string>
+    <string name="players_edit_stack_description">Modifier le tapis de %1$s</string>
+    <string name="players_rebuy">Recave</string>
+    <string name="players_rebuy_description">Recave de %1$s</string>
+    <string name="players_eliminate">Éliminer</string>
+    <string name="players_eliminate_description">Éliminer %1$s</string>
+    <string name="players_reinstate">Réintégrer</string>
+    <string name="players_reinstate_description">Réintégrer %1$s</string>
     <string name="players_add_title">Nouveau joueur</string>
     <string name="players_add_name">Nom</string>
     <string name="players_add_stack">Tapis</string>
@@ -109,6 +132,56 @@
     <string name="new_game_confirm_title">Remplacer la partie en cours ?</string>
     <string name="new_game_confirm">Remplacer</string>
     <string name="new_game_dismiss">Garder</string>
+
+    <string name="game_share">Partager / rejoindre</string>
+    <string name="game_shared">Partie partagée · code %1$s</string>
+    <string name="share_title">Partager la partie</string>
+    <string name="share_intro">Les autres joueurs voient la partie en direct sur leur téléphone, avec un code. Tous les téléphones doivent être sur le même Wi-Fi, ou sur ton partage de connexion.</string>
+    <string name="share_code_label">Code de la partie</string>
+    <string name="share_with_app">Avec l\'app : « Rejoindre une partie », puis le code.</string>
+    <string name="share_with_browser">Sans l\'app (iPhone…) : ouvrir cette adresse dans le navigateur, puis taper le code.</string>
+    <string name="share_keep_open">Garde cette app ouverte à l\'écran pendant la partie.</string>
+    <string name="share_no_network">Aucun réseau local. Connecte-toi au Wi-Fi ou active le partage de connexion.</string>
+    <string name="share_start">Démarrer le partage</string>
+    <string name="share_stop">Arrêter le partage</string>
+    <string name="share_join_other">Rejoindre la partie d\'un autre</string>
+    <string name="join_title">Rejoindre une partie</string>
+    <string name="join_hint">Le code est affiché sur le téléphone de l\'hôte. L\'adresse ne sert que si la partie n\'est pas trouvée.</string>
+    <string name="join_code">Code à 4 chiffres</string>
+    <string name="join_address">Adresse (facultatif)</string>
+    <string name="join_button">Rejoindre</string>
+    <string name="join_searching">Recherche…</string>
+    <string name="join_leave">Quitter</string>
+    <string name="join_waiting">L\'hôte prépare la partie…</string>
+    <string name="join_lost">Connexion perdue, nouvel essai…</string>
+    <string name="join_wrong_code">Code incorrect.</string>
+    <string name="join_too_many_tries">Trop d\'essais. Demande à l\'hôte de relancer le partage.</string>
+    <string name="join_not_found">Partie introuvable. Vérifie le Wi-Fi, ou saisis l\'adresse affichée chez l\'hôte.</string>
+    <string name="join_unreachable">Aucune partie à cette adresse.</string>
+    <string name="join_bad_address">Adresse invalide. Exemple : 192.168.1.20:8080</string>
+
+    <string name="game_shared_reports">Code %1$s · annonces reçues : %2$d</string>
+    <string name="report_open">J\'ai gagné / payé</string>
+    <string name="report_correct">Corriger mon annonce</string>
+    <string name="report_sent">Envoyé. L\'hôte doit encore valider la main.</string>
+    <string name="report_won">Annonce : gagné %1$s</string>
+    <string name="report_paid">Annonce : payé %1$s</string>
+    <string name="report_nothing">Annonce : rien payé</string>
+    <string name="report_title">Fin de la main</string>
+    <string name="report_who">Qui es-tu ?</string>
+    <string name="report_what">Pour cette main, j\'ai…</string>
+    <string name="report_kind_won">Gagné</string>
+    <string name="report_kind_paid">Payé</string>
+    <string name="report_kind_nothing">Rien payé</string>
+    <string name="report_amount">Montant</string>
+    <string name="report_paid_hint">Payé = tout ce que tu as mis dans le pot, blind comprise.</string>
+    <string name="report_send">Envoyer à l\'hôte</string>
+    <string name="report_refused">Refusé : la main est finie, ou le montant dépasse ton tapis.</string>
+    <string name="report_unreachable">L\'hôte ne répond pas. Réessaie.</string>
+
+    <string name="privacy_title">Politique de confidentialité</string>
+    <string name="privacy_text">Poker Assistant ne collecte aucune donnée personnelle. L\'app n\'a ni compte, ni publicité, ni outil de statistiques, et n\'envoie rien au développeur.\n\nLes noms des joueurs, la partie et tes réglages sont enregistrés sur ton téléphone. Si la sauvegarde Android est activée, ils peuvent aussi être copiés sur ton compte Google. Pour les effacer, efface les données de l\'app ou désinstalle-la.\n\nSi tu partages une partie, les noms, les tapis et les annonces des joueurs sont échangés directement entre les téléphones du même réseau local, sans passer par internet. Ces échanges sont protégés par un code à 4 chiffres mais ne sont pas chiffrés. Rien n\'est partagé tant que tu n\'as pas démarré le partage.\n\nL\'autorisation d\'accès au réseau sert uniquement à ce partage.\n\nPour toute question, utilise l\'adresse de contact affichée sur la page Play Store de l\'app.</string>
+    <string name="privacy_close">Fermer</string>
 
     <string name="rules_tab_hands">Mains</string>
     <string name="rules_tab_flow">Déroulé</string>
@@ -163,6 +236,11 @@
     <string name="raise_allin_1">All-in : miser tout le reste de son tapis.</string>
     <string name="raise_allin_2">Un joueur all-in ne peut gagner, de chaque adversaire, que le montant qu\'il a lui-même misé.</string>
 
+    <string name="hard_show_title">Montrer ses cartes ou pas</string>
+    <string name="hard_show_1">Tout le monde se couche sauf un joueur : il gagne le pot sans montrer ses cartes. Ceux qui se couchent ne montrent rien non plus.</string>
+    <string name="hard_show_2">Après la river, s\'il reste au moins 2 joueurs (même si tout le monde a checké), c\'est l\'abattage : pour gagner le pot, il faut montrer ses 2 cartes.</string>
+    <string name="hard_show_3">À son tour de montrer, un joueur battu peut jeter ses cartes face cachée : il renonce au pot.</string>
+    <string name="hard_show_4">All-in et plus aucune enchère possible : les joueurs encore en jeu montrent leurs cartes tout de suite, avant la fin du board (règle de tournoi).</string>
     <string name="hard_tie_title">Égalité</string>
     <string name="hard_tie_1">Égalité : à mains équivalentes, le pot est partagé à parts égales.</string>
     <string name="hard_tie_2">S\'il reste un jeton impair, il va au premier gagnant à gauche du donneur.</string>

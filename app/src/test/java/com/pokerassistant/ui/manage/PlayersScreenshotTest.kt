@@ -47,7 +47,7 @@ class PlayersScreenshotTest {
         rule.setContent {
             PokerTheme {
                 GradientBackground(levelIndex = 2) {
-                    PlayersScreen(game, { _, _, _ -> emptyList() }, { _, _ -> emptyList() }, { _, _ -> emptyList() }, onBack = {})
+                    PlayersScreen(game, { _, _, _ -> emptyList() }, { _, _ -> emptyList() }, { _, _ -> emptyList() }, { _, _ -> emptyList() }, onBack = {})
                 }
             }
         }

@@ -25,6 +25,21 @@ class HandResultScreenshotTest {
     @get:Rule val rule = createComposeRule()
 
     @Test
+    fun blindsAlreadyCounted() {
+        rule.setContent {
+            PokerTheme {
+                GradientBackground(levelIndex = 2) {
+                    HandResultScreen(sampleGame().players, { emptyList() }, {}, {}, blinds = mapOf(2L to 50L, 3L to 100L))
+                }
+            }
+        }
+        rule.onNodeWithText("Léa").performClick()
+        rule.onNodeWithTag("gain-1").performTextInput("450")
+        rule.onNodeWithText("Suivant").performClick()
+        rule.onRoot().captureRoboImage("build/outputs/roborazzi/hand_result_blinds.png")
+    }
+
+    @Test
     fun winnersThenPayers() {
         val players = sampleGame(names = listOf("Léa", "Marie-Antoinette", "Sam", "Inès", "Max", "Zoé")).players
         rule.setContent {

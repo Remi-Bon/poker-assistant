@@ -58,6 +58,10 @@ val relanceCards: List<RuleCard> = listOf(
 )
 
 val hardCaseCards: List<RuleCard> = listOf(
+    RuleCard(
+        R.string.hard_show_title,
+        listOf(R.string.hard_show_1, R.string.hard_show_2, R.string.hard_show_3, R.string.hard_show_4),
+    ),
     RuleCard(R.string.hard_tie_title, listOf(R.string.hard_tie_1, R.string.hard_tie_2)),
     RuleCard(R.string.hard_kicker_title, listOf(R.string.hard_kicker_1, R.string.hard_kicker_2)),
     RuleCard(R.string.hard_board_title, listOf(R.string.hard_board_1)),

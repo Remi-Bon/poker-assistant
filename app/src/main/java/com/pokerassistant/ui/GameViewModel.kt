@@ -14,6 +14,7 @@ import com.pokerassistant.domain.movePlayer
 import com.pokerassistant.domain.newGame
 import com.pokerassistant.domain.scaledToChips
 import com.pokerassistant.domain.setPlayerStatus
+import com.pokerassistant.domain.setStack
 import com.pokerassistant.domain.undo
 import com.pokerassistant.domain.withSettings
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,6 +36,8 @@ class GameViewModel(private val store: GameStore) : ViewModel() {
 
     fun setPlayerStatus(playerId: Long, status: PlayerStatus): List<GameError> =
         update { it.setPlayerStatus(playerId, status) }
+
+    fun setStack(playerId: Long, stack: Long): List<GameError> = update { it.setStack(playerId, stack) }
 
     fun movePlayer(playerId: Long, toIndex: Int): List<GameError> = update { it.movePlayer(playerId, toIndex) }
 

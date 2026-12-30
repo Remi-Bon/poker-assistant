@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
@@ -21,6 +22,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -54,14 +56,20 @@ private const val MAX_NAME_LENGTH = 16
 /**
  * New-game form: player names in seat order (the first one deals first) and the game settings. After the
  * form's own numeric checks, [onStart] receives the trimmed names and returns the domain errors (empty when the
- * game was created), which are shown under the form.
+ * game was created), which are shown under the form. The caller owns [names] and [form] to keep them between visits.
  */
 @Composable
-fun SetupScreen(onOpenRules: () -> Unit, onStart: (names: List<String>, settings: Settings) -> List<GameError>) {
-    val names = remember { mutableStateListOf("", "") }
-    val form = remember { SettingsFormState.from() }
+fun SetupScreen(
+    onOpenRules: () -> Unit,
+    onOpenChips: () -> Unit = {},
+    onJoin: () -> Unit = {},
+    names: SnapshotStateList<String> = remember { mutableStateListOf("", "") },
+    form: SettingsFormState = remember { SettingsFormState.from() },
+    onStart: (names: List<String>, settings: Settings) -> List<GameError>,
+) {
     var errors by remember { mutableStateOf(emptyList<Int>()) }
 
+    var showPrivacy by remember { mutableStateOf(false) }
     var confirmBlanks by remember { mutableStateOf(false) }
     val res = LocalContext.current.resources
     fun seatName(i: Int) = res.getString(R.string.setup_player_label, i + 1)
@@ -110,7 +118,9 @@ fun SetupScreen(onOpenRules: () -> Unit, onStart: (names: List<String>, settings
                 stringResource(R.string.setup_add_player), { names.add("") },
                 Modifier.fillMaxWidth(), enabled = names.size < MAX_PLAYERS,
             )
-            SettingsFields(form, showStartingStack = true, Modifier.padding(top = 16.dp))
+            GlassButton(stringResource(R.string.setup_chips), onOpenChips, Modifier.fillMaxWidth().padding(top = 16.dp))
+            SettingsFields(form, showStartingStack = true, Modifier.padding(top = 8.dp))
+            TextButton({ showPrivacy = true }, colors = InkButton) { Text(stringResource(R.string.privacy_title)) }
         }
         Column(Modifier.padding(horizontal = 20.dp)) {
             errors.forEach {
@@ -121,8 +131,23 @@ fun SetupScreen(onOpenRules: () -> Unit, onStart: (names: List<String>, settings
                 )
             }
             PrimaryButton(stringResource(R.string.setup_start), ::start, Modifier.fillMaxWidth().padding(top = 12.dp))
+            GlassButton(stringResource(R.string.join_title), onJoin, Modifier.fillMaxWidth().padding(top = 8.dp))
             GlassButton(stringResource(R.string.setup_rules_only), onOpenRules, Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 12.dp))
         }
+    }
+
+    if (showPrivacy) {
+        AlertDialog(
+            onDismissRequest = { showPrivacy = false },
+            title = { Text(stringResource(R.string.privacy_title)) },
+            text = { Text(stringResource(R.string.privacy_text), Modifier.verticalScroll(rememberScrollState())) },
+            confirmButton = {
+                TextButton({ showPrivacy = false }, colors = InkButton) { Text(stringResource(R.string.privacy_close)) }
+            },
+            containerColor = DialogContainer,
+            titleContentColor = Ink,
+            textContentColor = InkSoft,
+        )
     }
 
     if (confirmBlanks) {

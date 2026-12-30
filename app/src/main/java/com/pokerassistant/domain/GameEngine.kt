@@ -74,6 +74,18 @@ internal fun computeRoles(players: List<Player>, afterPlayerId: Long?): Roles? {
     return Roles(dealer.id, small.id, big.id)
 }
 
+/** Who acts first: [preFlop] = next active seat after the big blind, [postFlop] = first seat after the dealer. */
+data class FirstToAct(val preFlop: Player, val postFlop: Player)
+
+fun Game.firstToAct(): FirstToAct? {
+    val afterDealer = if (roles.smallBlindId == roles.dealerId) roles.bigBlindId else roles.smallBlindId
+    val bigBlindSeat = players.indexOfFirst { it.id == roles.bigBlindId }
+    val preFlop = (1 until players.size).map { players[(bigBlindSeat + it) % players.size] }
+        .firstOrNull { it.status == PlayerStatus.ACTIVE }
+    val postFlop = players.firstOrNull { it.id == afterDealer }
+    return if (preFlop == null || postFlop == null) null else FirstToAct(preFlop, postFlop)
+}
+
 /** Roster edits between hands. Players are never removed (computeRoles needs the previous dealer); use ABSENT. Roles, hand number and history are untouched. */
 fun Game.addPlayer(name: String, afterPlayerId: Long, stack: Long = settings.startingStack): Outcome {
     val errors = listOfNotNull(GameError.UNKNOWN_PLAYER.takeIf { players.none { it.id == afterPlayerId } }) +
@@ -87,13 +99,36 @@ fun Game.addPlayer(name: String, afterPlayerId: Long, stack: Long = settings.sta
     return Outcome.Ok(copy(players = added, nextPlayerId = nextPlayerId + 1))
 }
 
-/** ACTIVE <-> ABSENT only; an ELIMINATED player cannot change, nor be set to ELIMINATED here. */
+/**
+ * ACTIVE <-> ABSENT. ELIMINATED can be set or left here only when chips are not tracked (otherwise the stack decides,
+ * see [setStack]), and never for the last player standing.
+ */
 fun Game.setPlayerStatus(playerId: Long, status: PlayerStatus): Outcome {
     val player = players.firstOrNull { it.id == playerId } ?: return Outcome.Rejected(listOf(GameError.UNKNOWN_PLAYER))
-    if (player.status == PlayerStatus.ELIMINATED || status == PlayerStatus.ELIMINATED) {
+    if (settings.chipTrackingEnabled && PlayerStatus.ELIMINATED in listOf(player.status, status)) {
         return Outcome.Rejected(listOf(GameError.CANNOT_CHANGE_ELIMINATED))
     }
-    return Outcome.Ok(copy(players = players.map { if (it.id == playerId) it.copy(status = status) else it }))
+    if (status == PlayerStatus.ELIMINATED && winner != null) return Outcome.Rejected(listOf(GameError.GAME_OVER))
+    // finishHand eliminates empty stacks: a player who comes back needs chips.
+    val stack = if (status != PlayerStatus.ELIMINATED && player.stack == 0L) settings.startingStack else player.stack
+    return Outcome.Ok(copy(players = players.map { if (it.id == playerId) it.copy(status = status, stack = stack) else it }))
+}
+
+/**
+ * Corrects a stack; an eliminated player comes back (rebuy). When that reopens a finished game, it moves on to the next
+ * hand, which [finishHand] had not done.
+ */
+fun Game.setStack(playerId: Long, stack: Long): Outcome {
+    if (players.none { it.id == playerId }) return Outcome.Rejected(listOf(GameError.UNKNOWN_PLAYER))
+    if (stack <= 0) return Outcome.Rejected(listOf(GameError.STACK_NOT_POSITIVE))
+    val updated = copy(
+        players = players.map {
+            if (it.id != playerId) it
+            else it.copy(stack = stack, status = if (it.status == PlayerStatus.ELIMINATED) PlayerStatus.ACTIVE else it.status)
+        },
+    )
+    if (winner == null || updated.winner != null) return Outcome.Ok(updated)
+    return Outcome.Ok(updated.copy(handNumber = handNumber + 1, roles = computeRoles(updated.players, roles.dealerId) ?: roles))
 }
 
 /** [toIndex] is the player's final index in the new seat order, clamped to 0..size-1. */
@@ -110,9 +145,9 @@ fun Game.undo(): Outcome {
     return Outcome.Ok(last.copy(history = history.dropLast(1)))
 }
 
-/** Replaces the settings only; rejects invalid settings, then a changed starting stack. History, roles and players are untouched. */
+/** Replaces the settings only, without moving the blinds being played (see [continuing]); rejects invalid settings, then a changed starting stack. History, roles and players are untouched. */
 fun Game.withSettings(settings: Settings): Outcome {
     val errors = settings.validate() +
         listOfNotNull(GameError.STARTING_STACK_LOCKED.takeIf { settings.startingStack != this.settings.startingStack })
-    return if (errors.isEmpty()) Outcome.Ok(copy(settings = settings)) else Outcome.Rejected(errors)
+    return if (errors.isEmpty()) Outcome.Ok(copy(settings = settings.continuing(this.settings, handNumber))) else Outcome.Rejected(errors)
 }

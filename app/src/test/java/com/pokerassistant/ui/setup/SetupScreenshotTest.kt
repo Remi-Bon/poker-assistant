@@ -49,6 +49,14 @@ class SetupScreenshotTest {
     }
 
     @Test
+    @Config(sdk = [34], qualifiers = "fr-w360dp-h1100dp-xxhdpi")
+    fun chipCase() {
+        val case = mapOf(1 to 100, 5 to 100, 25 to 100, 50 to 50, 100 to 50, 500 to 50, 1000 to 50)
+        rule.setContent { PokerTheme { GradientBackground(levelIndex = 0) { ChipsScreen(case, 6, {}, {}, {}) } } }
+        rule.onRoot().captureRoboImage("build/outputs/roborazzi/setup_chips.png")
+    }
+
+    @Test
     fun fixedBlindMode() {
         show()
         rule.onNodeWithText("Fixe").performScrollTo().performClick()

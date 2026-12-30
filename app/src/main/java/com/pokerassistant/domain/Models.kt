@@ -22,6 +22,11 @@ data class Settings(
     val growth: Double = 1.5,
     /** Chips added to the big blind at every level; 0 = automatic ([growth] based, see [scaledToChips]). */
     val fixedIncrement: Long = 0,
+    /** Hand on which level [baseLevel] started; both move when the settings change mid-game, see [continuing]. */
+    val baseHand: Int = 1,
+    val baseLevel: Int = 0,
+    /** Big blind of [baseLevel] after a change of blind mode mid-game; 0 = read it from [levels]. */
+    val baseBigBlind: Long = 0,
 )
 
 @Serializable

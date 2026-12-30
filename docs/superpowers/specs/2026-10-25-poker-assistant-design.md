@@ -20,7 +20,7 @@ Le rendu doit être haut de gamme et très fini, dans l'esprit des apps Apple. T
 
 - Pas de poker en ligne, pas de cartes virtuelles, pas de distribution de cartes.
 - Pas de saisie des mises pendant la main : les mises restent sur la table, avec les vrais jetons.
-- Pas de compte utilisateur, pas de réseau, pas de multi-téléphone.
+- Pas de compte utilisateur, pas de serveur internet. Depuis décembre 2026, la partie peut être partagée sur le réseau local (app ou navigateur, code à 4 chiffres) ; les invités annoncent leur gain ou paiement, l'hôte valide.
 - Pas de version iPhone dans ce périmètre.
 
 ## Anti-objectifs (ce qui rendrait l'app ratée même si elle « marche »)

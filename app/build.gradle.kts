@@ -8,12 +8,12 @@ plugins {
 
 android {
     namespace = "com.pokerassistant"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.pokerassistant"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 20261107
         versionName = "2026.11.7"
     }
@@ -33,6 +33,18 @@ android {
 
     kotlinOptions {
         jvmTarget = "17"
+    }
+
+    // Lists the app's languages in Android's per-app language setting (Android 13+).
+    androidResources {
+        generateLocaleConfig = true
+    }
+
+    // Store bundle: keep every language on the phone, whatever the phone's own language is.
+    bundle {
+        language {
+            enableSplit = false
+        }
     }
 
     buildFeatures {

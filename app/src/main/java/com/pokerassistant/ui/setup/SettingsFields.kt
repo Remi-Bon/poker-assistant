@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pokerassistant.R
 import com.pokerassistant.domain.BlindLevels
+import com.pokerassistant.domain.ChipPlan
 import com.pokerassistant.domain.Settings
 import com.pokerassistant.ui.components.GlassTextField
 import com.pokerassistant.ui.components.digitsOnly
@@ -79,6 +80,14 @@ class SettingsFormState private constructor(private val initial: Settings) {
             growth = initial.growth,
             fixedIncrement = if (mode == BlindMode.FIXED) positive(increment) ?: initial.fixedIncrement else 0,
         )
+    }
+
+    /** Copies the stack and blinds of [plan]; the blinds then rise by a fixed amount, payable with the chips dealt. */
+    fun use(plan: ChipPlan) {
+        startingStack = plan.stack.toString()
+        startBigBlind = plan.bigBlind.toString()
+        mode = BlindMode.FIXED
+        increment = plan.increment.toString()
     }
 
     private fun positive(text: String) = text.toLongOrNull()?.takeIf { it > 0 }

@@ -2,6 +2,7 @@ package com.pokerassistant.domain
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class UndoSettingsTest {
@@ -72,6 +73,49 @@ class UndoSettingsTest {
             Outcome.Rejected(listOf(GameError.STARTING_STACK_LOCKED)),
             g.withSettings(g.settings.copy(startingStack = 2000)),
         )
+    }
+
+    private fun atHand30() = game("A", "B", "C").copy(handNumber = 30) // 8 hands per level: level 4, its 6th hand
+
+    private fun Game.big(hand: Int) = settings.levelAt(hand).bigBlind
+
+    @Test
+    fun changingHandsPerLevelKeepsTheCurrentBlinds() {
+        val g = atHand30()
+        listOf(1, 4, 16).forEach { n ->
+            val c = g.withSettings(g.settings.copy(handsPerLevel = n)).game()
+            assertEquals("$n", g.big(30), c.big(30))
+            assertEquals("$n", 3, c.settings.levelIndexAt(30))
+        }
+        val shorter = g.withSettings(g.settings.copy(handsPerLevel = 4)).game()
+        assertEquals(1, shorter.settings.handsUntilNextLevel(30))
+        assertEquals(g.settings.levels[4], shorter.settings.levelAt(31))
+        val longer = g.withSettings(g.settings.copy(handsPerLevel = 16)).game()
+        assertEquals(11, longer.settings.handsUntilNextLevel(30))
+    }
+
+    @Test
+    fun changingBlindModeContinuesFromTheCurrentBlinds() {
+        val g = atHand30()
+        val now = g.big(30)
+        val off = g.withSettings(g.settings.copy(escalationEnabled = false)).game()
+        assertEquals(now, off.big(30))
+        assertEquals(now, off.big(300))
+        val on = off.copy(handNumber = 50).let { it.withSettings(it.settings.copy(escalationEnabled = true)).game() }
+        assertEquals(now, on.big(50))
+        assertEquals(g.settings.levels[4], on.settings.levelAt(58))
+        val fixed = g.withSettings(g.settings.copy(fixedIncrement = 100)).game()
+        assertEquals(listOf(now, now + 100, now + 200), listOf(30, 33, 41).map { fixed.big(it) })
+        val auto = fixed.copy(handNumber = 41).let { it.withSettings(it.settings.copy(fixedIncrement = 0)).game() }
+        assertEquals(now + 200, auto.big(41))
+        assertTrue(auto.big(49) > now + 200)
+    }
+
+    @Test
+    fun newFirstBigBlindIsPlayedAsTypedWhenBlindsDoNotRise() {
+        val g = atHand30()
+        val c = g.withSettings(g.settings.copy(escalationEnabled = false, levels = BlindLevels.generate(500, 12))).game()
+        assertEquals(500L, c.big(30))
     }
 
     @Test

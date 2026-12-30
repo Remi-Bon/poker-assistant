@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poker Assistant</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --ink: #1f2e4d; --soft: #2f3f60; --glass: rgba(255,255,255,.42); --line: rgba(255,255,255,.75); }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; color: var(--ink); font: 16px/1.4 system-ui, sans-serif;
+         background: linear-gradient(#d4f0f0, #a8d0e8 55%, #96b2e0) fixed; }
+  main { max-width: 480px; margin: 0 auto; padding: 24px 16px; }
+  [hidden] { display: none !important; }
+  h1 { font-weight: 200; font-size: 34px; margin: 0 0 12px; }
+  .small { font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--soft); }
+  .blinds { font-size: 48px; font-weight: 200; margin: 8px 0 0; }
+  .card { background: var(--glass); border: 1px solid var(--line); border-radius: 20px; padding: 12px 16px; margin-top: 10px; }
+  .player { display: flex; align-items: center; gap: 10px; }
+  .player b { flex: 1; font-weight: 500; overflow-wrap: anywhere; }
+  .player .role { font-size: 12px; font-weight: 700; }
+  .out { opacity: .65; } .out b { text-decoration: line-through; }
+  input, select { width: 100%; font: 400 18px system-ui; padding: 12px; color: var(--ink); background: var(--glass);
+                  border: 1px solid var(--ink); border-radius: 16px; }
+  #code { font: 300 40px system-ui; letter-spacing: .4em; text-align: center; padding: 10px; }
+  #report label { display: block; margin-top: 10px; } #report h2 { font-size: 18px; margin: 0; }
+  button:disabled { opacity: .5; }
+  button { width: 100%; margin-top: 12px; padding: 16px; font: 600 17px system-ui; color: #fff; background: var(--ink); border: 0; border-radius: 30px; }
+  .error { color: #7a1010; font-weight: 600; min-height: 1.4em; margin: 10px 0 0; }
+</style>
+</head>
+<body>
+<main>
+  <form id="join">
+    <h1 id="title"></h1>
+    <label for="code" id="codeLabel"></label>
+    <input id="code" inputmode="numeric" maxlength="4" autocomplete="off" autofocus>
+    <button id="go"></button>
+  </form>
+  <p class="error" id="message" role="status"></p>
+  <section id="game" hidden>
+    <div id="winner" class="card" hidden><div class="small" id="winnerLabel"></div><h1 id="winnerName"></h1></div>
+    <div id="table">
+      <div class="small" id="header"></div>
+      <div class="blinds" id="blinds"></div>
+      <div class="small" id="blindsLabel"></div>
+      <p id="min"></p>
+      <div class="card" id="next"></div>
+      <p id="first"></p>
+    </div>
+    <div id="players"></div>
+    <form id="report" class="card">
+      <h2 id="reportTitle"></h2>
+      <p id="sent" role="status"></p>
+      <label><span id="whoLabel"></span><select id="who"></select></label>
+      <label><span id="kindLabel"></span><select id="kind"><option value="paid"></option><option value="won"></option><option value="nothing"></option></select></label>
+      <label id="amountRow"><span id="amountLabel"></span><input id="amount" inputmode="numeric" autocomplete="off" maxlength="12"></label>
+      <p id="kindHint"></p>
+      <button id="send"></button>
+      <p class="error" id="reportError" role="alert"></p>
+    </form>
+  </section>
+</main>
+<script>
+const fr = navigator.language.toLowerCase().startsWith('fr');
+document.documentElement.lang = fr ? 'fr' : 'en';
+const T = fr ? {
+  title: 'Rejoindre la partie', code: 'Code à 4 chiffres affiché sur le téléphone de l’hôte', go: 'Rejoindre',
+  wrong: 'Code incorrect.', many: 'Trop d’essais. Demande à l’hôte de relancer le partage.',
+  lost: 'Connexion perdue, nouvel essai…', waiting: 'L’hôte prépare la partie…', winner: 'Vainqueur',
+  header: v => `Main ${v.hand} · Niveau ${v.level}`, blinds: 'Petite · grosse blind',
+  min: (a, b) => `Mise min. ${a} · relance pré-flop min. à ${b}`,
+  next: (n, a, b) => `Prochain niveau dans ${n} ${n > 1 ? 'mains' : 'main'} · ${a} / ${b}`,
+  first: v => `Parle en premier : ${v.firstPreFlop} avant le flop, ${v.firstPostFlop} après`,
+  report: 'Fin de la main', who: 'Qui es-tu ?', choose: 'Choisir…', kind: 'Pour cette main, j’ai…', amount: 'Montant',
+  paid: 'Payé', won: 'Gagné', nothing: 'Rien payé', send: 'Envoyer à l’hôte', resend: 'Corriger mon annonce',
+  paidHint: 'Payé = tout ce que tu as mis dans le pot, blind comprise.',
+  wonHint: 'Gagné = jetons pris aux autres, sans compter ta propre mise. Ex. : pot de 300 dont 100 à toi, gain de 200.',
+  sent: r => `Envoyé : ${r.won ? 'gagné ' + num(r.amount) : r.amount ? 'payé ' + num(r.amount) : 'rien payé'}. L’hôte doit encore valider la main.`,
+  refused: 'Refusé : la main est finie, ou le montant dépasse ton tapis.', noAnswer: 'L’hôte ne répond pas. Réessaie.', missing: 'Choisis un joueur et un montant.',
+  dealer: 'Dealer', small: 'Petite blind', big: 'Grosse blind', ABSENT: 'absent', ELIMINATED: 'éliminé',
+} : {
+  title: 'Join the game', code: '4-digit code shown on the host’s phone', go: 'Join',
+  wrong: 'Wrong code.', many: 'Too many tries. Ask the host to restart sharing.',
+  lost: 'Connection lost, trying again…', waiting: 'The host is setting up the game…', winner: 'Winner',
+  header: v => `Hand ${v.hand} · Level ${v.level}`, blinds: 'Small · big blind',
+  min: (a, b) => `Min. bet ${a} · min. pre-flop raise to ${b}`,
+  next: (n, a, b) => `Next level in ${n} ${n > 1 ? 'hands' : 'hand'} · ${a} / ${b}`,
+  first: v => `First to act: ${v.firstPreFlop} before the flop, ${v.firstPostFlop} after`,
+  report: 'End of the hand', who: 'Who are you?', choose: 'Choose…', kind: 'In this hand, I…', amount: 'Amount',
+  paid: 'Paid', won: 'Won', nothing: 'Paid nothing', send: 'Send to the host', resend: 'Change my result',
+  paidHint: 'Paid = everything you put in the pot, blind included.',
+  wonHint: 'Won = chips taken from the others, not counting your own bet. E.g. a pot of 300 including 100 of yours: 200 won.',
+  sent: r => `Sent: ${r.won ? 'won ' + num(r.amount) : r.amount ? 'paid ' + num(r.amount) : 'paid nothing'}. The host still has to confirm the hand.`,
+  refused: 'Refused: the hand is over, or the amount is more than your stack.', noAnswer: 'The host does not answer. Try again.', missing: 'Choose a player and an amount.',
+  dealer: 'Dealer', small: 'Small blind', big: 'Big blind', ABSENT: 'absent', ELIMINATED: 'eliminated',
+};
+const $ = id => document.getElementById(id);
+const num = n => n.toLocaleString(fr ? 'fr-FR' : 'en-US');
+$('title').textContent = T.title; $('codeLabel').textContent = T.code; $('go').textContent = T.go;
+$('reportTitle').textContent = T.report; $('whoLabel').textContent = T.who; $('kindLabel').textContent = T.kind;
+$('amountLabel').textContent = T.amount;
+for (const o of $('kind').options) o.textContent = T[o.value];
+$('blindsLabel').textContent = T.blinds; $('winnerLabel').textContent = T.winner;
+
+let code = sessionStorage.getItem('code'), timer, hand = null, names = '';
+
+function showKind() {
+  const kind = $('kind').value;
+  $('amountRow').hidden = kind === 'nothing';
+  $('kindHint').textContent = kind === 'paid' ? T.paidHint : kind === 'won' ? T.wonHint : '';
+}
+
+/** The form is only touched when the hand or the players change, so a refresh never erases what is being typed. */
+function showReport(v, reports) {
+  $('report').hidden = !!v.winner || v.players.every(p => p.stack === null);
+  const active = v.players.filter(p => p.status === 'ACTIVE');
+  const key = JSON.stringify(active.map(p => [p.id, p.name]));
+  if (key !== names) {
+    names = key;
+    const me = $('who').value || sessionStorage.getItem('me');
+    $('who').replaceChildren(new Option(T.choose, ''), ...active.map(p => new Option(p.name, p.id)));
+    $('who').value = active.some(p => String(p.id) === me) ? me : '';
+  }
+  if (v.hand !== hand) { hand = v.hand; $('amount').value = ''; $('kind').value = 'paid'; $('reportError').textContent = ''; showKind(); }
+  const mine = reports.find(r => String(r.player) === $('who').value);
+  $('sent').textContent = mine ? T.sent(mine) : '';
+  $('send').textContent = mine ? T.resend : T.send;
+}
+
+async function sendReport(e) {
+  e.preventDefault();
+  const kind = $('kind').value, player = Number($('who').value);
+  const amount = kind === 'nothing' ? 0 : Number($('amount').value.replace(/\D/g, ''));
+  $('reportError').textContent = '';
+  if (!player || (kind !== 'nothing' && !amount)) { $('reportError').textContent = T.missing; return; }
+  $('send').disabled = true;
+  try {
+    const r = await fetch('/report', { method: 'POST', headers: { 'X-Code': code }, body: JSON.stringify({ hand, player, won: kind === 'won', amount }) });
+    if (!r.ok) $('reportError').textContent = T.refused;
+  } catch (e) {
+    $('reportError').textContent = T.noAnswer;
+  }
+  $('send').disabled = false;
+  refresh();
+}
+
+function show(v) {
+  $('join').hidden = true;
+  $('message').textContent = v ? '' : T.waiting;
+  $('game').hidden = !v;
+  if (!v) return;
+  $('winner').hidden = !v.winner; $('table').hidden = !!v.winner;
+  $('winnerName').textContent = v.winner || '';
+  $('header').textContent = T.header(v);
+  $('blinds').textContent = `${num(v.blinds.smallBlind)} / ${num(v.blinds.bigBlind)}`;
+  $('min').textContent = T.min(num(v.blinds.bigBlind), num(v.blinds.bigBlind * 2));
+  $('next').hidden = !v.nextBlinds;
+  if (v.nextBlinds) $('next').textContent = T.next(v.handsLeft, num(v.nextBlinds.smallBlind), num(v.nextBlinds.bigBlind));
+  $('first').textContent = v.firstPreFlop ? T.first(v) : '';
+  $('players').replaceChildren(...v.players.map(p => {
+    const row = document.createElement('div');
+    row.className = 'card player' + (p.status === 'ELIMINATED' ? ' out' : '');
+    const add = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; row.append(e); };
+    add('b', p.name);
+    const notes = v.winner ? [] : [p.dealer && T.dealer, p.smallBlind && T.small, p.bigBlind && T.big].filter(Boolean);
+    if (p.status !== 'ACTIVE') notes.push(T[p.status]);
+    if (notes.length) add('span', notes.join(' · '), 'role');
+    if (p.stack !== null) add('span', num(p.stack));
+    return row;
+  }));
+}
+
+function askCode(message) {
+  code = null; sessionStorage.removeItem('code');
+  $('join').hidden = false; $('game').hidden = true; $('message').textContent = message; $('code').value = '';
+}
+
+async function refresh() {
+  clearTimeout(timer);
+  if (!code) return;
+  try {
+    const r = await fetch('/state', { headers: { 'X-Code': code }, signal: AbortSignal.timeout ? AbortSignal.timeout(4000) : undefined });
+    if (r.status === 403) return askCode(T.wrong);
+    if (r.status === 429) return askCode(T.many);
+    if (!r.ok) throw new Error(r.status);
+    const body = await r.json();
+    sessionStorage.setItem('code', code);
+    show(body.view);
+    if (body.view) showReport(body.view, body.reports);
+  } catch (e) {
+    $('message').textContent = T.lost;
+  }
+  timer = setTimeout(refresh, 2000);
+}
+
+$('kind').addEventListener('change', showKind);
+$('who').addEventListener('change', () => { sessionStorage.setItem('me', $('who').value); refresh(); });
+$('report').addEventListener('submit', sendReport);
+$('join').addEventListener('submit', e => { e.preventDefault(); code = $('code').value.trim(); refresh(); });
+refresh();
+</script>
+</body>
+</html>

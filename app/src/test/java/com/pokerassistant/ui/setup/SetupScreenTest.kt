@@ -51,6 +51,15 @@ class SetupScreenTest {
         assertEquals(0, calls)
     }
 
+    @Test
+    fun privacyPolicyIsReadableInTheApp() {
+        show()
+        rule.onNodeWithText("Politique de confidentialité").performScrollTo().performClick()
+        rule.onNodeWithText("ne collecte aucune donnée personnelle", substring = true).assertExists()
+        rule.onNodeWithText("Fermer").performClick()
+        rule.onNodeWithText("ne collecte aucune donnée personnelle", substring = true).assertDoesNotExist()
+    }
+
     private fun name(i: Int, text: String) = rule.onNodeWithTag("name-$i").performScrollTo().performTextInput(text)
 
     private fun addPlayer() = rule.onNodeWithText("Ajouter un joueur").performScrollTo().performClick()
@@ -248,10 +257,10 @@ class SetupScreenTest {
         fill()
         rule.onNodeWithTag("starting-stack").performScrollTo().performTextReplacement("0")
         start()
-        rule.onNodeWithText("Le tapis de départ doit être supérieur à 0.").assertExists()
+        rule.onNodeWithText("Le tapis doit être supérieur à 0.").assertExists()
         rule.onNodeWithTag("starting-stack").performTextClearance()
         start()
-        rule.onNodeWithText("Le tapis de départ doit être supérieur à 0.").assertExists()
+        rule.onNodeWithText("Le tapis doit être supérieur à 0.").assertExists()
         rule.onNodeWithTag("starting-stack").performTextReplacement("1000")
         rule.onNodeWithTag("hands-per-level").performScrollTo().performTextReplacement("0")
         start()
